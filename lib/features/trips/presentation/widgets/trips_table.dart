@@ -47,7 +47,9 @@ class TripsTable extends StatelessWidget {
   final TripStatus? status;
   final ValueChanged<TripStatus?> onStatusChanged;
   final ValueChanged<Trip> onShowDetails;
-  final ValueChanged<Trip> onEdit;
+
+  /// Null for staff who may only look.
+  final ValueChanged<Trip>? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -171,14 +173,15 @@ class TripsTable extends StatelessWidget {
               tooltip: 'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
               onPressed: () => onShowDetails(trip),
             ),
-            _RowAction(
-              key: ValueKey('edit-${trip.reference}'),
-              icon: Icons.edit_outlined,
-              tooltip: trip.isEditable
-                  ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
-                  : 'لا يمكن تعديل رحلة ${tripStatusLabel(trip.status)}',
-              onPressed: trip.isEditable ? () => onEdit(trip) : null,
-            ),
+            if (onEdit case final onEdit?)
+              _RowAction(
+                key: ValueKey('edit-${trip.reference}'),
+                icon: Icons.edit_outlined,
+                tooltip: trip.isEditable
+                    ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
+                    : 'لا يمكن تعديل رحلة ${tripStatusLabel(trip.status)}',
+                onPressed: trip.isEditable ? () => onEdit(trip) : null,
+              ),
           ],
         ),
       ],

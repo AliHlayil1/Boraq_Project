@@ -54,8 +54,8 @@ class _TripsScreenState extends State<TripsScreen> {
       overview: overview,
       day: _controller.day,
       onSubmit: (draft) async {
-        final trip = await _controller.schedule(draft);
-        return 'تمت جدولة الرحلة ${BoraqFormat.ltr(trip.reference)}';
+        await _controller.schedule(draft);
+        return 'تمت جدولة الرحلة';
       },
     ),
   );
@@ -85,7 +85,9 @@ class _TripsScreenState extends State<TripsScreen> {
         builder: (_) => TripDetailsDialog(
           trip: trip,
           today: overview.generatedAt,
-          onAddExpense: _controller.addExpense,
+          onAddExpense: widget.session.canManageTrips
+              ? (expense) => _controller.addExpense(trip, expense)
+              : null,
         ),
       );
 
@@ -106,7 +108,7 @@ class _TripsScreenState extends State<TripsScreen> {
     final day = await showDatePicker(
       context: context,
       initialDate: _controller.day,
-      firstDate: today,
+      firstDate: today.subtract(tripPlanningHorizon),
       lastDate: today.add(tripPlanningHorizon),
     );
     if (day != null && mounted) _controller.showDay(day);
@@ -135,6 +137,7 @@ class _TripsScreenState extends State<TripsScreen> {
   }
 
   Widget _content(TripsOverview overview) {
+    final canManage = widget.session.canManageTrips;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BoraqSpacing.lg,
@@ -146,14 +149,15 @@ class _TripsScreenState extends State<TripsScreen> {
               'ومتابعة الإشغال الفوري.',
           isDemo: overview.isDemo,
           actions: [
-            FilledButton.icon(
-              onPressed: () => _scheduleTrip(overview),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('جدولة رحلة جديدة'),
-              style: const ButtonStyle(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            if (canManage)
+              FilledButton.icon(
+                onPressed: () => _scheduleTrip(overview),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('جدولة رحلة جديدة'),
+                style: const ButtonStyle(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
-            ),
           ],
         ),
         TripsSummaryGrid(summary: overview.summary),
@@ -167,7 +171,7 @@ class _TripsScreenState extends State<TripsScreen> {
           status: _controller.tripStatus,
           onStatusChanged: _controller.filterByStatus,
           onShowDetails: (trip) => _showDetails(overview, trip),
-          onEdit: (trip) => _editTrip(overview, trip),
+          onEdit: canManage ? (trip) => _editTrip(overview, trip) : null,
         ),
       ],
     );

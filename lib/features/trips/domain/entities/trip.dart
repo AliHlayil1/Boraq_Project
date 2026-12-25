@@ -13,6 +13,13 @@ class TripBus {
   final String plate;
   final String name;
   final int seatCount;
+
+  /// Records loaded at different times are the same when their ids match.
+  @override
+  bool operator ==(Object other) => other is TripBus && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// A driver or an assistant.
@@ -21,6 +28,13 @@ class TripStaff {
 
   final String id;
   final String name;
+
+  /// Records loaded at different times are the same when their ids match.
+  @override
+  bool operator ==(Object other) => other is TripStaff && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// A break on the way; passengers cannot board or leave there.
@@ -52,6 +66,7 @@ class TripExpense {
 
 class Trip {
   const Trip({
+    required this.id,
     required this.reference,
     required this.origin,
     required this.destination,
@@ -67,6 +82,9 @@ class Trip {
     required this.status,
   });
 
+  final String id;
+
+  /// Shown to people, such as `#TRP-12`.
   final String reference;
   final String origin;
   final String destination;
@@ -89,9 +107,6 @@ class Trip {
   bool get hasBookings => bookedSeats > 0;
 
   double get occupancy => bookedSeats / bus.seatCount;
-
-  int get totalExpensesSyp =>
-      expenses.fold(0, (sum, expense) => sum + expense.amountSyp);
 
   bool departsOn(DateTime day) =>
       departureAt.year == day.year &&

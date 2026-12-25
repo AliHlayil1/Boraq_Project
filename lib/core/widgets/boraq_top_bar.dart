@@ -274,7 +274,7 @@ class _ProfileMenu extends StatelessWidget {
       menuChildren: [
         _MenuHeader(
           title: session.userName,
-          detail: '${session.userRole} • ${session.companyCity}',
+          detail: [session.role.label, ?session.companyCity].join(' • '),
         ),
         MenuItemButton(
           onPressed: () => onNavigate(AdminDestination.settings),

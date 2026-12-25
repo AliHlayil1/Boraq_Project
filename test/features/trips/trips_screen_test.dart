@@ -1,7 +1,11 @@
 import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_project/core/session/admin_session.dart';
+import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fake_auth_repository.dart';
 import '../../support/fake_dashboard_repository.dart';
 import '../../support/fake_trips_repository.dart';
 import '../../support/load_fonts.dart';
@@ -16,6 +20,7 @@ void main() {
   Future<void> pumpTrips(
     WidgetTester tester, {
     Size size = const Size(1280, 1200),
+    AdminSession session = DemoAuthRepository.session,
   }) async {
     tester.view
       ..physicalSize = size
@@ -23,6 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       BoraqApp(
+        authRepository: FakeAuthRepository(saved: session),
         dashboardRepository: designRepository(),
         tripsRepository: repository,
       ),
@@ -192,6 +198,37 @@ void main() {
     repository.failsToSave = false;
     await tapKey(tester, 'submit-trip');
     expect(find.text('#TRP-406'), findsOneWidget);
+  });
+
+  testWidgets('a refused save says why', (tester) async {
+    repository.refusal = TripRefusal.driverUnavailable;
+    await pumpTrips(tester);
+    await openNewTrip(tester);
+    await fillAssignments(tester);
+    await tapKey(tester, 'submit-trip');
+    expect(find.text('السائق المختار لم يعد متاحاً'), findsOneWidget);
+  });
+
+  testWidgets('employees only look at trips', (tester) async {
+    await pumpTrips(tester, session: staffSession(AdminRole.employee));
+    expect(find.text('جدولة رحلة جديدة'), findsNothing);
+    expect(find.byKey(const ValueKey('edit-#TRP-401')), findsNothing);
+    await tapKey(tester, 'details-#TRP-401');
+    expect(find.text('استراحة النبك • 20 دقيقة'), findsOneWidget);
+    expect(find.text('مصاريف الرحلة'), findsNothing);
+    expect(find.byKey(const ValueKey('add-expense')), findsNothing);
+  });
+
+  testWidgets('from a past day, a new trip is proposed for the future', (
+    tester,
+  ) async {
+    await pumpTrips(tester);
+    await tapKey(tester, 'trips-day');
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('حسنًا'));
+    await tester.pumpAndSettle();
+    await openNewTrip(tester);
+    expect(find.text('2026/12/25'), findsNWidgets(2));
   });
 
   testWidgets('editing locks bus and driver but saves the price', (

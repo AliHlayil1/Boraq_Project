@@ -23,18 +23,20 @@ class TripDetailsDialog extends StatefulWidget {
   /// The record date given to new expenses.
   final DateTime today;
 
-  /// Saves the expense and returns the updated trip.
-  final Future<Trip> Function(Trip trip, TripExpense expense) onAddExpense;
+  /// Null for staff who may not see expenses.
+  final Future<void> Function(TripExpense expense)? onAddExpense;
 
   @override
   State<TripDetailsDialog> createState() => _TripDetailsDialogState();
 }
 
 class _TripDetailsDialogState extends State<TripDetailsDialog> {
-  late var _trip = widget.trip;
+  late var _expenses = widget.trip.expenses;
 
   @override
   Widget build(BuildContext context) {
+    final trip = widget.trip;
+    final onAddExpense = widget.onAddExpense;
     return Dialog(
       backgroundColor: BoraqColors.surface,
       insetPadding: const EdgeInsets.all(BoraqSpacing.md),
@@ -60,10 +62,10 @@ class _TripDetailsDialogState extends State<TripDetailsDialog> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'تفاصيل الرحلة ${BoraqFormat.ltr(_trip.reference)}',
+                          'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
                           style: BoraqText.titleLg.on(BoraqColors.onSurface),
                         ),
-                        TripStatusBadge(status: _trip.status),
+                        TripStatusBadge(status: trip.status),
                       ],
                     ),
                   ),
@@ -77,18 +79,21 @@ class _TripDetailsDialogState extends State<TripDetailsDialog> {
                 ],
               ),
               const Divider(),
-              _Facts(trip: _trip),
+              _Facts(trip: trip),
               const Divider(),
-              _RestStops(stops: _trip.restStops),
-              const Divider(),
-              _Expenses(trip: _trip),
-              _ExpenseForm(
-                today: widget.today,
-                onSubmit: (expense) async {
-                  final trip = await widget.onAddExpense(_trip, expense);
-                  if (mounted) setState(() => _trip = trip);
-                },
-              ),
+              _RestStops(stops: trip.restStops),
+              if (onAddExpense != null) ...[
+                const Divider(),
+                _Expenses(expenses: _expenses),
+                _ExpenseForm(
+                  today: widget.today,
+                  onSubmit: (expense) async {
+                    await onAddExpense(expense);
+                    if (!mounted) return;
+                    setState(() => _expenses = [..._expenses, expense]);
+                  },
+                ),
+              ],
             ],
           ),
         ),
@@ -153,12 +158,13 @@ class _RestStops extends StatelessWidget {
 }
 
 class _Expenses extends StatelessWidget {
-  const _Expenses({required this.trip});
+  const _Expenses({required this.expenses});
 
-  final Trip trip;
+  final List<TripExpense> expenses;
 
   @override
   Widget build(BuildContext context) {
+    final total = expenses.fold(0, (sum, expense) => sum + expense.amountSyp);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BoraqSpacing.sm,
@@ -170,12 +176,12 @@ class _Expenses extends StatelessWidget {
           children: [
             const BoraqSectionTitle(title: 'مصاريف الرحلة'),
             Text(
-              'الإجمالي: ${BoraqFormat.syp(trip.totalExpensesSyp)}',
+              'الإجمالي: ${BoraqFormat.syp(total)}',
               style: BoraqText.labelLg.on(BoraqColors.primary),
             ),
           ],
         ),
-        for (final expense in trip.expenses)
+        for (final expense in expenses)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: BoraqSpacing.md,

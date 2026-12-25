@@ -3,23 +3,13 @@ import '../../domain/entities/trip_draft.dart';
 import '../../domain/entities/trips_overview.dart';
 import '../../domain/repositories/trips_repository.dart';
 
-/// Keeps sample trips in memory until the Supabase implementation replaces it.
+/// Keeps sample trips in memory for the demo app. Ids are the references.
 class DemoTripsRepository implements TripsRepository {
   DemoTripsRepository({DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
   late final List<Trip> _trips = _sampleTrips(_clock());
-
-  static const _cities = [
-    'دمشق',
-    'حلب',
-    'حمص',
-    'حماة',
-    'اللاذقية',
-    'طرطوس',
-    'إدلب',
-  ];
 
   static const _buses = [
     TripBus(id: 'bus-1', plate: '204-د', name: 'بولمان VIP', seatCount: 44),
@@ -48,44 +38,45 @@ class DemoTripsRepository implements TripsRepository {
   ];
 
   @override
-  Future<TripsOverview> loadTrips() async => TripsOverview(
+  Future<TripsOverview> loadTrips({DateTime? day}) async => TripsOverview(
     generatedAt: _clock(),
     isDemo: true,
     trips: List.unmodifiable(_trips),
-    cities: _cities,
+    cities: syrianCities,
     buses: _buses,
     drivers: _drivers,
     assistants: _assistants,
   );
 
   @override
-  Future<Trip> scheduleTrip(TripDraft draft) async {
+  Future<void> scheduleTrip(TripDraft draft) async {
     final lastNumber = _trips
         .map((trip) => int.parse(trip.reference.split('-').last))
         .reduce((a, b) => a > b ? a : b);
-    final trip = _build(
-      draft,
-      reference: '#TRP-${lastNumber + 1}',
-      bookedSeats: 0,
-      status: TripStatus.scheduled,
+    _trips.insert(
+      0,
+      _build(
+        draft,
+        reference: '#TRP-${lastNumber + 1}',
+        bookedSeats: 0,
+        status: TripStatus.scheduled,
+      ),
     );
-    _trips.insert(0, trip);
-    return trip;
   }
 
   @override
-  Future<Trip> updateTrip(String reference, TripDraft draft) async =>
-      _replace(reference, draft: draft);
+  Future<void> updateTrip(String tripId, TripDraft draft) async =>
+      _replace(tripId, draft: draft);
 
   @override
-  Future<void> cancelTrip(String reference) async =>
-      _replace(reference, status: TripStatus.cancelled);
+  Future<void> cancelTrip(String tripId) async =>
+      _replace(tripId, status: TripStatus.cancelled);
 
   @override
-  Future<Trip> addExpense(String reference, TripExpense expense) async =>
-      _replace(reference, expense: expense);
+  Future<void> addExpense(String tripId, TripExpense expense) async =>
+      _replace(tripId, expense: expense);
 
-  Trip _replace(
+  void _replace(
     String reference, {
     TripDraft? draft,
     TripStatus? status,
@@ -94,7 +85,7 @@ class DemoTripsRepository implements TripsRepository {
     final index = _trips.indexWhere((trip) => trip.reference == reference);
     if (index < 0) throw StateError('Unknown trip $reference');
     final trip = _trips[index];
-    return _trips[index] = _build(
+    _trips[index] = _build(
       draft ?? TripDraft.fromTrip(trip),
       reference: reference,
       bookedSeats: trip.bookedSeats,
@@ -110,6 +101,7 @@ class DemoTripsRepository implements TripsRepository {
     required TripStatus status,
     List<TripExpense> expenses = const [],
   }) => Trip(
+    id: reference,
     reference: reference,
     origin: draft.origin,
     destination: draft.destination,

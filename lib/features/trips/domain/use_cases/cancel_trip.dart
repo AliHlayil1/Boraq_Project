@@ -11,6 +11,6 @@ class CancelTrip {
     if (!trip.isEditable) {
       throw const TripRuleException('Only scheduled trips can be cancelled');
     }
-    return _repository.cancelTrip(trip.reference);
+    return _repository.cancelTrip(trip.id);
   }
 }

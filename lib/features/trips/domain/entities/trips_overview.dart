@@ -1,5 +1,22 @@
 import 'trip.dart';
 
+/// The governorate capitals trips run between.
+const syrianCities = [
+  'دمشق',
+  'حلب',
+  'حمص',
+  'حماة',
+  'اللاذقية',
+  'طرطوس',
+  'إدلب',
+  'دير الزور',
+  'الرقة',
+  'الحسكة',
+  'درعا',
+  'السويداء',
+  'القنيطرة',
+];
+
 /// Everything the trips screen shows for one company at one moment.
 class TripsOverview {
   const TripsOverview({
@@ -17,7 +34,7 @@ class TripsOverview {
   /// Whether the values are samples rather than the company's own records.
   final bool isDemo;
 
-  /// Trips departing today or later.
+  /// Trips departing today, or on the day that was asked for.
   final List<Trip> trips;
   final List<String> cities;
   final List<TripBus> buses;

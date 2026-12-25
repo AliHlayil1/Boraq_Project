@@ -1,5 +1,4 @@
 import 'package:boraq_project/features/trips/data/repositories/demo_trips_repository.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
 import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
 
@@ -11,16 +10,18 @@ class TestTripsRepository extends DemoTripsRepository {
 
   var failsToLoad = false;
   var failsToSave = false;
+  TripRefusal? refusal;
 
   @override
-  Future<TripsOverview> loadTrips() async {
+  Future<TripsOverview> loadTrips({DateTime? day}) async {
     if (failsToLoad) throw StateError('offline');
-    return super.loadTrips();
+    return super.loadTrips(day: day);
   }
 
   @override
-  Future<Trip> scheduleTrip(TripDraft draft) async {
+  Future<void> scheduleTrip(TripDraft draft) async {
     if (failsToSave) throw StateError('offline');
+    if (refusal case final refusal?) throw TripRefusedException(refusal);
     return super.scheduleTrip(draft);
   }
 }

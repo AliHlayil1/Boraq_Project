@@ -11,6 +11,17 @@ import 'rest_stops_field.dart';
 /// How far ahead trips can be scheduled and browsed.
 const tripPlanningHorizon = Duration(days: 365);
 
+String _refusalMessage(TripRefusal refusal) => switch (refusal) {
+  TripRefusal.notAllowed => 'لا يملك حسابك صلاحية تنفيذ هذا التغيير',
+  TripRefusal.busUnavailable => 'الحافلة المختارة لم تعد متاحة',
+  TripRefusal.driverUnavailable => 'السائق المختار لم يعد متاحاً',
+  TripRefusal.assistantUnavailable => 'المعاون المختار لم يعد متاحاً',
+  TripRefusal.departureInPast => 'اختر موعداً لم يمضِ بعد',
+  TripRefusal.tripNotScheduled =>
+    'انطلقت الرحلة أو أُلغيت، فلم يعد تعديلها ممكناً',
+  TripRefusal.tripHasBookings => 'لا يمكن تغيير المدن بعد حجز المقاعد',
+};
+
 /// Schedules a trip, or edits [trip]. Closes with a message to announce, or
 /// null when dismissed.
 class TripFormDialog extends StatefulWidget {
@@ -94,9 +105,10 @@ class _TripFormDialogState extends State<TripFormDialog> {
 
   /// 18:30 on the shown day, or on the next one if that has passed.
   DateTime _proposedDeparture() {
-    final day = widget.day;
+    final now = widget.overview.generatedAt;
+    final day = widget.day.isBefore(now) ? now : widget.day;
     final departure = DateTime(day.year, day.month, day.day, 18, 30);
-    return departure.isAfter(widget.overview.generatedAt)
+    return departure.isAfter(now)
         ? departure
         : DateTime(day.year, day.month, day.day + 1, 18, 30);
   }
@@ -185,7 +197,9 @@ class _TripFormDialogState extends State<TripFormDialog> {
       if (!mounted) return;
       setState(() {
         _isBusy = false;
-        _failure = 'تعذّر حفظ التغييرات، يرجى المحاولة مجدداً';
+        _failure = error is TripRefusedException
+            ? _refusalMessage(error.refusal)
+            : 'تعذّر حفظ التغييرات، يرجى المحاولة مجدداً';
       });
     }
   }
@@ -501,10 +515,13 @@ class _Dropdown<T> extends StatelessWidget {
         dropdownColor: BoraqColors.surface,
         icon: const Icon(Icons.expand_more, size: 18),
         style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-        hint: const Text('اختر من القائمة'),
+        hint: Text(
+          options.isEmpty ? 'لا توجد خيارات متاحة' : 'اختر من القائمة',
+        ),
         decoration: InputDecoration(errorText: error, errorMaxLines: 2),
         items: [
-          for (final option in options)
+          // The saved value stays shown even when it can no longer be chosen.
+          for (final option in {?value, ...options})
             DropdownMenuItem(
               value: option,
               child: Text(

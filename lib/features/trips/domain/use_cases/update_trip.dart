@@ -7,7 +7,7 @@ class UpdateTrip {
 
   final TripsRepository _repository;
 
-  Future<Trip> call(Trip trip, TripDraft draft) async {
+  Future<void> call(Trip trip, TripDraft draft) async {
     if (!trip.isEditable) {
       throw const TripRuleException('Only scheduled trips can be edited');
     }
@@ -26,6 +26,6 @@ class UpdateTrip {
     if (draft.issues.isNotEmpty) {
       throw TripRuleException('Invalid trip: ${draft.issues}');
     }
-    return _repository.updateTrip(trip.reference, draft);
+    return _repository.updateTrip(trip.id, draft);
   }
 }

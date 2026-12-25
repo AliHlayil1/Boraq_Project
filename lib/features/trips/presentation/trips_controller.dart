@@ -35,6 +35,9 @@ class TripsController extends ChangeNotifier {
   var _query = '';
   var _isDisposed = false;
 
+  /// Only the latest load may change the screen; earlier ones can finish late.
+  var _lastLoad = 0;
+
   TripsLoadStatus get status => _status;
   TripsOverview? get overview => _overview;
 
@@ -67,13 +70,12 @@ class TripsController extends ChangeNotifier {
   }
 
   /// Adds the trip and shows its day without filters that could hide it.
-  Future<Trip> schedule(TripDraft draft) async {
-    final trip = await _scheduleTrip(draft);
-    _day = trip.departureAt;
+  Future<void> schedule(TripDraft draft) async {
+    await _scheduleTrip(draft);
+    _day = draft.departureAt;
     _tripStatus = null;
     _city = null;
     await _refresh();
-    return trip;
   }
 
   Future<void> update(Trip trip, TripDraft draft) async {
@@ -86,15 +88,14 @@ class TripsController extends ChangeNotifier {
     await _refresh();
   }
 
-  Future<Trip> addExpense(Trip trip, TripExpense expense) async {
-    final updated = await _addExpense(trip, expense);
+  Future<void> addExpense(Trip trip, TripExpense expense) async {
+    await _addExpense(trip, expense);
     await _refresh();
-    return updated;
   }
 
-  void showDay(DateTime day) {
+  Future<void> showDay(DateTime day) {
     _day = day;
-    notifyListeners();
+    return load();
   }
 
   void filterByStatus(TripStatus? status) {
@@ -113,13 +114,14 @@ class TripsController extends ChangeNotifier {
   }
 
   Future<void> _refresh() async {
+    final load = ++_lastLoad;
     try {
-      final overview = await _loadTrips();
-      if (_isDisposed) return;
+      final overview = await _loadTrips(day: _day);
+      if (_isDisposed || load != _lastLoad) return;
       _overview = overview;
       _status = TripsLoadStatus.ready;
     } catch (error, stackTrace) {
-      if (_isDisposed) return;
+      if (_isDisposed || load != _lastLoad) return;
       debugPrint('Trips load failed: $error\n$stackTrace');
       _status = TripsLoadStatus.failure;
     }

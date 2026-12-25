@@ -158,15 +158,16 @@ class _CompanyCard extends StatelessWidget {
                   style: BoraqText.labelMd.on(BoraqColors.onPrimary),
                 ),
                 Text(
-                  'حساب ${session.userRole}',
+                  'حساب ${session.role.label}',
                   style: BoraqText.bodySm.on(BoraqSidebar._muted),
                 ),
               ],
             ),
           ),
-          BoraqBadge(
-            label: session.isCompanyActive ? 'نشطة' : 'متوقفة',
-            tone: session.isCompanyActive ? BoraqTone.accent : BoraqTone.error,
+          // Accounts of a suspended company cannot sign in.
+          const BoraqBadge(
+            label: 'نشطة',
+            tone: BoraqTone.accent,
             showDot: true,
           ),
         ],
@@ -206,7 +207,7 @@ class _UserTile extends StatelessWidget {
                   style: BoraqText.labelLg.on(BoraqColors.onPrimary),
                 ),
                 Text(
-                  session.userRole,
+                  session.role.label,
                   style: BoraqText.bodySm.on(BoraqSidebar._muted),
                 ),
               ],

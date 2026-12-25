@@ -54,12 +54,13 @@ void main() {
       update(booked, change(booked, destination: 'حمص')),
       throwsA(isA<TripRuleException>()),
     );
-    final empty = await repository.scheduleTrip(TripDraft.fromTrip(booked));
+    await repository.scheduleTrip(TripDraft.fromTrip(booked));
+    final empty = await trip('#TRP-406');
     await update(empty, change(empty, destination: 'حمص'));
     expect((await trip(empty.reference)).destination, 'حمص');
   });
 
-  test('expenses are validated and totalled', () async {
+  test('expenses are validated and kept', () async {
     final add = AddTripExpense(repository);
     TripExpense expense({String type = 'وقود', int amount = 1000}) =>
         TripExpense(
@@ -69,15 +70,17 @@ void main() {
           recordedOn: DateTime(2026, 12, 25),
         );
     final base = await trip('#TRP-402');
-    expect(base.totalExpensesSyp, 0);
+    expect(base.expenses, isEmpty);
     for (final invalid in [expense(type: ' '), expense(amount: 0)]) {
       await expectLater(add(base, invalid), throwsA(isA<TripRuleException>()));
     }
     await add(base, expense());
-    final updated = await add(base, expense(amount: 500));
-    expect(updated.totalExpensesSyp, 1500);
-    await CancelTrip(repository)(updated);
-    expect((await trip('#TRP-402')).totalExpensesSyp, 1500);
+    await add(base, expense(amount: 500));
+    await CancelTrip(repository)(base);
+    expect((await trip('#TRP-402')).expenses.map((e) => e.amountSyp), [
+      1000,
+      500,
+    ]);
   });
 
   test('a draft reports every broken rule', () async {

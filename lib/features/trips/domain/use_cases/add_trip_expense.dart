@@ -7,12 +7,12 @@ class AddTripExpense {
 
   final TripsRepository _repository;
 
-  Future<Trip> call(Trip trip, TripExpense expense) async {
+  Future<void> call(Trip trip, TripExpense expense) async {
     if (!expense.isValid) {
       throw const TripRuleException(
         'An expense needs a type, a description and a positive amount',
       );
     }
-    return _repository.addExpense(trip.reference, expense);
+    return _repository.addExpense(trip.id, expense);
   }
 }

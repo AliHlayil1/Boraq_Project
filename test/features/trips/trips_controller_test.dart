@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:boraq_project/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
+import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
 import 'package:boraq_project/features/trips/presentation/trips_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,19 +53,18 @@ void main() {
     controller
       ..filterByStatus(TripStatus.cancelled)
       ..filterByCity('إدلب');
-    final trip = await controller.schedule(draftOn(DateTime(2026, 12, 27)));
-    expect(trip.reference, '#TRP-406');
+    await controller.schedule(draftOn(DateTime(2026, 12, 27)));
     expect(references(), ['#TRP-406']);
     expect(controller.overview!.summary.tripCount, 4);
 
-    controller.showDay(DateTime(2026, 12, 25));
+    await controller.showDay(DateTime(2026, 12, 25));
     expect(references(), hasLength(5));
   });
 
   test('scheduling and cancelling today update the summary', () async {
-    final trip = await controller.schedule(draftOn(DateTime(2026, 12, 25)));
+    await controller.schedule(draftOn(DateTime(2026, 12, 25)));
     expect(controller.overview!.summary.tripCount, 5);
-    await controller.cancel(trip);
+    await controller.cancel(controller.visibleTrips.first);
     expect(controller.overview!.summary.tripCount, 4);
     expect(controller.visibleTrips.first.status, TripStatus.cancelled);
   });
@@ -78,10 +80,39 @@ void main() {
     expect(references(), contains('#TRP-406'));
   });
 
+  test('a slow answer for an earlier day is ignored', () async {
+    final slow = _DelayedTrips();
+    final other = TripsController(slow);
+    addTearDown(other.dispose);
+    final first = other.showDay(DateTime(2026, 12, 24));
+    final second = other.showDay(DateTime(2026, 12, 27));
+    slow.answers[1].complete();
+    await second;
+    final shown = other.overview;
+    slow.answers[0].complete();
+    await first;
+    expect(other.overview, same(shown));
+    expect(slow.days, [DateTime(2026, 12, 24), DateTime(2026, 12, 27)]);
+  });
+
   test('does not notify after being disposed mid-load', () async {
     final other = TripsController(repository);
     final pending = other.load();
     other.dispose();
     await pending;
   });
+}
+
+class _DelayedTrips extends TestTripsRepository {
+  final days = <DateTime?>[];
+  final answers = <Completer<void>>[];
+
+  @override
+  Future<TripsOverview> loadTrips({DateTime? day}) async {
+    days.add(day);
+    final answer = Completer<void>();
+    answers.add(answer);
+    await answer.future;
+    return super.loadTrips(day: day);
+  }
 }

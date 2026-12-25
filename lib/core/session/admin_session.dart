@@ -1,26 +1,47 @@
-/// The signed-in administrator and company shown by the admin shell.
+/// The roles that work in the company dashboard.
+enum AdminRole {
+  companyAdmin('مدير الشركة'),
+  employee('موظف');
+
+  const AdminRole(this.label);
+
+  final String label;
+}
+
+/// The signed-in staff member and company shown by the admin shell.
 class AdminSession {
   const AdminSession({
     required this.companyName,
     required this.companyCity,
-    required this.isCompanyActive,
     required this.userName,
-    required this.userInitials,
-    required this.userRole,
+    required this.role,
     required this.unreadNotifications,
     required this.latestNotifications,
   });
 
   final String companyName;
-  final String companyCity;
-  final bool isCompanyActive;
+  final String? companyCity;
   final String userName;
-  final String userInitials;
-  final String userRole;
+  final AdminRole role;
   final int unreadNotifications;
   final List<AdminNotification> latestNotifications;
 
+  /// Employees see trips; only the company admin changes them. The database
+  /// enforces the same rule.
+  bool get canManageTrips => role == AdminRole.companyAdmin;
+
   String get userFirstName => userName.split(' ').first;
+
+  /// The first letters of up to two names, without the Arabic article.
+  String get userInitials => userName
+      .split(' ')
+      .map(
+        (name) => name.length > 2 ? name.replaceFirst(RegExp('^ال'), '') : name,
+      )
+      .where((name) => name.isNotEmpty)
+      .take(2)
+      .map((name) => name[0])
+      .join();
 }
 
 class AdminNotification {

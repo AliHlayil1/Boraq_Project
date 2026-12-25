@@ -6,5 +6,6 @@ class LoadTrips {
 
   final TripsRepository _repository;
 
-  Future<TripsOverview> call() => _repository.loadTrips();
+  Future<TripsOverview> call({DateTime? day}) =>
+      _repository.loadTrips(day: day);
 }

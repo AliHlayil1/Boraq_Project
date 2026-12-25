@@ -3,7 +3,9 @@ import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_r
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fake_auth_repository.dart';
 import '../../support/fake_dashboard_repository.dart';
+import '../../support/fake_trips_repository.dart';
 import '../../support/load_fonts.dart';
 
 void main() {
@@ -19,7 +21,11 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BoraqApp(dashboardRepository: repository ?? designRepository()),
+      BoraqApp(
+        authRepository: FakeAuthRepository(),
+        tripsRepository: TestTripsRepository(),
+        dashboardRepository: repository ?? designRepository(),
+      ),
     );
     await tester.pumpAndSettle();
   }

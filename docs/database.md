@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They have been tested on a local PostgreSQL 17 (PGlite) and **have not been applied to a real Supabase project yet**.
+The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and were pushed to the cloud project on 2026-12-26. There, requests from visitors have been checked; requests from signed-in staff have not.
 
 ## Test
 
@@ -25,15 +25,18 @@ npx supabase db push
 
 `--dry-run` lists the migrations without applying them; expect the four files in `supabase/migrations`. Use a new, empty project: the first migration stops if tables such as `companies` already exist.
 
-After the push:
+### Create the first company
 
-1. Create the first user under Authentication > Users.
-2. Make that account the Super Admin in the SQL editor:
+Until Stage 7 adds screens for this, `supabase/setup/first_company.sql` creates a company with its administrator, an assistant, a bus and a driver. The steps are at the top of the file. That is enough to sign in and schedule a trip.
 
-   ```sql
-   update public.profiles set role = 'super_admin'
-   where id = (select id from auth.users where email = '<their email>');
-   ```
+### Create the Super Admin
+
+Not needed for the company dashboard. Add the user under Authentication > Users, then run:
+
+```sql
+update public.profiles set role = 'super_admin'
+where id = (select id from auth.users where email = '<their email>');
+```
 
 Accounts created before the push have no profile, so create users after it.
 
