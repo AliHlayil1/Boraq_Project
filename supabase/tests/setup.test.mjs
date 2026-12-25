@@ -7,10 +7,16 @@ const t = useDatabase();
 const script = readFileSync(
   new URL('../setup/first_company.sql', import.meta.url),
   'utf8',
-).replace('admin@example.com', 'customer@example.com');
+);
+
+/** The script for these accounts, whatever values the file holds now. */
+const scriptFor = (admin, assistant) =>
+  script
+    .replace(/(v_admin_email text := )'.*?'/, `$1'${admin}@example.com'`)
+    .replace(/(v_assistant_email text := )'.*?'/, `$1'${assistant}@example.com'`);
 
 test('the setup script gives a new administrator a company ready for trips', async () => {
-  await t.db.exec(script.replace('assistant@example.com', 'customer2@example.com'));
+  await t.db.exec(scriptFor('customer', 'customer2'));
   const count = async (table) => (await t.query('customer', `select * from ${table}`)).length;
   assert.equal(await count('buses'), 1);
   assert.equal(await count('drivers'), 1);
@@ -29,10 +35,6 @@ test('the setup script gives a new administrator a company ready for trips', asy
 });
 
 test('the setup script refuses unknown and already assigned accounts', async () => {
-  await t.refuses(undefined, 'No new user', script);
-  await t.refuses(
-    undefined,
-    'No new user',
-    script.replace('assistant@example.com', 'super@example.com'),
-  );
+  await t.refuses(undefined, 'No new user', scriptFor('customer', 'nobody'));
+  await t.refuses(undefined, 'No new user', scriptFor('customer', 'super'));
 });

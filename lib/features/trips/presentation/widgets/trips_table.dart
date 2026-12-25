@@ -6,6 +6,7 @@ import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_empty_state.dart';
 import '../../../../core/widgets/boraq_filter_tabs.dart';
 import '../../../../core/widgets/boraq_route_label.dart';
+import '../../../../core/widgets/boraq_row_action.dart';
 import '../../../../core/widgets/boraq_select_menu.dart';
 import '../../../../core/widgets/boraq_table.dart';
 import '../../domain/entities/trip.dart';
@@ -167,14 +168,14 @@ class TripsTable extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _RowAction(
+            BoraqRowAction(
               key: ValueKey('details-${trip.reference}'),
               icon: Icons.visibility_outlined,
               tooltip: 'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
               onPressed: () => onShowDetails(trip),
             ),
             if (onEdit case final onEdit?)
-              _RowAction(
+              BoraqRowAction(
                 key: ValueKey('edit-${trip.reference}'),
                 icon: Icons.edit_outlined,
                 tooltip: trip.isEditable
@@ -185,36 +186,6 @@ class TripsTable extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _RowAction extends StatelessWidget {
-  const _RowAction({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon, size: 18),
-      style: IconButton.styleFrom(
-        fixedSize: const Size.square(32),
-        minimumSize: const Size.square(32),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: BoraqColors.onSurfaceVariant,
-        shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.control),
-      ),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/formatting/amount_input_formatter.dart';
 import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
+import '../../../../core/widgets/boraq_dialog.dart';
+import '../../../../core/widgets/boraq_form_fields.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../domain/entities/trips_overview.dart';
@@ -307,7 +309,7 @@ class _TripFormDialogState extends State<TripFormDialog> {
         error: errorIfMissing(_assistant),
         onChanged: (assistant) => setState(() => _assistant = assistant),
       ),
-      _Labelled(
+      BoraqLabelled(
         label: 'سعر التذكرة (ل.س)',
         child: TextField(
           key: const ValueKey('trip-price'),
@@ -327,106 +329,60 @@ class _TripFormDialogState extends State<TripFormDialog> {
       ),
     ];
 
-    return Dialog(
-      backgroundColor: BoraqColors.surface,
-      insetPadding: const EdgeInsets.all(BoraqSpacing.md),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BoraqRadius.card,
-        side: BorderSide(color: BoraqColors.outlineVariant),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(BoraqSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: BoraqSpacing.md,
-            children: [
-              _Title(
-                text: _isEditing
-                    ? 'تعديل الرحلة ${BoraqFormat.ltr(widget.trip!.reference)}'
-                    : 'جدولة رحلة جديدة',
-                onClose: _isBusy ? null : () => Navigator.pop(context),
-              ),
-              const Divider(),
-              _FieldGrid(fields: fields),
-              RestStopsField(
-                stops: _restStops,
-                showErrors: _showErrors,
-                onAdd: _addRestStop,
-                onRemove: _removeRestStop,
-                onChanged: () => setState(() {}),
-              ),
-              if (_isEditing)
-                Text(
-                  _areCitiesLocked
-                      ? 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة، ولا '
-                            'المدن بعد حجز المقاعد.'
-                      : 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
-                  style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
-                ),
-              if (_failure case final failure?)
-                Text(failure, style: BoraqText.bodySm.on(BoraqColors.error)),
-              const Divider(),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: BoraqSpacing.sm,
-                runSpacing: BoraqSpacing.sm,
-                children: [
-                  if (widget.onCancelTrip != null)
-                    TextButton(
-                      key: const ValueKey('cancel-trip'),
-                      onPressed: _isBusy ? null : _confirmCancellation,
-                      style: TextButton.styleFrom(
-                        foregroundColor: BoraqColors.error,
-                        minimumSize: const Size(0, 38),
-                      ),
-                      child: const Text('إلغاء الرحلة'),
-                    ),
-                  OutlinedButton(
-                    onPressed: _isBusy ? null : () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 38),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    child: Text(_isEditing ? 'إغلاق' : 'إلغاء'),
-                  ),
-                  FilledButton(
-                    key: const ValueKey('submit-trip'),
-                    onPressed: _isBusy ? null : _submit,
-                    child: Text(
-                      _isEditing ? 'حفظ التعديلات' : 'إضافة إلى الجدول',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Title extends StatelessWidget {
-  const _Title({required this.text, required this.onClose});
-
-  final String text;
-  final VoidCallback? onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+    return BoraqDialog(
+      title: _isEditing
+          ? 'تعديل الرحلة ${BoraqFormat.ltr(widget.trip!.reference)}'
+          : 'جدولة رحلة جديدة',
+      onClose: _isBusy ? null : () => Navigator.pop(context),
       children: [
-        Expanded(
-          child: Text(text, style: BoraqText.titleLg.on(BoraqColors.onSurface)),
+        BoraqFieldGrid(fields: fields),
+        RestStopsField(
+          stops: _restStops,
+          showErrors: _showErrors,
+          onAdd: _addRestStop,
+          onRemove: _removeRestStop,
+          onChanged: () => setState(() {}),
         ),
-        IconButton(
-          tooltip: 'إغلاق النافذة',
-          onPressed: onClose,
-          icon: const Icon(Icons.close, size: 20),
-          color: BoraqColors.onSurfaceVariant,
+        if (_isEditing)
+          Text(
+            _areCitiesLocked
+                ? 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة، ولا '
+                      'المدن بعد حجز المقاعد.'
+                : 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
+            style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+          ),
+        if (_failure case final failure?)
+          Text(failure, style: BoraqText.bodySm.on(BoraqColors.error)),
+        const Divider(),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: BoraqSpacing.sm,
+          runSpacing: BoraqSpacing.sm,
+          children: [
+            if (widget.onCancelTrip != null)
+              TextButton(
+                key: const ValueKey('cancel-trip'),
+                onPressed: _isBusy ? null : _confirmCancellation,
+                style: TextButton.styleFrom(
+                  foregroundColor: BoraqColors.error,
+                  minimumSize: const Size(0, 38),
+                ),
+                child: const Text('إلغاء الرحلة'),
+              ),
+            OutlinedButton(
+              onPressed: _isBusy ? null : () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              child: Text(_isEditing ? 'إغلاق' : 'إلغاء'),
+            ),
+            FilledButton(
+              key: const ValueKey('submit-trip'),
+              onPressed: _isBusy ? null : _submit,
+              child: Text(_isEditing ? 'حفظ التعديلات' : 'إضافة إلى الجدول'),
+            ),
+          ],
         ),
       ],
     );
@@ -434,53 +390,6 @@ class _Title extends StatelessWidget {
 }
 
 /// Two columns of fields, or one on phones.
-class _FieldGrid extends StatelessWidget {
-  const _FieldGrid({required this.fields});
-
-  final List<Widget> fields;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 440 ? 2 : 1;
-        return Column(
-          spacing: BoraqSpacing.md,
-          children: [
-            for (var start = 0; start < fields.length; start += columns)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: BoraqSpacing.md,
-                children: [
-                  for (final field in fields.skip(start).take(columns))
-                    Expanded(child: field),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BoraqSpacing.xs,
-      children: [
-        Text(label, style: BoraqText.labelMd.on(BoraqColors.onSurface)),
-        child,
-      ],
-    );
-  }
-}
 
 class _Dropdown<T> extends StatelessWidget {
   const _Dropdown({
@@ -505,7 +414,7 @@ class _Dropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    return _Labelled(
+    return BoraqLabelled(
       label: label,
       child: DropdownButtonFormField<T>(
         initialValue: value,
@@ -586,7 +495,7 @@ class _DateTimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Labelled(
+    return BoraqLabelled(
       label: label,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

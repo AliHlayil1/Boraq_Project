@@ -1,4 +1,5 @@
 import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,11 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BoraqApp(authRepository: auth, tripsRepository: TestTripsRepository()),
+      BoraqApp(
+        authRepository: auth,
+        tripsRepository: TestTripsRepository(),
+        busesRepository: DemoBusesRepository(),
+      ),
     );
     await tester.pumpAndSettle();
   }

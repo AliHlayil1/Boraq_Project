@@ -1,4 +1,5 @@
 import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ void main() {
       BoraqApp(
         authRepository: FakeAuthRepository(),
         tripsRepository: TestTripsRepository(),
+        busesRepository: DemoBusesRepository(),
         dashboardRepository: repository ?? designRepository(),
       ),
     );

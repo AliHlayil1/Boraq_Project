@@ -5,6 +5,7 @@ import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_card_grid.dart';
+import '../../../../core/widgets/boraq_dialog.dart';
 import '../../../../core/widgets/boraq_fact.dart';
 import '../../domain/entities/trip.dart';
 import 'trip_status_badge.dart';
@@ -37,67 +38,28 @@ class _TripDetailsDialogState extends State<TripDetailsDialog> {
   Widget build(BuildContext context) {
     final trip = widget.trip;
     final onAddExpense = widget.onAddExpense;
-    return Dialog(
-      backgroundColor: BoraqColors.surface,
-      insetPadding: const EdgeInsets.all(BoraqSpacing.md),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BoraqRadius.card,
-        side: BorderSide(color: BoraqColors.outlineVariant),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(BoraqSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: BoraqSpacing.md,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: BoraqSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
-                          style: BoraqText.titleLg.on(BoraqColors.onSurface),
-                        ),
-                        TripStatusBadge(status: trip.status),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('close-details'),
-                    tooltip: 'إغلاق النافذة',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, size: 20),
-                    color: BoraqColors.onSurfaceVariant,
-                  ),
-                ],
-              ),
-              const Divider(),
-              _Facts(trip: trip),
-              const Divider(),
-              _RestStops(stops: trip.restStops),
-              if (onAddExpense != null) ...[
-                const Divider(),
-                _Expenses(expenses: _expenses),
-                _ExpenseForm(
-                  today: widget.today,
-                  onSubmit: (expense) async {
-                    await onAddExpense(expense);
-                    if (!mounted) return;
-                    setState(() => _expenses = [..._expenses, expense]);
-                  },
-                ),
-              ],
-            ],
+    return BoraqDialog(
+      title: 'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
+      badge: TripStatusBadge(status: trip.status),
+      onClose: () => Navigator.pop(context),
+      maxWidth: 640,
+      children: [
+        _Facts(trip: trip),
+        const Divider(),
+        _RestStops(stops: trip.restStops),
+        if (onAddExpense != null) ...[
+          const Divider(),
+          _Expenses(expenses: _expenses),
+          _ExpenseForm(
+            today: widget.today,
+            onSubmit: (expense) async {
+              await onAddExpense(expense);
+              if (!mounted) return;
+              setState(() => _expenses = [..._expenses, expense]);
+            },
           ),
-        ),
-      ),
+        ],
+      ],
     );
   }
 }

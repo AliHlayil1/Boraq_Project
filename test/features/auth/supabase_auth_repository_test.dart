@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
@@ -8,26 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_supabase.dart';
 
 void main() {
-  String part(Object value) =>
-      base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-  final expiry =
-      DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
-      1000;
-  final token = {
-    'access_token':
-        '${part({'alg': 'HS256', 'typ': 'JWT'})}.'
-        '${part({'sub': 'user-1', 'exp': expiry})}.${part('signature')}',
-    'token_type': 'bearer',
-    'expires_in': 3600,
-    'refresh_token': 'refresh',
-    'user': {
-      'id': 'user-1',
-      'aud': 'authenticated',
-      'app_metadata': <String, Object?>{},
-      'user_metadata': <String, Object?>{},
-      'created_at': '2026-12-26T10:00:00Z',
-    },
-  };
+  final token = FakeSupabase.token;
 
   Map<String, Object?> profile({
     String role = 'company_admin',

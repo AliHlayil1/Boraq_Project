@@ -7,6 +7,8 @@ import '../core/widgets/boraq_page_message.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/buses/domain/repositories/buses_repository.dart';
+import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/domain/repositories/dashboard_repository.dart';
 import '../features/dashboard/domain/use_cases/load_dashboard.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
@@ -19,11 +21,13 @@ class BoraqApp extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.tripsRepository,
+    required this.busesRepository,
     this.dashboardRepository,
   });
 
   final AuthRepository authRepository;
   final TripsRepository tripsRepository;
+  final BusesRepository busesRepository;
 
   /// Null until the dashboard has real figures to show.
   final DashboardRepository? dashboardRepository;
@@ -65,7 +69,9 @@ class _BoraqAppState extends State<BoraqApp> {
   }
 
   void _navigate(AdminDestination destination) {
-    if (destination == AdminDestination.trips || destination == _home) {
+    if (destination == _home ||
+        destination == AdminDestination.trips ||
+        destination == AdminDestination.buses) {
       setState(() => _destination = destination);
       return;
     }
@@ -120,6 +126,14 @@ class _BoraqAppState extends State<BoraqApp> {
       return DashboardScreen(
         session: session,
         loadDashboard: LoadDashboard(dashboard),
+        onNavigate: _navigate,
+        onSignOut: _auth.signOut,
+      );
+    }
+    if (_destination == AdminDestination.buses) {
+      return BusesScreen(
+        session: session,
+        repository: widget.busesRepository,
         onNavigate: _navigate,
         onSignOut: _auth.signOut,
       );

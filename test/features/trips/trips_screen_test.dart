@@ -1,4 +1,5 @@
 import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
@@ -31,6 +32,7 @@ void main() {
         authRepository: FakeAuthRepository(saved: session),
         dashboardRepository: designRepository(),
         tripsRepository: repository,
+        busesRepository: DemoBusesRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -335,7 +337,7 @@ void main() {
       expect(find.text('#TRP-401'), findsOneWidget);
       await tapKey(tester, 'details-#TRP-401');
       await tapKey(tester, 'add-expense');
-      await tapKey(tester, 'close-details');
+      await tapKey(tester, 'close-dialog');
       await openNewTrip(tester);
       await tapKey(tester, 'add-rest-stop');
       await tapKey(tester, 'submit-trip');

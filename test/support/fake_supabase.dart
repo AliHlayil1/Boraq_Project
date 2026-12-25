@@ -9,6 +9,42 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class FakeSupabase {
   FakeSupabase(this.answers);
 
+  /// Signs in as `user-1` first.
+  static Future<FakeSupabase> signedIn(Map<String, Object?> answers) async {
+    final server = FakeSupabase({'token': token, ...answers});
+    await server.client.auth.signInWithPassword(
+      email: 'admin@example.com',
+      password: 'secret',
+    );
+    return server;
+  }
+
+  /// What the server answers to a successful sign-in.
+  static final token = _createToken();
+
+  static Map<String, Object?> _createToken() {
+    String part(Object value) =>
+        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+    final expiry =
+        DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
+        1000;
+    return {
+      'access_token':
+          '${part({'alg': 'HS256', 'typ': 'JWT'})}.'
+          '${part({'sub': 'user-1', 'exp': expiry})}.${part('signature')}',
+      'token_type': 'bearer',
+      'expires_in': 3600,
+      'refresh_token': 'refresh',
+      'user': {
+        'id': 'user-1',
+        'aud': 'authenticated',
+        'app_metadata': <String, Object?>{},
+        'user_metadata': <String, Object?>{},
+        'created_at': '2026-12-26T10:00:00Z',
+      },
+    };
+  }
+
   final Map<String, Object?> answers;
   final requests = <Request>[];
 
