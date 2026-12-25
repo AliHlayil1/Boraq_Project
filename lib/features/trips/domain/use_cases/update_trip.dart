@@ -1,0 +1,24 @@
+import '../entities/trip.dart';
+import '../entities/trip_draft.dart';
+import '../repositories/trips_repository.dart';
+
+class UpdateTrip {
+  const UpdateTrip(this._repository);
+
+  final TripsRepository _repository;
+
+  Future<Trip> call(Trip trip, TripDraft draft) async {
+    if (!trip.isEditable) {
+      throw const TripRuleException('Only scheduled trips can be edited');
+    }
+    if (draft.bus.id != trip.bus.id || draft.driver.id != trip.driver.id) {
+      throw const TripRuleException(
+        'The bus and driver cannot change after assignment',
+      );
+    }
+    if (draft.issues.isNotEmpty) {
+      throw TripRuleException('Invalid trip: ${draft.issues}');
+    }
+    return _repository.updateTrip(trip.reference, draft);
+  }
+}

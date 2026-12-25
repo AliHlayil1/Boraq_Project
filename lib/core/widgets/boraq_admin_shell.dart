@@ -1,0 +1,87 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../navigation/admin_destination.dart';
+import '../session/admin_session.dart';
+import '../theme/boraq_theme.dart';
+import 'boraq_sidebar.dart';
+import 'boraq_top_bar.dart';
+
+/// Frame shared by every company admin screen: sidebar (a drawer below
+/// [desktopBreakpoint]), top bar and scrolling content.
+class BoraqAdminShell extends StatelessWidget {
+  const BoraqAdminShell({
+    super.key,
+    required this.session,
+    required this.destination,
+    required this.pageTitle,
+    required this.onNavigate,
+    required this.onSignOut,
+    required this.onSearch,
+    required this.child,
+  });
+
+  static const desktopBreakpoint = 1024.0;
+
+  final AdminSession session;
+  final AdminDestination destination;
+  final String pageTitle;
+  final ValueChanged<AdminDestination> onNavigate;
+  final VoidCallback onSignOut;
+  final ValueChanged<String> onSearch;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= desktopBreakpoint;
+    final sidebar = BoraqSidebar(
+      session: session,
+      destination: destination,
+      onNavigate: onNavigate,
+      onSignOut: onSignOut,
+    );
+    return Scaffold(
+      drawer: isDesktop
+          ? null
+          : Drawer(
+              width: BoraqSidebar.width,
+              shape: const RoundedRectangleBorder(),
+              child: sidebar,
+            ),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isDesktop) SizedBox(width: BoraqSidebar.width, child: sidebar),
+          Expanded(
+            child: Column(
+              children: [
+                BoraqTopBar(
+                  session: session,
+                  destination: destination,
+                  pageTitle: pageTitle,
+                  showMenuButton: !isDesktop,
+                  onNavigate: onNavigate,
+                  onSignOut: onSignOut,
+                  onSearch: onSearch,
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(
+                      isDesktop ? BoraqSpacing.lg : BoraqSpacing.md,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1392),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
