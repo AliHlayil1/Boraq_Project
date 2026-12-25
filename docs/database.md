@@ -1,0 +1,68 @@
+# Boraq database
+
+The migrations in `supabase/migrations` implement the SRS. They have been tested on a local PostgreSQL (PGlite) and **have not been applied to a real Supabase project yet**.
+
+## Test
+
+```
+cd supabase/tests
+npm install
+npm test
+```
+
+PGlite has one connection, so two bookings arriving at the same instant are not tested. Two things protect that case: `create_booking` locks the trip, and a unique index refuses a duplicate seat (the index is tested).
+
+## Set up a Supabase project
+
+1. Run the three migration files in order in the SQL editor, or use `supabase db push`.
+2. Create the first user under Authentication, then make that account the Super Admin in the SQL editor:
+
+   ```sql
+   update public.profiles set role = 'super_admin'
+   where id = (select id from auth.users where email = '<their email>');
+   ```
+
+3. The app needs only the project URL and the public (anon) key. Never put the `service_role` key in the app.
+
+Creating staff accounts needs the `service_role` key, so it belongs in a server function. That is part of Stage 7.
+
+## Differences from the first schema document
+
+The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the documents differ.
+
+| Change | Reason |
+| --- | --- |
+| New tables `payments`, `expenses`, `notifications`, `trip_rest_stops` | SRS 6.3, 9.4, 12, 13.2 |
+| No USD prices or booking currency | SRS 9.2 |
+| Assistant, arrival time and passenger national ID required; driver license optional | SRS 5, 6.1, 8.1 |
+| Trip status `ongoing` instead of `in_progress`; `started_at` and `ended_at` | SRS 6.4, 11 |
+| Booking status `rejected` with a reason; `cancellation_requested_at` | SRS 8.3, 8.5 |
+| `profiles.is_active` | SRS 2.1, 2.2, 3.2 |
+
+## Additions that neither document defines
+
+- `trips.number` and `bookings.number`, for readable references such as `#TRP-12`.
+- `trips.seat_layout`, a copy of the bus layout. A layout change reaches only trips with no seats sold, so sold seats keep their meaning (SRS 4.2).
+- `bookings.source`, because customer and office bookings follow different rules.
+- A trip's cities cannot change while it has active bookings.
+
+## Who can do what
+
+| Role | Access |
+| --- | --- |
+| Visitor | Active companies, upcoming trips with free and reserved seats, rest stops |
+| Customer | The above, plus their own bookings, payments and notifications |
+| Assistant | Assigned trips, their confirmed passengers, scanning, boarding, start and end |
+| Employee | Reads trips, buses, drivers, bookings and payments; creates office bookings |
+| Company Admin | Everything in their company, including reviews, refunds, expenses and staff activation |
+| Super Admin | Companies and company admin accounts |
+
+The SRS does not list employee permissions, so that row is an assumption.
+
+## Open points
+
+- **Unpaid bookings keep their seats** until an admin rejects them. The SRS sets no time limit.
+- **Cancelled trips are not refunded automatically.** The SRS requires a refund only when a booking is rejected. An admin can reject bookings that are still pending, which refunds them; confirmed ones have no refund path.
+- **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
+- **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
+- **Upcoming-trip reminders** (SRS 13.3) are left for Stage 9.
