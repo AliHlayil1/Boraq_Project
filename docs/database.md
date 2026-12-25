@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They have been tested on a local PostgreSQL (PGlite) and **have not been applied to a real Supabase project yet**.
+The migrations in `supabase/migrations` implement the SRS. They have been tested on a local PostgreSQL 17 (PGlite) and **have not been applied to a real Supabase project yet**.
 
 ## Test
 
@@ -12,19 +12,34 @@ npm test
 
 PGlite has one connection, so two bookings arriving at the same instant are not tested. Two things protect that case: `create_booking` locks the trip, and a unique index refuses a duplicate seat (the index is tested).
 
-## Set up a Supabase project
+## Deploy to Supabase cloud
 
-1. Run the three migration files in order in the SQL editor, or use `supabase db push`.
-2. Create the first user under Authentication, then make that account the Super Admin in the SQL editor:
+Run these from the project folder. `<project-ref>` is the code in the dashboard address, `supabase.com/dashboard/project/<project-ref>`.
+
+```
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push --dry-run
+npx supabase db push
+```
+
+`--dry-run` lists the migrations without applying them; expect the four files in `supabase/migrations`. Use a new, empty project: the first migration stops if tables such as `companies` already exist.
+
+After the push:
+
+1. Create the first user under Authentication > Users.
+2. Make that account the Super Admin in the SQL editor:
 
    ```sql
    update public.profiles set role = 'super_admin'
    where id = (select id from auth.users where email = '<their email>');
    ```
 
-3. The app needs only the project URL and the public (anon) key. Never put the `service_role` key in the app.
+Accounts created before the push have no profile, so create users after it.
 
-Creating staff accounts needs the `service_role` key, so it belongs in a server function. That is part of Stage 7.
+Once a migration has been pushed, never edit its file. Add a new one with `npx supabase migration new <name>`.
+
+The app needs only the project URL and the public (anon or publishable) key. Never put the `service_role` or secret key in the app. Creating staff accounts needs that key, so it belongs in a server function, which is part of Stage 7.
 
 ## Differences from the first schema document
 

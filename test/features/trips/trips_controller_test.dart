@@ -33,33 +33,27 @@ void main() {
     );
   }
 
-  test('summary matches the design', () {
-    final summary = controller.overview!.summary;
-    expect(summary.scheduledToday, 42);
-    expect(summary.enRoute, 14);
-  });
-
-  test('phase, city and search filters combine', () {
+  test('status, city and search filters combine', () {
     controller.filterByCity('حلب');
     expect(references(), ['#TRP-401', '#TRP-396']);
-    controller.filterByPhase(TripPhase.cancelled);
+    controller.filterByStatus(TripStatus.cancelled);
     expect(references(), ['#TRP-396']);
     controller.search('خالد');
     expect(references(), isEmpty);
     controller
-      ..filterByPhase(null)
+      ..filterByStatus(null)
       ..search(' trp-401 ');
     expect(references(), ['#TRP-401']);
   });
 
   test('a new trip is shown on its own day despite earlier filters', () async {
     controller
-      ..filterByPhase(TripPhase.cancelled)
+      ..filterByStatus(TripStatus.cancelled)
       ..filterByCity('إدلب');
     final trip = await controller.schedule(draftOn(DateTime(2026, 12, 27)));
     expect(trip.reference, '#TRP-406');
     expect(references(), ['#TRP-406']);
-    expect(controller.overview!.summary.scheduledToday, 42);
+    expect(controller.overview!.summary.tripCount, 4);
 
     controller.showDay(DateTime(2026, 12, 25));
     expect(references(), hasLength(5));
@@ -67,9 +61,9 @@ void main() {
 
   test('scheduling and cancelling today update the summary', () async {
     final trip = await controller.schedule(draftOn(DateTime(2026, 12, 25)));
-    expect(controller.overview!.summary.scheduledToday, 43);
+    expect(controller.overview!.summary.tripCount, 5);
     await controller.cancel(trip);
-    expect(controller.overview!.summary.scheduledToday, 42);
+    expect(controller.overview!.summary.tripCount, 4);
     expect(controller.visibleTrips.first.status, TripStatus.cancelled);
   });
 

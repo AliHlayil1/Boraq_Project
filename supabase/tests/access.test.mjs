@@ -235,3 +235,12 @@ test('users read and mark only their own notifications', async () => {
     `insert into notifications (user_id, title, content) values ($1, 'x', 'x')`,
     [t.ids.customer2]);
 });
+
+test('trusted server code can assign a staff role', async () => {
+  await t.db.exec('set local role service_role');
+  await t.sql(`update profiles set role = 'employee', company_id = $2 where id = $1`, [
+    t.ids.customer2, t.ids.A,
+  ]);
+  await t.db.exec('reset role');
+  assert.equal((await t.query('customer2', `select * from trips`)).length, 1);
+});

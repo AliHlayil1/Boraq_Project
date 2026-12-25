@@ -1,20 +1,17 @@
-/// The trip lifecycle recorded by the system.
+/// The trip lifecycle defined by the SRS.
 enum TripStatus { scheduled, ongoing, completed, cancelled }
-
-/// Where a trip stands right now, as shown to the administrator.
-enum TripPhase { boarding, onTime, enRoute, completed, cancelled }
 
 class TripBus {
   const TripBus({
     required this.id,
     required this.plate,
-    required this.model,
+    required this.name,
     required this.seatCount,
   });
 
   final String id;
   final String plate;
-  final String model;
+  final String name;
   final int seatCount;
 }
 
@@ -36,12 +33,28 @@ class RestStop {
   bool get isValid => name.trim().isNotEmpty && duration > Duration.zero;
 }
 
+class TripExpense {
+  const TripExpense({
+    required this.type,
+    required this.amountSyp,
+    required this.description,
+    required this.recordedOn,
+  });
+
+  final String type;
+  final int amountSyp;
+  final String description;
+  final DateTime recordedOn;
+
+  bool get isValid =>
+      type.trim().isNotEmpty && description.trim().isNotEmpty && amountSyp > 0;
+}
+
 class Trip {
   const Trip({
     required this.reference,
     required this.origin,
     required this.destination,
-    required this.distanceKm,
     required this.departureAt,
     required this.arrivalAt,
     required this.bus,
@@ -50,18 +63,13 @@ class Trip {
     required this.bookedSeats,
     required this.priceSyp,
     required this.restStops,
+    required this.expenses,
     required this.status,
   });
-
-  /// How long before departure passengers start boarding.
-  static const boardingWindow = Duration(minutes: 30);
 
   final String reference;
   final String origin;
   final String destination;
-
-  /// Null when the distance between the cities is not known.
-  final int? distanceKm;
   final DateTime departureAt;
   final DateTime arrivalAt;
   final TripBus bus;
@@ -72,22 +80,18 @@ class Trip {
 
   /// In travel order.
   final List<RestStop> restStops;
+  final List<TripExpense> expenses;
   final TripStatus status;
 
   /// Only trips that have not started can be edited or cancelled.
   bool get isEditable => status == TripStatus.scheduled;
 
+  bool get hasBookings => bookedSeats > 0;
+
   double get occupancy => bookedSeats / bus.seatCount;
 
-  TripPhase phaseAt(DateTime now) => switch (status) {
-    TripStatus.ongoing => TripPhase.enRoute,
-    TripStatus.completed => TripPhase.completed,
-    TripStatus.cancelled => TripPhase.cancelled,
-    TripStatus.scheduled =>
-      now.isBefore(departureAt.subtract(boardingWindow))
-          ? TripPhase.onTime
-          : TripPhase.boarding,
-  };
+  int get totalExpensesSyp =>
+      expenses.fold(0, (sum, expense) => sum + expense.amountSyp);
 
   bool departsOn(DateTime day) =>
       departureAt.year == day.year &&
@@ -98,7 +102,7 @@ class Trip {
 
   /// Whether [query] occurs in the reference, route, bus or driver.
   bool matches(String query) =>
-      '$reference $origin – $destination ${bus.plate} ${bus.model} '
+      '$reference $origin – $destination ${bus.plate} ${bus.name} '
               '${driver.name}'
           .toLowerCase()
           .contains(query.trim().toLowerCase());

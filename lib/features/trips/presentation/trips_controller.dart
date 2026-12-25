@@ -4,6 +4,7 @@ import '../domain/entities/trip.dart';
 import '../domain/entities/trip_draft.dart';
 import '../domain/entities/trips_overview.dart';
 import '../domain/repositories/trips_repository.dart';
+import '../domain/use_cases/add_trip_expense.dart';
 import '../domain/use_cases/cancel_trip.dart';
 import '../domain/use_cases/load_trips.dart';
 import '../domain/use_cases/schedule_trip.dart';
@@ -17,17 +18,19 @@ class TripsController extends ChangeNotifier {
     : _loadTrips = LoadTrips(repository),
       _scheduleTrip = ScheduleTrip(repository),
       _updateTrip = UpdateTrip(repository),
-      _cancelTrip = CancelTrip(repository);
+      _cancelTrip = CancelTrip(repository),
+      _addExpense = AddTripExpense(repository);
 
   final LoadTrips _loadTrips;
   final ScheduleTrip _scheduleTrip;
   final UpdateTrip _updateTrip;
   final CancelTrip _cancelTrip;
+  final AddTripExpense _addExpense;
 
   var _status = TripsLoadStatus.loading;
   TripsOverview? _overview;
   DateTime? _day;
-  TripPhase? _phase;
+  TripStatus? _tripStatus;
   String? _city;
   var _query = '';
   var _isDisposed = false;
@@ -38,8 +41,8 @@ class TripsController extends ChangeNotifier {
   /// The day the table lists; today until another one is chosen.
   DateTime get day => _day ?? _overview?.generatedAt ?? DateTime.now();
 
-  /// The phase shown in the table, or null for all of them.
-  TripPhase? get phase => _phase;
+  /// The status shown in the table, or null for all of them.
+  TripStatus? get tripStatus => _tripStatus;
 
   /// The city trips must start or end in, or null for any.
   String? get city => _city;
@@ -50,7 +53,7 @@ class TripsController extends ChangeNotifier {
     return [
       for (final trip in overview.trips)
         if (trip.departsOn(day) &&
-            (_phase == null || trip.phaseAt(overview.generatedAt) == _phase) &&
+            (_tripStatus == null || trip.status == _tripStatus) &&
             (_city == null || trip.serves(_city!)) &&
             trip.matches(_query))
           trip,
@@ -67,7 +70,7 @@ class TripsController extends ChangeNotifier {
   Future<Trip> schedule(TripDraft draft) async {
     final trip = await _scheduleTrip(draft);
     _day = trip.departureAt;
-    _phase = null;
+    _tripStatus = null;
     _city = null;
     await _refresh();
     return trip;
@@ -83,13 +86,19 @@ class TripsController extends ChangeNotifier {
     await _refresh();
   }
 
+  Future<Trip> addExpense(Trip trip, TripExpense expense) async {
+    final updated = await _addExpense(trip, expense);
+    await _refresh();
+    return updated;
+  }
+
   void showDay(DateTime day) {
     _day = day;
     notifyListeners();
   }
 
-  void filterByPhase(TripPhase? phase) {
-    _phase = phase;
+  void filterByStatus(TripStatus? status) {
+    _tripStatus = status;
     notifyListeners();
   }
 

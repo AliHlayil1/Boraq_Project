@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_badge.dart';
 import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_empty_state.dart';
 import '../../../../core/widgets/boraq_filter_tabs.dart';
@@ -10,58 +9,44 @@ import '../../../../core/widgets/boraq_route_label.dart';
 import '../../../../core/widgets/boraq_select_menu.dart';
 import '../../../../core/widgets/boraq_table.dart';
 import '../../domain/entities/trip.dart';
+import 'trip_status_badge.dart';
 
-String _phaseLabel(TripPhase phase) => switch (phase) {
-  TripPhase.boarding => 'جاري الصعود',
-  TripPhase.onTime => 'في الموعد',
-  TripPhase.enRoute => 'في الطريق',
-  TripPhase.completed => 'مكتملة',
-  TripPhase.cancelled => 'ملغاة',
-};
-
-/// One day's trips with city and phase filters.
+/// One day's trips with city and status filters.
 class TripsTable extends StatelessWidget {
   const TripsTable({
     super.key,
     required this.trips,
-    required this.now,
     required this.day,
     required this.onPickDay,
     required this.cities,
     required this.city,
     required this.onCityChanged,
-    required this.phase,
-    required this.onPhaseChanged,
+    required this.status,
+    required this.onStatusChanged,
+    required this.onShowDetails,
     required this.onEdit,
   });
 
-  static const _filterPhases = [
-    TripPhase.boarding,
-    TripPhase.onTime,
-    TripPhase.enRoute,
-    TripPhase.cancelled,
-  ];
-
   static const _columns = [
     BoraqTableColumn('رقم الرحلة', flex: 99),
-    BoraqTableColumn('المسار', flex: 167),
+    BoraqTableColumn('المسار', flex: 143),
     BoraqTableColumn('الانطلاق / الوصول', flex: 123),
     BoraqTableColumn('الحافلة والسائق', flex: 116),
-    BoraqTableColumn('الإشغال', flex: 141),
+    BoraqTableColumn('الإشغال', flex: 135),
     BoraqTableColumn('التسعيرة', flex: 120),
     BoraqTableColumn('الحالة', flex: 128),
-    BoraqTableColumn('إجراءات', flex: 56),
+    BoraqTableColumn('إجراءات', flex: 86),
   ];
 
   final List<Trip> trips;
-  final DateTime now;
   final DateTime day;
   final VoidCallback onPickDay;
   final List<String> cities;
   final String? city;
   final ValueChanged<String?> onCityChanged;
-  final TripPhase? phase;
-  final ValueChanged<TripPhase?> onPhaseChanged;
+  final TripStatus? status;
+  final ValueChanged<TripStatus?> onStatusChanged;
+  final ValueChanged<Trip> onShowDetails;
   final ValueChanged<Trip> onEdit;
 
   @override
@@ -101,10 +86,10 @@ class TripsTable extends StatelessWidget {
                       ),
                       BoraqFilterTabs(
                         keyPrefix: 'trip-filter',
-                        values: _filterPhases,
-                        labelOf: _phaseLabel,
-                        selected: phase,
-                        onChanged: onPhaseChanged,
+                        values: TripStatus.values,
+                        labelOf: tripStatusLabel,
+                        selected: status,
+                        onChanged: onStatusChanged,
                       ),
                     ],
                   ),
@@ -131,8 +116,6 @@ class TripsTable extends StatelessWidget {
   }
 
   BoraqTableRow _row(Trip trip) {
-    final distance = trip.distanceKm;
-    final phase = trip.phaseAt(now);
     return BoraqTableRow(
       key: ValueKey(trip.reference),
       cells: [
@@ -154,10 +137,7 @@ class TripsTable extends StatelessWidget {
               spacing: 6,
             ),
             _Line(
-              [
-                trip.bus.model,
-                if (distance != null) BoraqFormat.distance(distance),
-              ].join(' • '),
+              trip.bus.name,
               BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
             ),
           ],
@@ -181,37 +161,57 @@ class TripsTable extends StatelessWidget {
           BoraqFormat.syp(trip.priceSyp),
           BoraqText.labelLg.on(BoraqColors.onSurface),
         ),
-        BoraqBadge(
-          label: _phaseLabel(phase),
-          tone: switch (phase) {
-            TripPhase.boarding => BoraqTone.warning,
-            TripPhase.onTime => BoraqTone.success,
-            TripPhase.enRoute => BoraqTone.accent,
-            TripPhase.completed => BoraqTone.info,
-            TripPhase.cancelled => BoraqTone.error,
-          },
-          showDot: true,
-          verticalPadding: 4,
-        ),
-        IconButton(
-          key: ValueKey('edit-${trip.reference}'),
-          onPressed: trip.isEditable ? () => onEdit(trip) : null,
-          tooltip: trip.isEditable
-              ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
-              : 'لا يمكن تعديل رحلة ${_phaseLabel(phase)}',
-          icon: const Icon(Icons.edit_outlined, size: 18),
-          style: IconButton.styleFrom(
-            fixedSize: const Size.square(32),
-            minimumSize: const Size.square(32),
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            foregroundColor: BoraqColors.onSurfaceVariant,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BoraqRadius.control,
+        TripStatusBadge(status: trip.status),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _RowAction(
+              key: ValueKey('details-${trip.reference}'),
+              icon: Icons.visibility_outlined,
+              tooltip: 'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
+              onPressed: () => onShowDetails(trip),
             ),
-          ),
+            _RowAction(
+              key: ValueKey('edit-${trip.reference}'),
+              icon: Icons.edit_outlined,
+              tooltip: trip.isEditable
+                  ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
+                  : 'لا يمكن تعديل رحلة ${tripStatusLabel(trip.status)}',
+              onPressed: trip.isEditable ? () => onEdit(trip) : null,
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _RowAction extends StatelessWidget {
+  const _RowAction({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 18),
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(32),
+        minimumSize: const Size.square(32),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: BoraqColors.onSurfaceVariant,
+        shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.control),
+      ),
     );
   }
 }

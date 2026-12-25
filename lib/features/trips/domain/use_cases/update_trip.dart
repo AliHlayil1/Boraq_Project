@@ -16,6 +16,13 @@ class UpdateTrip {
         'The bus and driver cannot change after assignment',
       );
     }
+    if (trip.hasBookings &&
+        (draft.origin != trip.origin ||
+            draft.destination != trip.destination)) {
+      throw const TripRuleException(
+        'The cities cannot change once seats are booked',
+      );
+    }
     if (draft.issues.isNotEmpty) {
       throw TripRuleException('Invalid trip: ${draft.issues}');
     }

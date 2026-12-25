@@ -47,11 +47,14 @@ void main() {
   }
 
   Future<void> openNewTrip(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('جدولة رحلة جديدة'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('جدولة رحلة جديدة'));
     await tester.pumpAndSettle();
   }
 
   Future<void> fillAssignments(WidgetTester tester) async {
+    await tester.enterText(find.byKey(const ValueKey('trip-price')), '150000');
     await choose(tester, 'trip-bus', '210-د • بولمان VIP');
     await choose(tester, 'trip-driver', 'أحمد العبدالله');
     await choose(tester, 'trip-assistant', 'سامر حداد');
@@ -63,30 +66,56 @@ void main() {
       'إدارة الرحلات',
       'إدارة الرحلات وجدولة المسارات الداخلية',
       'بيانات تجريبية',
-      '42 رحلة',
-      '14 رحلة',
-      '8 مسارات',
-      '84%',
+      '4 رحلات',
+      'رحلة واحدة',
+      '75%',
       'جدول الرحلات اليومية',
       '#TRP-401',
-      'بولمان VIP • 355 كم',
       '38/44',
-      'المسارات الداخلية المعتمدة',
-      '330 كم • 4:15 س',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
   });
 
+  testWidgets('details list the assignments, stops and expenses', (
+    tester,
+  ) async {
+    await pumpTrips(tester);
+    await tapKey(tester, 'details-#TRP-401');
+    for (final text in ['سامر حداد', 'استراحة النبك • 20 دقيقة']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('الإجمالي: 0 ل.س'), findsOneWidget);
+
+    await tapKey(tester, 'add-expense');
+    expect(find.text('هذا الحقل مطلوب'), findsNWidgets(2));
+    expect(find.text('أدخل مبلغاً أكبر من صفر'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('expense-type')), 'وقود');
+    await tester.enterText(
+      find.byKey(const ValueKey('expense-amount')),
+      '250000',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('expense-description')),
+      'تعبئة ديزل',
+    );
+    await tapKey(tester, 'add-expense');
+    expect(find.text('الإجمالي: 250,000 ل.س'), findsOneWidget);
+    expect(find.text('وقود • 2026/12/25'), findsOneWidget);
+    // Ready for the next expense, without old text or errors.
+    expect(find.text('هذا الحقل مطلوب'), findsNothing);
+  });
+
   testWidgets('status tab and city menu narrow the table', (tester) async {
     await pumpTrips(tester);
-    await tapKey(tester, 'trip-filter-onTime');
+    await tapKey(tester, 'trip-filter-cancelled');
     expect(find.text('#TRP-401'), findsNothing);
-    expect(find.text('#TRP-402'), findsOneWidget);
+    expect(find.text('#TRP-396'), findsOneWidget);
 
     await tester.tap(find.text('كل المحافظات'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(MenuItemButton, 'حلب'));
+    await tester.tap(find.widgetWithText(MenuItemButton, 'إدلب'));
     await tester.pumpAndSettle();
     expect(find.text('لا توجد رحلات مطابقة للتصفية الحالية'), findsOneWidget);
   });
@@ -102,7 +131,7 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('#TRP-406'), findsOneWidget);
-    expect(find.text('43 رحلة'), findsOneWidget);
+    expect(find.text('5 رحلات'), findsOneWidget);
 
     await tester.tap(find.text('لوحة التحكم'));
     await tester.pumpAndSettle();
@@ -116,7 +145,6 @@ void main() {
     await pumpTrips(tester);
     await openNewTrip(tester);
     await choose(tester, 'trip-destination', 'دمشق');
-    await tester.enterText(find.byKey(const ValueKey('trip-price')), '');
     await tapKey(tester, 'submit-trip');
 
     expect(find.byType(Dialog), findsOneWidget);
@@ -125,15 +153,27 @@ void main() {
     expect(find.text('أدخل سعراً أكبر من صفر'), findsOneWidget);
   });
 
-  testWidgets('choosing an approved route proposes its price and arrival', (
-    tester,
-  ) async {
+  testWidgets('refuses a departure that has passed', (tester) async {
     await pumpTrips(tester);
     await openNewTrip(tester);
-    expect(find.text('23:00'), findsOneWidget);
-    await choose(tester, 'trip-destination', 'اللاذقية');
-    expect(find.text('140,000'), findsOneWidget);
-    expect(find.text('22:45'), findsOneWidget);
+    await fillAssignments(tester);
+    await tester.tap(find.text('18:30'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(TimePickerDialog),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '9',
+    );
+    await tester.tap(find.text('حسنًا'));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'submit-trip');
+    expect(find.text('اختر موعداً لم يمضِ بعد'), findsOneWidget);
   });
 
   testWidgets('a failed save keeps the form open for another try', (
@@ -162,6 +202,8 @@ void main() {
 
     await tapKey(tester, 'trip-bus');
     expect(find.text('210-د • بولمان VIP'), findsNothing);
+    await tapKey(tester, 'trip-destination'); // Seats are already booked.
+    expect(find.text('طرطوس'), findsOneWidget); // Only in the table behind.
 
     await tester.enterText(find.byKey(const ValueKey('trip-price')), '175000');
     await tapKey(tester, 'submit-trip');
@@ -221,7 +263,10 @@ void main() {
       ('#TRP-396', false),
     ]) {
       final button = tester.widget<IconButton>(
-        find.byKey(ValueKey('edit-$reference')),
+        find.descendant(
+          of: find.byKey(ValueKey('edit-$reference')),
+          matching: find.byType(IconButton),
+        ),
       );
       expect(button.onPressed != null, isEditable, reason: reference);
     }
@@ -251,6 +296,9 @@ void main() {
     testWidgets('screen and form fit at ${width.toInt()}px', (tester) async {
       await pumpTrips(tester, size: Size(width, 900));
       expect(find.text('#TRP-401'), findsOneWidget);
+      await tapKey(tester, 'details-#TRP-401');
+      await tapKey(tester, 'add-expense');
+      await tapKey(tester, 'close-details');
       await openNewTrip(tester);
       await tapKey(tester, 'add-rest-stop');
       await tapKey(tester, 'submit-trip');

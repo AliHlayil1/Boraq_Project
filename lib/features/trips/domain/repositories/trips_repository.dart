@@ -10,4 +10,6 @@ abstract interface class TripsRepository {
   Future<Trip> updateTrip(String reference, TripDraft draft);
 
   Future<void> cancelTrip(String reference);
+
+  Future<Trip> addExpense(String reference, TripExpense expense);
 }

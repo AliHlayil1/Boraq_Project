@@ -71,19 +71,6 @@ abstract final class BoraqFormat {
           '${_counted(count, few: 'رحلات', many: 'رحلة', other: 'رحلة')}',
   };
 
-  static String routes(int count) => switch (count) {
-    1 => 'مسار واحد',
-    2 => 'مساران',
-    _ =>
-      '${number(count)} '
-          '${_counted(count, few: 'مسارات', many: 'مساراً', other: 'مسار')}',
-  };
-
-  static String distance(int kilometres) => '${number(kilometres)} كم';
-
-  static String duration(Duration duration) =>
-      '${duration.inHours}:${_twoDigits(duration.inMinutes % 60)} س';
-
   static String date(DateTime date) =>
       '${date.year}/${_twoDigits(date.month)}/${_twoDigits(date.day)}';
 

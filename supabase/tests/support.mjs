@@ -231,7 +231,7 @@ export const bookingState = (t, booking) =>
     `select b.status, b.rejection_reason, b.source,
        (select p.status from payments p where p.booking_id = b.id
         order by p.created_at desc, p.id limit 1) as payment,
-       (select array_agg(seat_number order by seat_number) from passengers
+       (select json_agg(seat_number order by seat_number) from passengers
         where booking_id = b.id) as seats
      from bookings b where b.id = $1`,
     [booking],

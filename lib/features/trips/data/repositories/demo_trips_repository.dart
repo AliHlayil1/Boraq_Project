@@ -11,10 +11,6 @@ class DemoTripsRepository implements TripsRepository {
   final DateTime Function() _clock;
   late final List<Trip> _trips = _sampleTrips(_clock());
 
-  // The sample company runs more trips today than the table lists.
-  static const _unlistedScheduled = 38;
-  static const _unlistedEnRoute = 13;
-
   static const _cities = [
     'دمشق',
     'حلب',
@@ -26,17 +22,12 @@ class DemoTripsRepository implements TripsRepository {
   ];
 
   static const _buses = [
-    TripBus(id: 'bus-1', plate: '204-د', model: 'بولمان VIP', seatCount: 44),
-    TripBus(id: 'bus-2', plate: '118-ح', model: 'بولمان مكيف', seatCount: 44),
-    TripBus(id: 'bus-3', plate: '402-د', model: 'بولمان VIP', seatCount: 44),
-    TripBus(
-      id: 'bus-4',
-      plate: '308-ح',
-      model: 'ميكروباص سياحي',
-      seatCount: 30,
-    ),
-    TripBus(id: 'bus-5', plate: '512-ح', model: 'بولمان مكيف', seatCount: 44),
-    TripBus(id: 'bus-6', plate: '210-د', model: 'بولمان VIP', seatCount: 44),
+    TripBus(id: 'bus-1', plate: '204-د', name: 'بولمان VIP', seatCount: 44),
+    TripBus(id: 'bus-2', plate: '118-ح', name: 'بولمان مكيف', seatCount: 44),
+    TripBus(id: 'bus-3', plate: '402-د', name: 'بولمان VIP', seatCount: 44),
+    TripBus(id: 'bus-4', plate: '308-ح', name: 'ميكروباص سياحي', seatCount: 30),
+    TripBus(id: 'bus-5', plate: '512-ح', name: 'بولمان مكيف', seatCount: 44),
+    TripBus(id: 'bus-6', plate: '210-د', name: 'بولمان VIP', seatCount: 44),
   ];
 
   static const _drivers = [
@@ -56,72 +47,16 @@ class DemoTripsRepository implements TripsRepository {
     TripStaff(id: 'assistant-5', name: 'حسام خليل'),
   ];
 
-  static const _routes = [
-    TripRoute(
-      origin: 'دمشق',
-      destination: 'حلب',
-      distanceKm: 355,
-      duration: Duration(hours: 4, minutes: 30),
-      tripsPerDay: 8,
-      priceSyp: 150000,
-    ),
-    TripRoute(
-      origin: 'دمشق',
-      destination: 'اللاذقية',
-      distanceKm: 330,
-      duration: Duration(hours: 4, minutes: 15),
-      tripsPerDay: 6,
-      priceSyp: 140000,
-    ),
-    TripRoute(
-      origin: 'حمص',
-      destination: 'طرطوس',
-      distanceKm: 95,
-      duration: Duration(hours: 1, minutes: 30),
-      tripsPerDay: 5,
-      priceSyp: 65000,
-    ),
-    TripRoute(
-      origin: 'حماة',
-      destination: 'إدلب',
-      distanceKm: 115,
-      duration: Duration(hours: 1, minutes: 45),
-      tripsPerDay: 4,
-      priceSyp: 85000,
-    ),
-  ];
-
-  static const _otherDistancesKm = {
-    ('حمص', 'اللاذقية'): 185,
-    ('دمشق', 'طرطوس'): 260,
-    ('حلب', 'حماة'): 145,
-  };
-
   @override
-  Future<TripsOverview> loadTrips() async {
-    final now = _clock();
-    final today = _trips.where((trip) => trip.departsOn(now));
-    int count(TripStatus status) =>
-        today.where((trip) => trip.status == status).length;
-
-    return TripsOverview(
-      generatedAt: now,
-      isDemo: true,
-      summary: TripsSummary(
-        scheduledToday:
-            _unlistedScheduled + today.length - count(TripStatus.cancelled),
-        enRoute: _unlistedEnRoute + count(TripStatus.ongoing),
-        activeRoutes: 8,
-        occupancyPercent: 84,
-      ),
-      trips: List.unmodifiable(_trips),
-      routes: _routes,
-      cities: _cities,
-      buses: _buses,
-      drivers: _drivers,
-      assistants: _assistants,
-    );
-  }
+  Future<TripsOverview> loadTrips() async => TripsOverview(
+    generatedAt: _clock(),
+    isDemo: true,
+    trips: List.unmodifiable(_trips),
+    cities: _cities,
+    buses: _buses,
+    drivers: _drivers,
+    assistants: _assistants,
+  );
 
   @override
   Future<Trip> scheduleTrip(TripDraft draft) async {
@@ -146,7 +81,16 @@ class DemoTripsRepository implements TripsRepository {
   Future<void> cancelTrip(String reference) async =>
       _replace(reference, status: TripStatus.cancelled);
 
-  Trip _replace(String reference, {TripDraft? draft, TripStatus? status}) {
+  @override
+  Future<Trip> addExpense(String reference, TripExpense expense) async =>
+      _replace(reference, expense: expense);
+
+  Trip _replace(
+    String reference, {
+    TripDraft? draft,
+    TripStatus? status,
+    TripExpense? expense,
+  }) {
     final index = _trips.indexWhere((trip) => trip.reference == reference);
     if (index < 0) throw StateError('Unknown trip $reference');
     final trip = _trips[index];
@@ -155,6 +99,7 @@ class DemoTripsRepository implements TripsRepository {
       reference: reference,
       bookedSeats: trip.bookedSeats,
       status: status ?? trip.status,
+      expenses: [...trip.expenses, ?expense],
     );
   }
 
@@ -163,11 +108,11 @@ class DemoTripsRepository implements TripsRepository {
     required String reference,
     required int bookedSeats,
     required TripStatus status,
+    List<TripExpense> expenses = const [],
   }) => Trip(
     reference: reference,
     origin: draft.origin,
     destination: draft.destination,
-    distanceKm: _distanceKm(draft.origin, draft.destination),
     departureAt: draft.departureAt,
     arrivalAt: draft.arrivalAt,
     bus: draft.bus,
@@ -177,14 +122,8 @@ class DemoTripsRepository implements TripsRepository {
     priceSyp: draft.priceSyp,
     restStops: List.unmodifiable(draft.restStops),
     status: status,
+    expenses: List.unmodifiable(expenses),
   );
-
-  static int? _distanceKm(String from, String to) {
-    for (final route in _routes) {
-      if (route.connects(from, to)) return route.distanceKm;
-    }
-    return _otherDistancesKm[(from, to)] ?? _otherDistancesKm[(to, from)];
-  }
 
   static List<Trip> _sampleTrips(DateTime now) {
     DateTime at(int hour, [int minute = 0]) =>

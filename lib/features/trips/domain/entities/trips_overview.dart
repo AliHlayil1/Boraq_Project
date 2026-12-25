@@ -5,9 +5,7 @@ class TripsOverview {
   const TripsOverview({
     required this.generatedAt,
     required this.isDemo,
-    required this.summary,
     required this.trips,
-    required this.routes,
     required this.cities,
     required this.buses,
     required this.drivers,
@@ -18,51 +16,47 @@ class TripsOverview {
 
   /// Whether the values are samples rather than the company's own records.
   final bool isDemo;
-  final TripsSummary summary;
 
   /// Trips departing today or later.
   final List<Trip> trips;
-  final List<TripRoute> routes;
   final List<String> cities;
   final List<TripBus> buses;
   final List<TripStaff> drivers;
   final List<TripStaff> assistants;
+
+  /// Totals for the trips departing today.
+  TripsSummary get summary =>
+      TripsSummary.of(trips.where((trip) => trip.departsOn(generatedAt)));
 }
 
 class TripsSummary {
   const TripsSummary({
-    required this.scheduledToday,
-    required this.enRoute,
-    required this.activeRoutes,
+    required this.tripCount,
+    required this.ongoing,
+    required this.completed,
     required this.occupancyPercent,
   });
 
-  final int scheduledToday;
-  final int enRoute;
-  final int activeRoutes;
+  /// Sums up [trips], leaving out the cancelled ones.
+  factory TripsSummary.of(Iterable<Trip> trips) {
+    final active = [
+      for (final trip in trips)
+        if (trip.status != TripStatus.cancelled) trip,
+    ];
+    int count(TripStatus status) =>
+        active.where((trip) => trip.status == status).length;
+    final seats = active.fold(0, (sum, trip) => sum + trip.bus.seatCount);
+    final booked = active.fold(0, (sum, trip) => sum + trip.bookedSeats);
+    return TripsSummary(
+      tripCount: active.length,
+      ongoing: count(TripStatus.ongoing),
+      completed: count(TripStatus.completed),
+      occupancyPercent: seats == 0 ? 0 : (booked * 100 / seats).round(),
+    );
+  }
+
+  final int tripCount;
+  final int ongoing;
+  final int completed;
   final int occupancyPercent;
-}
-
-/// An approved route with its standard duration and price.
-class TripRoute {
-  const TripRoute({
-    required this.origin,
-    required this.destination,
-    required this.distanceKm,
-    required this.duration,
-    required this.tripsPerDay,
-    required this.priceSyp,
-  });
-
-  final String origin;
-  final String destination;
-  final int distanceKm;
-  final Duration duration;
-  final int tripsPerDay;
-  final int priceSyp;
-
-  /// Whether this route joins the two cities, in either direction.
-  bool connects(String from, String to) =>
-      (origin == from && destination == to) ||
-      (origin == to && destination == from);
 }

@@ -11,7 +11,7 @@ import '../domain/entities/trip.dart';
 import '../domain/entities/trips_overview.dart';
 import '../domain/repositories/trips_repository.dart';
 import 'trips_controller.dart';
-import 'widgets/approved_routes_section.dart';
+import 'widgets/trip_details_dialog.dart';
 import 'widgets/trip_form_dialog.dart';
 import 'widgets/trips_summary_grid.dart';
 import 'widgets/trips_table.dart';
@@ -78,6 +78,16 @@ class _TripsScreenState extends State<TripsScreen> {
       ),
     );
   }
+
+  Future<void> _showDetails(TripsOverview overview, Trip trip) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => TripDetailsDialog(
+          trip: trip,
+          today: overview.generatedAt,
+          onAddExpense: _controller.addExpense,
+        ),
+      );
 
   /// Shows [form] and announces the message it closes with, if any.
   Future<void> _openForm(TripFormDialog form) async {
@@ -149,17 +159,16 @@ class _TripsScreenState extends State<TripsScreen> {
         TripsSummaryGrid(summary: overview.summary),
         TripsTable(
           trips: _controller.visibleTrips,
-          now: overview.generatedAt,
           day: _controller.day,
           onPickDay: () => _pickDay(overview.generatedAt),
           cities: overview.cities,
           city: _controller.city,
           onCityChanged: _controller.filterByCity,
-          phase: _controller.phase,
-          onPhaseChanged: _controller.filterByPhase,
+          status: _controller.tripStatus,
+          onStatusChanged: _controller.filterByStatus,
+          onShowDetails: (trip) => _showDetails(overview, trip),
           onEdit: (trip) => _editTrip(overview, trip),
         ),
-        ApprovedRoutesSection(routes: overview.routes),
       ],
     );
   }

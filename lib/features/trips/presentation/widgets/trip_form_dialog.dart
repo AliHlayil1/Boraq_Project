@@ -58,6 +58,7 @@ class _TripFormDialogState extends State<TripFormDialog> {
   String? _failure;
 
   bool get _isEditing => widget.trip != null;
+  bool get _areCitiesLocked => widget.trip?.hasBookings ?? false;
 
   @override
   void initState() {
@@ -80,7 +81,6 @@ class _TripFormDialogState extends State<TripFormDialog> {
     _destination = cities[1];
     _departureAt = _proposedDeparture();
     _arrivalAt = _departureAt.add(const Duration(hours: 2));
-    _applyRoute();
   }
 
   @override
@@ -101,15 +101,10 @@ class _TripFormDialogState extends State<TripFormDialog> {
         : DateTime(day.year, day.month, day.day + 1, 18, 30);
   }
 
-  /// Proposes the approved route's duration and price for the chosen cities.
-  void _applyRoute() {
-    for (final route in widget.overview.routes) {
-      if (!route.connects(_origin, _destination)) continue;
-      _arrivalAt = _departureAt.add(route.duration);
-      _price.text = BoraqFormat.number(route.priceSyp);
-      return;
-    }
-  }
+  /// A departure may stay in the past only if it was already saved so.
+  bool get _departureHasPassed =>
+      !_departureAt.isAfter(widget.overview.generatedAt) &&
+      _departureAt != widget.trip?.departureAt;
 
   void _setDeparture(DateTime value) {
     final travelTime = _arrivalAt.difference(_departureAt);
@@ -124,6 +119,7 @@ class _TripFormDialogState extends State<TripFormDialog> {
     final driver = _driver;
     final assistant = _assistant;
     if (_issues.isNotEmpty ||
+        _departureHasPassed ||
         bus == null ||
         driver == null ||
         assistant == null) {
@@ -231,10 +227,9 @@ class _TripFormDialogState extends State<TripFormDialog> {
         value: _origin,
         options: overview.cities,
         labelOf: (city) => city,
-        onChanged: (city) => setState(() {
-          _origin = city;
-          _applyRoute();
-        }),
+        onChanged: _areCitiesLocked
+            ? null
+            : (city) => setState(() => _origin = city),
       ),
       _Dropdown<String>(
         key: const ValueKey('trip-destination'),
@@ -246,15 +241,17 @@ class _TripFormDialogState extends State<TripFormDialog> {
           TripDraftIssue.sameCities,
           'اختر مدينة مختلفة عن مدينة الانطلاق',
         ),
-        onChanged: (city) => setState(() {
-          _destination = city;
-          _applyRoute();
-        }),
+        onChanged: _areCitiesLocked
+            ? null
+            : (city) => setState(() => _destination = city),
       ),
       _DateTimeField(
         label: 'موعد الانطلاق (24 ساعة)',
         value: _departureAt,
         firstDate: overview.generatedAt,
+        error: _showErrors && _departureHasPassed
+            ? 'اختر موعداً لم يمضِ بعد'
+            : null,
         onChanged: _setDeparture,
       ),
       _DateTimeField(
@@ -272,7 +269,7 @@ class _TripFormDialogState extends State<TripFormDialog> {
         label: 'الحافلة',
         value: _bus,
         options: overview.buses,
-        labelOf: (bus) => '${bus.plate} • ${bus.model}',
+        labelOf: (bus) => '${bus.plate} • ${bus.name}',
         error: errorIfMissing(_bus),
         onChanged: _isEditing ? null : (bus) => setState(() => _bus = bus),
       ),
@@ -349,7 +346,10 @@ class _TripFormDialogState extends State<TripFormDialog> {
               ),
               if (_isEditing)
                 Text(
-                  'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
+                  _areCitiesLocked
+                      ? 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة، ولا '
+                            'المدن بعد حجز المقاعد.'
+                      : 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
                   style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
                 ),
               if (_failure case final failure?)
