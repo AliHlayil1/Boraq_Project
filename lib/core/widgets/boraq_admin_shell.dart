@@ -7,13 +7,12 @@ import 'boraq_sidebar.dart';
 import 'boraq_top_bar.dart';
 
 /// Frame shared by every company admin screen: sidebar (a drawer below
-/// [desktopBreakpoint]), top bar and scrolling content.
+/// [desktopBreakpoint]) and top bar around a [BoraqPage].
 class BoraqAdminShell extends StatelessWidget {
   const BoraqAdminShell({
     super.key,
     required this.session,
     required this.destination,
-    required this.pageTitle,
     required this.onNavigate,
     required this.onSignOut,
     required this.onSearch,
@@ -24,7 +23,6 @@ class BoraqAdminShell extends StatelessWidget {
 
   final AdminSession session;
   final AdminDestination destination;
-  final String pageTitle;
   final ValueChanged<AdminDestination> onNavigate;
   final VoidCallback onSignOut;
   final ValueChanged<String> onSearch;
@@ -58,29 +56,38 @@ class BoraqAdminShell extends StatelessWidget {
                 BoraqTopBar(
                   session: session,
                   destination: destination,
-                  pageTitle: pageTitle,
                   showMenuButton: !isDesktop,
                   onNavigate: onNavigate,
                   onSignOut: onSignOut,
                   onSearch: onSearch,
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(
-                      isDesktop ? BoraqSpacing.lg : BoraqSpacing.md,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1392),
-                        child: child,
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: child),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The scrolling content of an admin screen.
+class BoraqPage extends StatelessWidget {
+  const BoraqPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= BoraqAdminShell.desktopBreakpoint;
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(isDesktop ? BoraqSpacing.lg : BoraqSpacing.md),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1392),
+          child: child,
+        ),
       ),
     );
   }

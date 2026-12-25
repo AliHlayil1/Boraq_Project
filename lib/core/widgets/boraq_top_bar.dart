@@ -11,7 +11,6 @@ class BoraqTopBar extends StatelessWidget {
     super.key,
     required this.session,
     required this.destination,
-    required this.pageTitle,
     required this.showMenuButton,
     required this.onNavigate,
     required this.onSignOut,
@@ -20,7 +19,6 @@ class BoraqTopBar extends StatelessWidget {
 
   final AdminSession session;
   final AdminDestination destination;
-  final String pageTitle;
   final bool showMenuButton;
   final ValueChanged<AdminDestination> onNavigate;
   final VoidCallback onSignOut;
@@ -43,7 +41,11 @@ class BoraqTopBar extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final isCompact = width < 700;
-            final search = _SearchField(onChanged: onSearch);
+            final search = _SearchField(
+              // Each screen starts with an empty search.
+              key: ValueKey(destination),
+              onChanged: onSearch,
+            );
             final bar = Row(
               spacing: isCompact ? BoraqSpacing.sm : BoraqSpacing.md,
               children: [
@@ -55,7 +57,7 @@ class BoraqTopBar extends StatelessWidget {
                   ),
                 Expanded(
                   child: _PageTitle(
-                    title: pageTitle,
+                    title: destination.title,
                     breadcrumb: destination.label,
                   ),
                 ),
@@ -125,7 +127,7 @@ class _PageTitle extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
+  const _SearchField({super.key, required this.onChanged});
 
   final ValueChanged<String> onChanged;
 

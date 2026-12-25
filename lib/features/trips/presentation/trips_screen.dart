@@ -1,143 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/session/admin_session.dart';
 import '../../../core/theme/boraq_theme.dart';
 import '../../../core/widgets/boraq_admin_shell.dart';
+import '../../../core/widgets/boraq_async_view.dart';
 import '../../../core/widgets/boraq_page_header.dart';
-import '../../../core/widgets/boraq_page_message.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../domain/entities/trip.dart';
 import '../domain/entities/trips_overview.dart';
-import '../domain/repositories/trips_repository.dart';
-import 'trips_controller.dart';
+import 'trip_form.dart';
+import 'trips_providers.dart';
 import 'widgets/trip_details_dialog.dart';
 import 'widgets/trip_form_dialog.dart';
 import 'widgets/trips_summary_grid.dart';
 import 'widgets/trips_table.dart';
 
-class TripsScreen extends StatefulWidget {
-  const TripsScreen({
-    super.key,
-    required this.session,
-    required this.repository,
-    required this.onNavigate,
-    required this.onSignOut,
-  });
+class TripsScreen extends ConsumerWidget {
+  const TripsScreen({super.key});
 
-  final AdminSession session;
-  final TripsRepository repository;
-  final ValueChanged<AdminDestination> onNavigate;
-  final VoidCallback onSignOut;
-
-  @override
-  State<TripsScreen> createState() => _TripsScreenState();
-}
-
-class _TripsScreenState extends State<TripsScreen> {
-  late final _controller = TripsController(widget.repository);
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.load();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _scheduleTrip(TripsOverview overview) => _openForm(
-    TripFormDialog(
-      overview: overview,
-      day: _controller.day,
-      onSubmit: (draft) async {
-        await _controller.schedule(draft);
-        return 'تمت جدولة الرحلة';
-      },
-    ),
-  );
-
-  Future<void> _editTrip(TripsOverview overview, Trip trip) {
-    final reference = BoraqFormat.ltr(trip.reference);
-    return _openForm(
-      TripFormDialog(
+  Future<void> _showForm(
+    BuildContext context,
+    WidgetRef ref,
+    TripsOverview overview, {
+    Trip? trip,
+  }) async {
+    final trips = ref.read(tripsProvider.notifier);
+    final result = await showDialog<TripFormResult>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => TripFormDialog(
         overview: overview,
-        day: _controller.day,
+        day: ref.read(tripsFilterProvider).day ?? overview.generatedAt,
         trip: trip,
-        onSubmit: (draft) async {
-          await _controller.update(trip, draft);
-          return 'تم حفظ تعديلات الرحلة $reference';
-        },
-        onCancelTrip: () async {
-          await _controller.cancel(trip);
-          return 'تم إلغاء الرحلة $reference';
-        },
+        onSubmit: (draft) =>
+            trip == null ? trips.schedule(draft) : trips.change(trip, draft),
+        onCancelTrip: trip == null ? null : () => trips.cancel(trip),
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    final reference = trip == null ? '' : BoraqFormat.ltr(trip.reference);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            TripFormResult.cancelled => 'تم إلغاء الرحلة $reference',
+            _ when trip == null => 'تمت جدولة الرحلة',
+            _ => 'تم حفظ تعديلات الرحلة $reference',
+          }),
+        ),
+      );
+  }
+
+  Future<void> _showDetails(
+    BuildContext context,
+    WidgetRef ref,
+    TripsOverview overview,
+    Trip trip,
+  ) {
+    final trips = ref.read(tripsProvider.notifier);
+    final canManage = ref.read(sessionProvider)?.canManageTrips ?? false;
+    return showDialog<void>(
+      context: context,
+      builder: (_) => TripDetailsDialog(
+        trip: trip,
+        today: overview.generatedAt,
+        onAddExpense: canManage
+            ? (expense) => trips.addExpense(trip, expense)
+            : null,
       ),
     );
   }
 
-  Future<void> _showDetails(TripsOverview overview, Trip trip) =>
-      showDialog<void>(
-        context: context,
-        builder: (_) => TripDetailsDialog(
-          trip: trip,
-          today: overview.generatedAt,
-          onAddExpense: widget.session.canManageTrips
-              ? (expense) => _controller.addExpense(trip, expense)
-              : null,
-        ),
-      );
-
-  /// Shows [form] and announces the message it closes with, if any.
-  Future<void> _openForm(TripFormDialog form) async {
-    final message = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => form,
-    );
-    if (message == null || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _pickDay(DateTime today) async {
+  Future<void> _pickDay(
+    BuildContext context,
+    WidgetRef ref, {
+    required DateTime shown,
+    required DateTime today,
+  }) async {
     final day = await showDatePicker(
       context: context,
-      initialDate: _controller.day,
+      initialDate: shown,
       firstDate: today.subtract(tripPlanningHorizon),
       lastDate: today.add(tripPlanningHorizon),
     );
-    if (day != null && mounted) _controller.showDay(day);
+    if (day != null && context.mounted) {
+      ref.read(tripsFilterProvider.notifier).showDay(day);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BoraqAdminShell(
-      session: widget.session,
-      destination: AdminDestination.trips,
-      pageTitle: 'إدارة الرحلات',
-      onNavigate: widget.onNavigate,
-      onSignOut: widget.onSignOut,
-      onSearch: _controller.search,
-      child: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) => switch (_controller.status) {
-          TripsLoadStatus.loading => const BoraqPageMessage.loading(),
-          TripsLoadStatus.failure => BoraqPageMessage.failure(
-            onRetry: _controller.load,
-          ),
-          TripsLoadStatus.ready => _content(_controller.overview!),
-        },
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BoraqPage(
+      child: BoraqAsyncView(
+        value: ref.watch(tripsProvider),
+        onRetry: () => ref.invalidate(tripsProvider),
+        builder: (overview) => _content(context, ref, overview),
       ),
     );
   }
 
-  Widget _content(TripsOverview overview) {
-    final canManage = widget.session.canManageTrips;
+  Widget _content(BuildContext context, WidgetRef ref, TripsOverview overview) {
+    final canManage = ref.watch(sessionProvider)?.canManageTrips ?? false;
+    final filter = ref.watch(tripsFilterProvider);
+    final filters = ref.read(tripsFilterProvider.notifier);
+    final today = overview.generatedAt;
+    final day = filter.day ?? today;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BoraqSpacing.lg,
@@ -151,7 +120,7 @@ class _TripsScreenState extends State<TripsScreen> {
           actions: [
             if (canManage)
               FilledButton.icon(
-                onPressed: () => _scheduleTrip(overview),
+                onPressed: () => _showForm(context, ref, overview),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('جدولة رحلة جديدة'),
                 style: const ButtonStyle(
@@ -162,16 +131,18 @@ class _TripsScreenState extends State<TripsScreen> {
         ),
         TripsSummaryGrid(summary: overview.summary),
         TripsTable(
-          trips: _controller.visibleTrips,
-          day: _controller.day,
-          onPickDay: () => _pickDay(overview.generatedAt),
+          trips: ref.watch(visibleTripsProvider),
+          day: day,
+          onPickDay: () => _pickDay(context, ref, shown: day, today: today),
           cities: overview.cities,
-          city: _controller.city,
-          onCityChanged: _controller.filterByCity,
-          status: _controller.tripStatus,
-          onStatusChanged: _controller.filterByStatus,
-          onShowDetails: (trip) => _showDetails(overview, trip),
-          onEdit: canManage ? (trip) => _editTrip(overview, trip) : null,
+          city: filter.city,
+          onCityChanged: filters.showCity,
+          status: filter.status,
+          onStatusChanged: filters.showStatus,
+          onShowDetails: (trip) => _showDetails(context, ref, overview, trip),
+          onEdit: canManage
+              ? (trip) => _showForm(context, ref, overview, trip: trip)
+              : null,
         ),
       ],
     );

@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 /// Company admin screens, in sidebar order.
 enum AdminDestination {
   dashboard('لوحة التحكم', Icons.dashboard_outlined),
-  trips('الرحلات', Icons.route_outlined),
+  trips('الرحلات', Icons.route_outlined, title: 'إدارة الرحلات'),
   bookings('الحجوزات', Icons.confirmation_number_outlined),
   passengers('المسافرون', Icons.groups_outlined),
-  buses('الحافلات', Icons.directions_bus_outlined),
+  buses('الحافلات', Icons.directions_bus_outlined, title: 'إدارة الحافلات'),
   drivers('السائقون', Icons.badge_outlined),
   employees('الموظفون', Icons.manage_accounts_outlined),
   payments('المدفوعات', Icons.payments_outlined),
@@ -15,8 +15,14 @@ enum AdminDestination {
   notifications('الإشعارات', Icons.notifications_outlined),
   settings('الإعدادات', Icons.settings_outlined);
 
-  const AdminDestination(this.label, this.icon);
+  const AdminDestination(this.label, this.icon, {String? title})
+    : title = title ?? label;
 
   final String label;
   final IconData icon;
+
+  /// The heading of the screen itself.
+  final String title;
+
+  String get path => '/$name';
 }

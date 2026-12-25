@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/amount_input_formatter.dart';
 import '../../../../core/formatting/boraq_formatters.dart';
+import '../../../../core/forms/boraq_date_time_field.dart';
+import '../../../../core/forms/boraq_dropdown_field.dart';
+import '../../../../core/forms/boraq_text_field.dart';
+import '../../../../core/forms/form_submission.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_dialog.dart';
 import '../../../../core/widgets/boraq_form_fields.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../domain/entities/trips_overview.dart';
+import '../trip_form.dart';
 import 'rest_stops_field.dart';
-
-/// How far ahead trips can be scheduled and browsed.
-const tripPlanningHorizon = Duration(days: 365);
 
 String _refusalMessage(TripRefusal refusal) => switch (refusal) {
   TripRefusal.notAllowed => 'لا يملك حسابك صلاحية تنفيذ هذا التغيير',
@@ -24,8 +26,10 @@ String _refusalMessage(TripRefusal refusal) => switch (refusal) {
   TripRefusal.tripHasBookings => 'لا يمكن تغيير المدن بعد حجز المقاعد',
 };
 
-/// Schedules a trip, or edits [trip]. Closes with a message to announce, or
-/// null when dismissed.
+enum TripFormResult { saved, cancelled }
+
+/// Schedules a trip, or edits [trip]. Closes with what was done, or null when
+/// dismissed.
 class TripFormDialog extends StatefulWidget {
   const TripFormDialog({
     super.key,
@@ -41,539 +45,218 @@ class TripFormDialog extends StatefulWidget {
   /// The day a new trip is proposed for.
   final DateTime day;
   final Trip? trip;
-
-  /// Saves the draft and returns the message to announce.
-  final Future<String> Function(TripDraft draft) onSubmit;
-
-  /// Cancels [trip] and returns the message to announce.
-  final Future<String> Function()? onCancelTrip;
+  final Future<void> Function(TripDraft draft) onSubmit;
+  final Future<void> Function()? onCancelTrip;
 
   @override
   State<TripFormDialog> createState() => _TripFormDialogState();
 }
 
-class _TripFormDialogState extends State<TripFormDialog> {
-  static const _required = 'هذا الحقل مطلوب';
-
-  late final _price = TextEditingController();
-  late String _origin;
-  late String _destination;
-  late DateTime _departureAt;
-  late DateTime _arrivalAt;
-  TripBus? _bus;
-  TripStaff? _driver;
-  TripStaff? _assistant;
-  final _restStops = <RestStopInput>[];
-
-  /// Errors appear once the administrator has tried to save.
-  var _showErrors = false;
-  var _isBusy = false;
-  String? _failure;
-
-  bool get _isEditing => widget.trip != null;
-  bool get _areCitiesLocked => widget.trip?.hasBookings ?? false;
-
-  @override
-  void initState() {
-    super.initState();
-    final trip = widget.trip;
-    if (trip != null) {
-      _origin = trip.origin;
-      _destination = trip.destination;
-      _departureAt = trip.departureAt;
-      _arrivalAt = trip.arrivalAt;
-      _bus = trip.bus;
-      _driver = trip.driver;
-      _assistant = trip.assistant;
-      _price.text = BoraqFormat.number(trip.priceSyp);
-      _restStops.addAll(trip.restStops.map(RestStopInput.new));
-      return;
-    }
-    final cities = widget.overview.cities;
-    _origin = cities[0];
-    _destination = cities[1];
-    _departureAt = _proposedDeparture();
-    _arrivalAt = _departureAt.add(const Duration(hours: 2));
-  }
-
-  @override
-  void dispose() {
-    _price.dispose();
-    for (final stop in _restStops) {
-      stop.dispose();
-    }
-    super.dispose();
-  }
-
-  /// 18:30 on the shown day, or on the next one if that has passed.
-  DateTime _proposedDeparture() {
-    final now = widget.overview.generatedAt;
-    final day = widget.day.isBefore(now) ? now : widget.day;
-    final departure = DateTime(day.year, day.month, day.day, 18, 30);
-    return departure.isAfter(now)
-        ? departure
-        : DateTime(day.year, day.month, day.day + 1, 18, 30);
-  }
-
-  /// A departure may stay in the past only if it was already saved so.
-  bool get _departureHasPassed =>
-      !_departureAt.isAfter(widget.overview.generatedAt) &&
-      _departureAt != widget.trip?.departureAt;
-
-  void _setDeparture(DateTime value) {
-    final travelTime = _arrivalAt.difference(_departureAt);
-    setState(() {
-      _departureAt = value;
-      _arrivalAt = value.add(travelTime);
-    });
-  }
-
-  Future<void> _submit() async {
-    final bus = _bus;
-    final driver = _driver;
-    final assistant = _assistant;
-    if (_issues.isNotEmpty ||
-        _departureHasPassed ||
-        bus == null ||
-        driver == null ||
-        assistant == null) {
-      setState(() => _showErrors = true);
-      return;
-    }
-    await _run(
-      () => widget.onSubmit(
-        TripDraft(
-          origin: _origin,
-          destination: _destination,
-          departureAt: _departureAt,
-          arrivalAt: _arrivalAt,
-          bus: bus,
-          driver: driver,
-          assistant: assistant,
-          priceSyp: AmountInputFormatter.parse(_price.text),
-          restStops: _restStopValues,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _confirmCancellation() async {
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: BoraqColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.card),
-        title: const Text('إلغاء الرحلة؟'),
-        content: Text(
-          'ستُلغى الرحلة ${BoraqFormat.ltr(widget.trip!.reference)} '
-          'ولا يمكن التراجع عن ذلك.',
-        ),
-        actions: [
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('تراجع'),
-          ),
-          FilledButton(
-            key: const ValueKey('confirm-cancel-trip'),
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: BoraqColors.error),
-            child: const Text('نعم، إلغاء الرحلة'),
-          ),
-        ],
-      ),
-    );
-    if (isConfirmed ?? false) await _run(widget.onCancelTrip!);
-  }
-
-  /// Runs [action], then closes; on failure keeps the form and its values.
-  Future<void> _run(Future<String> Function() action) async {
-    setState(() {
-      _isBusy = true;
-      _failure = null;
-    });
-    try {
-      final message = await action();
-      if (mounted) Navigator.pop(context, message);
-    } catch (error, stackTrace) {
-      debugPrint('Saving trip failed: $error\n$stackTrace');
-      if (!mounted) return;
-      setState(() {
-        _isBusy = false;
-        _failure = error is TripRefusedException
-            ? _refusalMessage(error.refusal)
-            : 'تعذّر حفظ التغييرات، يرجى المحاولة مجدداً';
-      });
-    }
-  }
-
-  List<RestStop> get _restStopValues => [
-    for (final stop in _restStops) stop.value,
-  ];
-
-  void _addRestStop() => setState(() => _restStops.add(RestStopInput()));
-
-  void _removeRestStop(RestStopInput stop) {
-    setState(() => _restStops.remove(stop));
-    // Its fields still use the controllers until the next frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) => stop.dispose());
-  }
-
-  Set<TripDraftIssue> get _issues => TripDraft.check(
-    origin: _origin,
-    destination: _destination,
-    departureAt: _departureAt,
-    arrivalAt: _arrivalAt,
-    priceSyp: AmountInputFormatter.parse(_price.text),
-    restStops: _restStopValues,
+class _TripFormDialogState extends State<TripFormDialog>
+    with FormSubmission<TripFormDialog> {
+  late final _form = TripForm(
+    overview: widget.overview,
+    day: widget.day,
+    trip: widget.trip,
   );
 
   @override
-  Widget build(BuildContext context) {
-    final overview = widget.overview;
-    final issues = _showErrors ? _issues : const <TripDraftIssue>{};
-    String? errorFor(TripDraftIssue issue, String message) =>
-        issues.contains(issue) ? message : null;
-    String? errorIfMissing(Object? value) =>
-        _showErrors && value == null ? _required : null;
-
-    final fields = [
-      _Dropdown<String>(
-        key: const ValueKey('trip-origin'),
-        label: 'مدينة الانطلاق',
-        value: _origin,
-        options: overview.cities,
-        labelOf: (city) => city,
-        onChanged: _areCitiesLocked
-            ? null
-            : (city) => setState(() => _origin = city),
-      ),
-      _Dropdown<String>(
-        key: const ValueKey('trip-destination'),
-        label: 'مدينة الوصول',
-        value: _destination,
-        options: overview.cities,
-        labelOf: (city) => city,
-        error: errorFor(
-          TripDraftIssue.sameCities,
-          'اختر مدينة مختلفة عن مدينة الانطلاق',
-        ),
-        onChanged: _areCitiesLocked
-            ? null
-            : (city) => setState(() => _destination = city),
-      ),
-      _DateTimeField(
-        label: 'موعد الانطلاق (24 ساعة)',
-        value: _departureAt,
-        firstDate: overview.generatedAt,
-        error: _showErrors && _departureHasPassed
-            ? 'اختر موعداً لم يمضِ بعد'
-            : null,
-        onChanged: _setDeparture,
-      ),
-      _DateTimeField(
-        label: 'موعد الوصول المتوقع',
-        value: _arrivalAt,
-        firstDate: overview.generatedAt,
-        error: errorFor(
-          TripDraftIssue.arrivalNotAfterDeparture,
-          'يجب أن يكون الوصول بعد الانطلاق',
-        ),
-        onChanged: (value) => setState(() => _arrivalAt = value),
-      ),
-      _Dropdown<TripBus>(
-        key: const ValueKey('trip-bus'),
-        label: 'الحافلة',
-        value: _bus,
-        options: overview.buses,
-        labelOf: (bus) => '${bus.plate} • ${bus.name}',
-        error: errorIfMissing(_bus),
-        onChanged: _isEditing ? null : (bus) => setState(() => _bus = bus),
-      ),
-      _Dropdown<TripStaff>(
-        key: const ValueKey('trip-driver'),
-        label: 'السائق',
-        value: _driver,
-        options: overview.drivers,
-        labelOf: (driver) => driver.name,
-        error: errorIfMissing(_driver),
-        onChanged: _isEditing
-            ? null
-            : (driver) => setState(() => _driver = driver),
-      ),
-      _Dropdown<TripStaff>(
-        key: const ValueKey('trip-assistant'),
-        label: 'المعاون',
-        value: _assistant,
-        options: overview.assistants,
-        labelOf: (assistant) => assistant.name,
-        error: errorIfMissing(_assistant),
-        onChanged: (assistant) => setState(() => _assistant = assistant),
-      ),
-      BoraqLabelled(
-        label: 'سعر التذكرة (ل.س)',
-        child: TextField(
-          key: const ValueKey('trip-price'),
-          controller: _price,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [AmountInputFormatter()],
-          onChanged: (_) => setState(() {}),
-          style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-          decoration: InputDecoration(
-            suffixText: 'ل.س',
-            errorText: errorFor(
-              TripDraftIssue.priceNotPositive,
-              'أدخل سعراً أكبر من صفر',
-            ),
-          ),
-        ),
-      ),
-    ];
-
-    return BoraqDialog(
-      title: _isEditing
-          ? 'تعديل الرحلة ${BoraqFormat.ltr(widget.trip!.reference)}'
-          : 'جدولة رحلة جديدة',
-      onClose: _isBusy ? null : () => Navigator.pop(context),
-      children: [
-        BoraqFieldGrid(fields: fields),
-        RestStopsField(
-          stops: _restStops,
-          showErrors: _showErrors,
-          onAdd: _addRestStop,
-          onRemove: _removeRestStop,
-          onChanged: () => setState(() {}),
-        ),
-        if (_isEditing)
-          Text(
-            _areCitiesLocked
-                ? 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة، ولا '
-                      'المدن بعد حجز المقاعد.'
-                : 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
-            style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
-          ),
-        if (_failure case final failure?)
-          Text(failure, style: BoraqText.bodySm.on(BoraqColors.error)),
-        const Divider(),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: BoraqSpacing.sm,
-          runSpacing: BoraqSpacing.sm,
-          children: [
-            if (widget.onCancelTrip != null)
-              TextButton(
-                key: const ValueKey('cancel-trip'),
-                onPressed: _isBusy ? null : _confirmCancellation,
-                style: TextButton.styleFrom(
-                  foregroundColor: BoraqColors.error,
-                  minimumSize: const Size(0, 38),
-                ),
-                child: const Text('إلغاء الرحلة'),
-              ),
-            OutlinedButton(
-              onPressed: _isBusy ? null : () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              child: Text(_isEditing ? 'إغلاق' : 'إلغاء'),
-            ),
-            FilledButton(
-              key: const ValueKey('submit-trip'),
-              onPressed: _isBusy ? null : _submit,
-              child: Text(_isEditing ? 'حفظ التعديلات' : 'إضافة إلى الجدول'),
-            ),
-          ],
-        ),
-      ],
-    );
+  void dispose() {
+    _form.dispose();
+    super.dispose();
   }
-}
-
-/// Two columns of fields, or one on phones.
-
-class _Dropdown<T> extends StatelessWidget {
-  const _Dropdown({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.labelOf,
-    required this.onChanged,
-    this.error,
-  });
-
-  final String label;
-  final T? value;
-  final List<T> options;
-  final String Function(T option) labelOf;
-
-  /// Null when the value is locked.
-  final ValueChanged<T>? onChanged;
-  final String? error;
 
   @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    return BoraqLabelled(
-      label: label,
-      child: DropdownButtonFormField<T>(
-        initialValue: value,
-        isExpanded: true,
-        isDense: true,
-        borderRadius: BoraqRadius.control,
-        dropdownColor: BoraqColors.surface,
-        icon: const Icon(Icons.expand_more, size: 18),
-        style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-        hint: Text(
-          options.isEmpty ? 'لا توجد خيارات متاحة' : 'اختر من القائمة',
-        ),
-        decoration: InputDecoration(errorText: error, errorMaxLines: 2),
-        items: [
-          // The saved value stays shown even when it can no longer be chosen.
-          for (final option in {?value, ...options})
-            DropdownMenuItem(
-              value: option,
-              child: Text(
-                labelOf(option),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-        onChanged: onChanged == null
-            ? null
-            : (option) => onChanged(option as T),
-      ),
-    );
-  }
-}
+  String describeFailure(Object error) => error is TripRefusedException
+      ? _refusalMessage(error.refusal)
+      : 'تعذّر حفظ التغييرات، يرجى المحاولة مجدداً';
 
-/// Date and time shown side by side, each opening its own picker.
-class _DateTimeField extends StatelessWidget {
-  const _DateTimeField({
-    required this.label,
-    required this.value,
-    required this.firstDate,
-    required this.onChanged,
-    this.error,
-  });
-
-  final String label;
-  final DateTime value;
-  final DateTime firstDate;
-  final ValueChanged<DateTime> onChanged;
-  final String? error;
-
-  Future<void> _pickDate(BuildContext context) async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: value,
-      firstDate: value.isBefore(firstDate) ? value : firstDate,
-      // Arrivals can fall just past the last departure day.
-      lastDate: firstDate.add(tripPlanningHorizon + const Duration(days: 7)),
-    );
-    if (date == null || !context.mounted) return;
-    onChanged(
-      DateTime(date.year, date.month, date.day, value.hour, value.minute),
-    );
+  Future<void> _submit() async {
+    if (_form.group.invalid) {
+      _form.group.markAllAsTouched();
+      return;
+    }
+    final isSaved = await submit(() => widget.onSubmit(_form.draft));
+    if (isSaved && mounted) Navigator.pop(context, TripFormResult.saved);
   }
 
-  Future<void> _pickTime(BuildContext context) async {
-    final time = await showTimePicker(
+  Future<void> _cancelTrip() async {
+    final isConfirmed = await showDialog<bool>(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(value),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+      builder: (_) => _CancellationDialog(reference: widget.trip!.reference),
     );
-    if (time == null || !context.mounted) return;
-    onChanged(
-      DateTime(value.year, value.month, value.day, time.hour, time.minute),
-    );
+    if (isConfirmed != true || !mounted) return;
+    final isCancelled = await submit(widget.onCancelTrip!);
+    if (isCancelled && mounted) {
+      Navigator.pop(context, TripFormResult.cancelled);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BoraqLabelled(
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: BoraqSpacing.xs,
+    final isEditing = _form.isEditing;
+    return ReactiveForm(
+      formGroup: _form.group,
+      child: BoraqDialog(
+        title: isEditing
+            ? 'تعديل الرحلة ${BoraqFormat.ltr(widget.trip!.reference)}'
+            : 'جدولة رحلة جديدة',
+        onClose: isBusy ? null : () => Navigator.pop(context),
         children: [
-          Row(
+          BoraqFieldGrid(fields: _fields()),
+          RestStopsField(form: _form),
+          if (isEditing)
+            Text(
+              _form.areCitiesLocked
+                  ? 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة، ولا '
+                        'المدن بعد حجز المقاعد.'
+                  : 'لا يمكن تغيير الحافلة أو السائق بعد إنشاء الرحلة.',
+              style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+            ),
+          if (failure case final failure?)
+            Text(failure, style: BoraqText.bodySm.on(BoraqColors.error)),
+          const Divider(),
+          Wrap(
+            alignment: WrapAlignment.end,
             spacing: BoraqSpacing.sm,
+            runSpacing: BoraqSpacing.sm,
             children: [
-              Expanded(
-                flex: 3,
-                child: _PickerBox(
-                  semanticLabel: '$label، التاريخ',
-                  text: BoraqFormat.date(value),
-                  hasError: error != null,
-                  onTap: () => _pickDate(context),
+              if (widget.onCancelTrip != null)
+                TextButton(
+                  key: const ValueKey('cancel-trip'),
+                  onPressed: isBusy ? null : _cancelTrip,
+                  style: TextButton.styleFrom(
+                    foregroundColor: BoraqColors.error,
+                    minimumSize: const Size(0, 38),
+                  ),
+                  child: const Text('إلغاء الرحلة'),
                 ),
+              OutlinedButton(
+                onPressed: isBusy ? null : () => Navigator.pop(context),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 38),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                child: Text(isEditing ? 'إغلاق' : 'إلغاء'),
               ),
-              Expanded(
-                flex: 2,
-                child: _PickerBox(
-                  semanticLabel: '$label، الوقت',
-                  text: BoraqFormat.time(value),
-                  hasError: error != null,
-                  onTap: () => _pickTime(context),
-                ),
+              FilledButton(
+                key: const ValueKey('submit-trip'),
+                onPressed: isBusy ? null : _submit,
+                child: Text(isEditing ? 'حفظ التعديلات' : 'إضافة إلى الجدول'),
               ),
             ],
           ),
-          if (error case final error?)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 12),
-              child: Text(error, style: BoraqText.bodySm.on(BoraqColors.error)),
-            ),
         ],
       ),
     );
   }
+
+  List<Widget> _fields() {
+    final overview = widget.overview;
+    final firstDate = overview.generatedAt;
+    // Arrivals can fall just past the last departure day.
+    final lastDate = firstDate.add(
+      tripPlanningHorizon + const Duration(days: 7),
+    );
+    String priceMessage(Object _) => 'أدخل سعراً أكبر من صفر';
+    return [
+      BoraqDropdownField<String>(
+        key: const ValueKey('trip-origin'),
+        formControlName: TripForm.origin,
+        label: 'مدينة الانطلاق',
+        options: overview.cities,
+        labelOf: (city) => city,
+      ),
+      BoraqDropdownField<String>(
+        key: const ValueKey('trip-destination'),
+        formControlName: TripForm.destination,
+        label: 'مدينة الوصول',
+        options: overview.cities,
+        labelOf: (city) => city,
+        formErrors: const {
+          TripForm.sameCities: 'اختر مدينة مختلفة عن مدينة الانطلاق',
+        },
+      ),
+      BoraqDateTimeField(
+        formControlName: TripForm.departure,
+        label: 'موعد الانطلاق (24 ساعة)',
+        firstDate: firstDate,
+        lastDate: lastDate,
+        formErrors: const {TripForm.departurePassed: 'اختر موعداً لم يمضِ بعد'},
+      ),
+      BoraqDateTimeField(
+        formControlName: TripForm.arrival,
+        label: 'موعد الوصول المتوقع',
+        firstDate: firstDate,
+        lastDate: lastDate,
+        formErrors: const {
+          TripForm.arrivalTooEarly: 'يجب أن يكون الوصول بعد الانطلاق',
+        },
+      ),
+      BoraqDropdownField<TripBus>(
+        key: const ValueKey('trip-bus'),
+        formControlName: TripForm.bus,
+        label: 'الحافلة',
+        options: overview.buses,
+        labelOf: (bus) => '${bus.plate} • ${bus.name}',
+      ),
+      BoraqDropdownField<TripStaff>(
+        key: const ValueKey('trip-driver'),
+        formControlName: TripForm.driver,
+        label: 'السائق',
+        options: overview.drivers,
+        labelOf: (driver) => driver.name,
+      ),
+      BoraqDropdownField<TripStaff>(
+        key: const ValueKey('trip-assistant'),
+        formControlName: TripForm.assistant,
+        label: 'المعاون',
+        options: overview.assistants,
+        labelOf: (assistant) => assistant.name,
+      ),
+      BoraqLabelled(
+        label: 'سعر التذكرة (ل.س)',
+        child: BoraqTextField<int>(
+          key: const ValueKey('trip-price'),
+          formControlName: TripForm.price,
+          suffixText: 'ل.س',
+          validationMessages: {
+            ValidationMessage.required: priceMessage,
+            ValidationMessage.min: priceMessage,
+          },
+        ),
+      ),
+    ];
+  }
 }
 
-class _PickerBox extends StatelessWidget {
-  const _PickerBox({
-    required this.semanticLabel,
-    required this.text,
-    required this.hasError,
-    required this.onTap,
-  });
+/// Closes with true when the cancellation is confirmed.
+class _CancellationDialog extends StatelessWidget {
+  const _CancellationDialog({required this.reference});
 
-  final String semanticLabel;
-  final String text;
-  final bool hasError;
-  final VoidCallback onTap;
+  final String reference;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      child: Material(
-        color: BoraqColors.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BoraqRadius.control,
-          side: BorderSide(
-            color: hasError ? BoraqColors.error : BoraqColors.outlineVariant,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            child: Text(
-              text,
-              maxLines: 1,
-              style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-            ),
-          ),
-        ),
+    return AlertDialog(
+      backgroundColor: BoraqColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.card),
+      title: const Text('إلغاء الرحلة؟'),
+      content: Text(
+        'ستُلغى الرحلة ${BoraqFormat.ltr(reference)} ولا يمكن التراجع عن ذلك.',
       ),
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('تراجع'),
+        ),
+        FilledButton(
+          key: const ValueKey('confirm-cancel-trip'),
+          onPressed: () => Navigator.pop(context, true),
+          style: FilledButton.styleFrom(backgroundColor: BoraqColors.error),
+          child: const Text('نعم، إلغاء الرحلة'),
+        ),
+      ],
     );
   }
 }

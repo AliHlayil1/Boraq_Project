@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
+import '../../../../core/forms/boraq_form_field.dart';
+import '../../../../core/forms/boraq_text_field.dart';
+import '../../../../core/forms/form_submission.dart';
 import '../../../../core/seating/seat_layout.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_dialog.dart';
@@ -19,150 +23,167 @@ class BusFormDialog extends StatefulWidget {
   State<BusFormDialog> createState() => _BusFormDialogState();
 }
 
-class _BusFormDialogState extends State<BusFormDialog> {
-  late final _name = TextEditingController(text: widget.bus?.name);
-  late final _plate = TextEditingController(text: widget.bus?.plate);
-  late var _layout =
-      widget.bus?.layout ??
-      SeatLayout.fromTemplate(SeatTemplate.twoTwo, rows: 11);
-  late var _isActive = widget.bus?.isActive ?? true;
-  var _showErrors = false;
-  var _isBusy = false;
-  String? _failure;
+class _BusFormDialogState extends State<BusFormDialog>
+    with FormSubmission<BusFormDialog> {
+  late final _form = FormGroup({
+    'name': FormControl<String>(
+      value: widget.bus?.name,
+      validators: [Validators.required],
+    ),
+    'plate': FormControl<String>(
+      value: widget.bus?.plate,
+      validators: [Validators.required],
+    ),
+    'layout': FormControl<SeatLayout>(
+      value:
+          widget.bus?.layout ??
+          SeatLayout.fromTemplate(SeatTemplate.twoTwo, rows: 11),
+      validators: [
+        Validators.delegate(
+          (control) => (control.value as SeatLayout).seats.isEmpty
+              ? {ValidationMessage.required: true}
+              : null,
+        ),
+      ],
+    ),
+    'isActive': FormControl<bool>(value: widget.bus?.isActive ?? true),
+  });
 
   @override
   void dispose() {
-    _name.dispose();
-    _plate.dispose();
+    _form.dispose();
     super.dispose();
   }
 
+  @override
+  String describeFailure(Object error) => switch (error) {
+    BusRefusedException(refusal: BusRefusal.plateTaken) =>
+      'توجد حافلة أخرى برقم اللوحة نفسه',
+    BusRefusedException(refusal: BusRefusal.notAllowed) =>
+      'لا يملك حسابك صلاحية تنفيذ هذا التغيير',
+    _ => 'تعذّر حفظ الحافلة، يرجى المحاولة مجدداً',
+  };
+
   Future<void> _submit() async {
-    final draft = BusDraft(
-      name: _name.text,
-      plate: _plate.text,
-      layout: _layout,
-      isActive: _isActive,
-    );
-    if (!draft.isValid) {
-      setState(() => _showErrors = true);
+    if (_form.invalid) {
+      _form.markAllAsTouched();
       return;
     }
-    setState(() {
-      _isBusy = true;
-      _failure = null;
-    });
-    try {
-      await widget.onSubmit(draft);
-      if (mounted) Navigator.pop(context, true);
-    } catch (error, stackTrace) {
-      debugPrint('Saving bus failed: $error\n$stackTrace');
-      if (!mounted) return;
-      setState(() {
-        _isBusy = false;
-        _failure = switch (error) {
-          BusRefusedException(refusal: BusRefusal.plateTaken) =>
-            'توجد حافلة أخرى برقم اللوحة نفسه',
-          BusRefusedException(refusal: BusRefusal.notAllowed) =>
-            'لا يملك حسابك صلاحية تنفيذ هذا التغيير',
-          _ => 'تعذّر حفظ الحافلة، يرجى المحاولة مجدداً',
-        };
-      });
-    }
+    final draft = BusDraft(
+      name: _form.control('name').value as String,
+      plate: _form.control('plate').value as String,
+      layout: _form.control('layout').value as SeatLayout,
+      isActive: _form.control('isActive').value as bool,
+    );
+    final isSaved = await submit(() => widget.onSubmit(draft));
+    if (isSaved && mounted) Navigator.pop(context, true);
   }
-
-  Widget _field(String key, String label, TextEditingController controller) =>
-      BoraqLabelled(
-        label: label,
-        child: TextField(
-          key: ValueKey(key),
-          controller: controller,
-          onChanged: _showErrors ? (_) => setState(() {}) : null,
-          style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-          decoration: InputDecoration(
-            errorText: _showErrors && controller.text.trim().isEmpty
-                ? 'هذا الحقل مطلوب'
-                : null,
-          ),
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
     final bus = widget.bus;
-    final error = _showErrors && _layout.seats.isEmpty
-        ? 'أضف مقعداً واحداً على الأقل'
-        : _failure;
     final note = BoraqText.bodySm.on(BoraqColors.onSurfaceVariant);
-    return BoraqDialog(
-      title: bus == null ? 'إضافة حافلة جديدة' : 'تعديل الحافلة ${bus.plate}',
-      onClose: _isBusy ? null : () => Navigator.pop(context),
-      children: [
-        BoraqFieldGrid(
-          fields: [
-            _field('bus-name', 'اسم الحافلة', _name),
-            _field('bus-plate', 'رقم اللوحة', _plate),
-          ],
-        ),
-        if (bus != null)
-          Row(
-            spacing: BoraqSpacing.md,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'الحافلة نشطة',
-                      style: BoraqText.labelLg.on(BoraqColors.onSurface),
-                    ),
-                    Text(
-                      'لا يمكن جدولة رحلات جديدة لحافلة متوقفة. تبقى رحلاتها '
-                      'المجدولة كما هي.',
-                      style: note,
-                    ),
-                  ],
+    final errorStyle = BoraqText.bodySm.on(BoraqColors.error);
+    return ReactiveForm(
+      formGroup: _form,
+      child: BoraqDialog(
+        title: bus == null ? 'إضافة حافلة جديدة' : 'تعديل الحافلة ${bus.plate}',
+        onClose: isBusy ? null : () => Navigator.pop(context),
+        children: [
+          BoraqFieldGrid(
+            fields: [
+              BoraqLabelled(
+                label: 'اسم الحافلة',
+                child: BoraqTextField<String>(
+                  key: const ValueKey('bus-name'),
+                  formControlName: 'name',
                 ),
               ),
-              Switch(
-                key: const ValueKey('bus-active'),
-                value: _isActive,
-                onChanged: (value) => setState(() => _isActive = value),
+              BoraqLabelled(
+                label: 'رقم اللوحة',
+                child: BoraqTextField<String>(
+                  key: const ValueKey('bus-plate'),
+                  formControlName: 'plate',
+                ),
               ),
             ],
           ),
-        const Divider(),
-        SeatLayoutEditor(
-          layout: _layout,
-          onChanged: (layout) => setState(() => _layout = layout),
-        ),
-        if (bus != null)
-          Text(
-            'يشمل تغيير المخطط الرحلات المجدولة التي لم تُحجز مقاعدها بعد. '
-            'الرحلات التي عليها حجوزات تحتفظ بمخططها.',
-            style: note,
+          if (bus != null)
+            Row(
+              spacing: BoraqSpacing.md,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'الحافلة نشطة',
+                        style: BoraqText.labelLg.on(BoraqColors.onSurface),
+                      ),
+                      Text(
+                        'لا يمكن جدولة رحلات جديدة لحافلة متوقفة. تبقى رحلاتها '
+                        'المجدولة كما هي.',
+                        style: note,
+                      ),
+                    ],
+                  ),
+                ),
+                BoraqFormField<bool, bool>(
+                  formControlName: 'isActive',
+                  builder: (field) => Switch(
+                    key: const ValueKey('bus-active'),
+                    value: field.value!,
+                    onChanged: field.didChange,
+                  ),
+                ),
+              ],
+            ),
+          const Divider(),
+          BoraqFormField<SeatLayout, SeatLayout>(
+            formControlName: 'layout',
+            validationMessages: {
+              ValidationMessage.required: (_) => 'أضف مقعداً واحداً على الأقل',
+            },
+            builder: (field) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: BoraqSpacing.md,
+              children: [
+                SeatLayoutEditor(
+                  layout: field.value!,
+                  onChanged: field.didChange,
+                ),
+                if (field.errorText case final error?)
+                  Text(error, style: errorStyle),
+              ],
+            ),
           ),
-        if (error != null)
-          Text(error, style: BoraqText.bodySm.on(BoraqColors.error)),
-        const Divider(),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: BoraqSpacing.sm,
-          runSpacing: BoraqSpacing.sm,
-          children: [
-            OutlinedButton(
-              onPressed: _isBusy ? null : () => Navigator.pop(context),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
-              child: const Text('إلغاء'),
+          if (bus != null)
+            Text(
+              'يشمل تغيير المخطط الرحلات المجدولة التي لم تُحجز مقاعدها بعد. '
+              'الرحلات التي عليها حجوزات تحتفظ بمخططها.',
+              style: note,
             ),
-            FilledButton(
-              key: const ValueKey('submit-bus'),
-              onPressed: _isBusy ? null : _submit,
-              child: Text(bus == null ? 'حفظ وإضافة' : 'حفظ التعديلات'),
-            ),
-          ],
-        ),
-      ],
+          if (failure case final failure?) Text(failure, style: errorStyle),
+          const Divider(),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: BoraqSpacing.sm,
+            runSpacing: BoraqSpacing.sm,
+            children: [
+              OutlinedButton(
+                onPressed: isBusy ? null : () => Navigator.pop(context),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                key: const ValueKey('submit-bus'),
+                onPressed: isBusy ? null : _submit,
+                child: Text(bus == null ? 'حفظ وإضافة' : 'حفظ التعديلات'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

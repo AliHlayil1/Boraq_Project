@@ -1,9 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
+import '../../../core/forms/boraq_text_field.dart';
 import '../../../core/theme/boraq_theme.dart';
 import '../../../core/widgets/boraq_card.dart';
+import '../../../core/widgets/boraq_form_fields.dart';
 import '../../../core/widgets/boraq_logo_mark.dart';
 import '../domain/repositories/auth_repository.dart';
+import 'auth_controller.dart';
 
 String _failureMessage(SignInFailure failure) => switch (failure) {
   SignInFailure.wrongCredentials =>
@@ -17,52 +22,46 @@ String _failureMessage(SignInFailure failure) => switch (failure) {
     'تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً',
 };
 
-class SignInScreen extends StatefulWidget {
-  const SignInScreen({
-    super.key,
-    required this.isBusy,
-    required this.failure,
-    required this.onSubmit,
-  });
-
-  final bool isBusy;
-
-  /// Why the last attempt was refused, if it was.
-  final SignInFailure? failure;
-  final void Function(String email, String password) onSubmit;
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
 
   @override
-  State<SignInScreen> createState() => _SignInScreenState();
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> {
-  static const _required = 'هذا الحقل مطلوب';
-
-  final _email = TextEditingController();
-  final _password = TextEditingController();
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  final _form = FormGroup({
+    'email': FormControl<String>(validators: [Validators.required]),
+    'password': FormControl<String>(validators: [Validators.required]),
+  });
   var _isPasswordVisible = false;
-  var _showErrors = false;
 
   @override
   void dispose() {
-    _email.dispose();
-    _password.dispose();
+    _form.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (widget.isBusy) return;
-    final email = _email.text.trim();
-    if (email.isEmpty || _password.text.isEmpty) {
-      setState(() => _showErrors = true);
+    final auth = ref.read(authControllerProvider);
+    if (auth.status == AuthStatus.signingIn) return;
+    if (_form.invalid) {
+      _form.markAllAsTouched();
       return;
     }
-    widget.onSubmit(email, _password.text);
+    ref
+        .read(authControllerProvider.notifier)
+        .signIn(
+          email: (_form.control('email').value as String).trim(),
+          password: _form.control('password').value as String,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
-    final failure = widget.failure;
+    final auth = ref.watch(authControllerProvider);
+    final isBusy = auth.status == AuthStatus.signingIn;
+    final failure = auth.failure;
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -70,81 +69,72 @@ class _SignInScreenState extends State<SignInScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: BoraqCard(
-              child: AutofillGroup(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: BoraqSpacing.md,
-                  children: [
-                    const Center(child: BoraqLogoMark()),
-                    Column(
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            'تسجيل الدخول إلى بُراق',
-                            textAlign: TextAlign.center,
-                            style: BoraqText.headlineMd.on(
-                              BoraqColors.onSurface,
+              child: ReactiveForm(
+                formGroup: _form,
+                child: AutofillGroup(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: BoraqSpacing.md,
+                    children: [
+                      const Center(child: BoraqLogoMark()),
+                      const _Heading(),
+                      BoraqLabelled(
+                        label: 'البريد الإلكتروني',
+                        child: BoraqTextField<String>(
+                          key: const ValueKey('sign-in-email'),
+                          formControlName: 'email',
+                          // Left to right, as in every mail address.
+                          textDirection: TextDirection.ltr,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.username],
+                        ),
+                      ),
+                      BoraqLabelled(
+                        label: 'كلمة المرور',
+                        child: BoraqTextField<String>(
+                          key: const ValueKey('sign-in-password'),
+                          formControlName: 'password',
+                          textDirection: TextDirection.ltr,
+                          keyboardType: TextInputType.visiblePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          isObscured: !_isPasswordVisible,
+                          onSubmitted: _submit,
+                          suffixIcon: IconButton(
+                            tooltip: _isPasswordVisible
+                                ? 'إخفاء كلمة المرور'
+                                : 'إظهار كلمة المرور',
+                            onPressed: () => setState(
+                              () => _isPasswordVisible = !_isPasswordVisible,
+                            ),
+                            icon: Icon(
+                              _isPasswordVisible
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 18,
                             ),
                           ),
                         ),
-                        Text(
-                          'لوحة إدارة شركات النقل بين المحافظات',
-                          textAlign: TextAlign.center,
-                          style: BoraqText.bodyMd.on(
-                            BoraqColors.onSurfaceVariant,
+                      ),
+                      if (failure != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _failureMessage(failure),
+                            style: BoraqText.bodySm.on(BoraqColors.error),
                           ),
                         ),
-                      ],
-                    ),
-                    _field(
-                      key: 'sign-in-email',
-                      label: 'البريد الإلكتروني',
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHint: AutofillHints.username,
-                      action: TextInputAction.next,
-                    ),
-                    _field(
-                      key: 'sign-in-password',
-                      label: 'كلمة المرور',
-                      controller: _password,
-                      keyboardType: TextInputType.visiblePassword,
-                      autofillHint: AutofillHints.password,
-                      action: TextInputAction.done,
-                      isObscured: !_isPasswordVisible,
-                      suffix: IconButton(
-                        tooltip: _isPasswordVisible
-                            ? 'إخفاء كلمة المرور'
-                            : 'إظهار كلمة المرور',
-                        onPressed: () => setState(
-                          () => _isPasswordVisible = !_isPasswordVisible,
-                        ),
-                        icon: Icon(
-                          _isPasswordVisible
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                    if (failure != null)
-                      Semantics(
-                        liveRegion: true,
+                      FilledButton(
+                        key: const ValueKey('sign-in-submit'),
+                        onPressed: isBusy ? null : _submit,
                         child: Text(
-                          _failureMessage(failure),
-                          style: BoraqText.bodySm.on(BoraqColors.error),
+                          isBusy ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول',
                         ),
                       ),
-                    FilledButton(
-                      key: const ValueKey('sign-in-submit'),
-                      onPressed: widget.isBusy ? null : _submit,
-                      child: Text(
-                        widget.isBusy ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول',
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -153,42 +143,27 @@ class _SignInScreenState extends State<SignInScreen> {
       ),
     );
   }
+}
 
-  Widget _field({
-    required String key,
-    required String label,
-    required TextEditingController controller,
-    required TextInputType keyboardType,
-    required String autofillHint,
-    required TextInputAction action,
-    bool isObscured = false,
-    Widget? suffix,
-  }) {
+class _Heading extends StatelessWidget {
+  const _Heading();
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BoraqSpacing.xs,
       children: [
-        Text(label, style: BoraqText.labelMd.on(BoraqColors.onSurface)),
-        TextField(
-          key: ValueKey(key),
-          controller: controller,
-          // Typed left to right, as in every mail address and password.
-          textDirection: TextDirection.ltr,
-          keyboardType: keyboardType,
-          textInputAction: action,
-          autofillHints: [autofillHint],
-          autocorrect: false,
-          enableSuggestions: false,
-          obscureText: isObscured,
-          onChanged: _showErrors ? (_) => setState(() {}) : null,
-          onSubmitted: action == TextInputAction.done ? (_) => _submit() : null,
-          style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-          decoration: InputDecoration(
-            suffixIcon: suffix,
-            errorText: _showErrors && controller.text.trim().isEmpty
-                ? _required
-                : null,
+        Semantics(
+          header: true,
+          child: Text(
+            'تسجيل الدخول إلى بُراق',
+            textAlign: TextAlign.center,
+            style: BoraqText.headlineMd.on(BoraqColors.onSurface),
           ),
+        ),
+        Text(
+          'لوحة إدارة شركات النقل بين المحافظات',
+          textAlign: TextAlign.center,
+          style: BoraqText.bodyMd.on(BoraqColors.onSurfaceVariant),
         ),
       ],
     );

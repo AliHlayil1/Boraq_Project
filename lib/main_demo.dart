@@ -1,20 +1,35 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/boraq_app.dart';
+import 'core/navigation/admin_destination.dart';
+import 'core/navigation/open_destination.dart';
+import 'features/auth/data/auth_repository_provider.dart';
 import 'features/auth/data/repositories/demo_auth_repository.dart';
+import 'features/buses/data/buses_repository_provider.dart';
 import 'features/buses/data/repositories/demo_buses_repository.dart';
+import 'features/dashboard/data/dashboard_repository_provider.dart';
 import 'features/dashboard/data/repositories/demo_dashboard_repository.dart';
 import 'features/trips/data/repositories/demo_trips_repository.dart';
+import 'features/trips/data/trips_repository_provider.dart';
 
 /// The app on sample data, without a server:
 /// `flutter run -d chrome -t lib/main_demo.dart`.
 void main() {
   runApp(
     BoraqApp(
-      authRepository: DemoAuthRepository(),
-      dashboardRepository: DemoDashboardRepository(),
-      tripsRepository: DemoTripsRepository(),
-      busesRepository: DemoBusesRepository(),
+      overrides: [
+        authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
+        tripsRepositoryProvider.overrideWithValue(DemoTripsRepository()),
+        busesRepositoryProvider.overrideWithValue(DemoBusesRepository()),
+        dashboardRepositoryProvider.overrideWithValue(
+          DemoDashboardRepository(),
+        ),
+        builtDestinationsProvider.overrideWithValue(const [
+          AdminDestination.dashboard,
+          AdminDestination.trips,
+          AdminDestination.buses,
+        ]),
+      ],
     ),
   );
 }

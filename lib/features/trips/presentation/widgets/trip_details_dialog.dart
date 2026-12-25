@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/amount_input_formatter.dart';
 import '../../../../core/formatting/boraq_formatters.dart';
+import '../../../../core/forms/boraq_text_field.dart';
+import '../../../../core/forms/form_submission.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_card_grid.dart';
@@ -185,114 +187,93 @@ class _ExpenseForm extends StatefulWidget {
   State<_ExpenseForm> createState() => _ExpenseFormState();
 }
 
-class _ExpenseFormState extends State<_ExpenseForm> {
-  final _type = TextEditingController();
-  final _amount = TextEditingController();
-  final _description = TextEditingController();
-  var _showErrors = false;
-  var _isBusy = false;
-  var _hasFailed = false;
+class _ExpenseFormState extends State<_ExpenseForm>
+    with FormSubmission<_ExpenseForm> {
+  final _form = FormGroup({
+    'type': FormControl<String>(validators: [Validators.required]),
+    'amount': FormControl<int>(
+      validators: [Validators.required, Validators.min(1)],
+    ),
+    'description': FormControl<String>(validators: [Validators.required]),
+  });
 
   @override
   void dispose() {
-    _type.dispose();
-    _amount.dispose();
-    _description.dispose();
+    _form.dispose();
     super.dispose();
   }
 
+  @override
+  String describeFailure(Object error) =>
+      'تعذّر حفظ المصروف، يرجى المحاولة مجدداً';
+
   Future<void> _submit() async {
-    final expense = TripExpense(
-      type: _type.text.trim(),
-      amountSyp: AmountInputFormatter.parse(_amount.text),
-      description: _description.text.trim(),
-      recordedOn: widget.today,
-    );
-    if (!expense.isValid) {
-      setState(() => _showErrors = true);
+    if (_form.invalid) {
+      _form.markAllAsTouched();
       return;
     }
-    setState(() {
-      _isBusy = true;
-      _hasFailed = false;
-    });
-    try {
-      await widget.onSubmit(expense);
-      _type.clear();
-      _amount.clear();
-      _description.clear();
-      _showErrors = false;
-    } catch (error, stackTrace) {
-      debugPrint('Saving expense failed: $error\n$stackTrace');
-      _hasFailed = true;
-    }
-    if (mounted) setState(() => _isBusy = false);
-  }
-
-  Widget _field(
-    String key,
-    TextEditingController controller,
-    String hint, {
-    bool isAmount = false,
-  }) {
-    final isInvalid = isAmount
-        ? AmountInputFormatter.parse(controller.text) <= 0
-        : controller.text.trim().isEmpty;
-    return TextField(
-      key: ValueKey(key),
-      controller: controller,
-      onChanged: (_) => setState(() {}),
-      keyboardType: isAmount ? TextInputType.number : null,
-      inputFormatters: isAmount ? const [AmountInputFormatter()] : null,
-      style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-      decoration: InputDecoration(
-        hintText: hint,
-        suffixText: isAmount ? 'ل.س' : null,
-        errorText: _showErrors && isInvalid
-            ? (isAmount ? 'أدخل مبلغاً أكبر من صفر' : 'هذا الحقل مطلوب')
-            : null,
-        errorMaxLines: 2,
-      ),
+    final expense = TripExpense(
+      type: (_form.control('type').value as String).trim(),
+      amountSyp: _form.control('amount').value as int,
+      description: (_form.control('description').value as String).trim(),
+      recordedOn: widget.today,
     );
+    final isSaved = await submit(() => widget.onSubmit(expense));
+    if (isSaved && mounted) _form.reset();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BoraqSpacing.sm,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: BoraqSpacing.sm,
-          children: [
-            Expanded(child: _field('expense-type', _type, 'نوع المصروف')),
-            Expanded(
-              child: _field(
-                'expense-amount',
-                _amount,
-                'المبلغ',
-                isAmount: true,
+    String amountMessage(Object _) => 'أدخل مبلغاً أكبر من صفر';
+    return ReactiveForm(
+      formGroup: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: BoraqSpacing.sm,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: BoraqSpacing.sm,
+            children: [
+              Expanded(
+                child: BoraqTextField<String>(
+                  key: const ValueKey('expense-type'),
+                  formControlName: 'type',
+                  hintText: 'نوع المصروف',
+                ),
               ),
+              Expanded(
+                child: BoraqTextField<int>(
+                  key: const ValueKey('expense-amount'),
+                  formControlName: 'amount',
+                  hintText: 'المبلغ',
+                  suffixText: 'ل.س',
+                  validationMessages: {
+                    ValidationMessage.required: amountMessage,
+                    ValidationMessage.min: amountMessage,
+                  },
+                ),
+              ),
+            ],
+          ),
+          BoraqTextField<String>(
+            key: const ValueKey('expense-description'),
+            formControlName: 'description',
+            hintText: 'وصف المصروف',
+          ),
+          if (failure case final failure?)
+            Text(failure, style: BoraqText.bodySm.on(BoraqColors.error)),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              key: const ValueKey('add-expense'),
+              onPressed: isBusy ? null : _submit,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('تسجيل المصروف'),
             ),
-          ],
-        ),
-        _field('expense-description', _description, 'وصف المصروف'),
-        if (_hasFailed)
-          Text(
-            'تعذّر حفظ المصروف، يرجى المحاولة مجدداً',
-            style: BoraqText.bodySm.on(BoraqColors.error),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton.icon(
-            key: const ValueKey('add-expense'),
-            onPressed: _isBusy ? null : _submit,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('تسجيل المصروف'),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

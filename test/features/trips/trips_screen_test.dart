@@ -1,5 +1,3 @@
-import 'package:boraq_project/app/boraq_app.dart';
-import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
@@ -10,6 +8,7 @@ import '../../support/fake_auth_repository.dart';
 import '../../support/fake_dashboard_repository.dart';
 import '../../support/fake_trips_repository.dart';
 import '../../support/load_fonts.dart';
+import '../../support/test_app.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -28,11 +27,10 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BoraqApp(
-        authRepository: FakeAuthRepository(saved: session),
-        dashboardRepository: designRepository(),
-        tripsRepository: repository,
-        busesRepository: DemoBusesRepository(),
+      testApp(
+        auth: FakeAuthRepository(saved: session),
+        dashboard: designRepository(),
+        trips: repository,
       ),
     );
     await tester.pumpAndSettle();

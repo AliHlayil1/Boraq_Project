@@ -1,13 +1,12 @@
-import 'package:boraq_project/app/boraq_app.dart';
-import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_auth_repository.dart';
-import '../../support/fake_trips_repository.dart';
 import '../../support/load_fonts.dart';
+import '../../support/test_app.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -21,13 +20,7 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      BoraqApp(
-        authRepository: auth,
-        tripsRepository: TestTripsRepository(),
-        busesRepository: DemoBusesRepository(),
-      ),
-    );
+    await tester.pumpWidget(testApp(auth: auth));
     await tester.pumpAndSettle();
   }
 
@@ -137,6 +130,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
     expect(signInButton, findsOneWidget);
+  });
+
+  Future<void> openAddress(WidgetTester tester, String address) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      const JSONMethodCodec().encodeMethodCall(
+        MethodCall('pushRouteInformation', {'location': address}),
+      ),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('addresses open their screen, but only when signed in', (
+    tester,
+  ) async {
+    await pumpApp(tester, FakeAuthRepository());
+    await openAddress(tester, '/buses');
+    expect(find.text('إدارة الحافلات'), findsOneWidget);
+    await openAddress(tester, '/no-such-page');
+    expect(find.text('إدارة الرحلات'), findsOneWidget);
+    // Built only in the demo app.
+    await openAddress(tester, '/dashboard');
+    expect(find.text('إدارة الرحلات'), findsOneWidget);
+
+    await tester.tap(find.text('تسجيل الخروج'));
+    await tester.pumpAndSettle();
+    await openAddress(tester, '/buses');
+    expect(signInButton, findsOneWidget);
+  });
+
+  testWidgets('the first address survives restoring the session', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/buses';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    await pumpApp(tester, FakeAuthRepository());
+    expect(find.text('إدارة الحافلات'), findsOneWidget);
   });
 
   testWidgets('the sign-in card fits a small phone', (tester) async {

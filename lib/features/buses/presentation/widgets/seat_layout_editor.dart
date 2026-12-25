@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
 import '../../../../core/formatting/boraq_formatters.dart';
+import '../../../../core/forms/boraq_text_field.dart';
 import '../../../../core/seating/seat_layout.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_card.dart';
@@ -111,6 +113,7 @@ class _SeatLayoutEditorState extends State<SeatLayoutEditor> {
                 label: Text(label),
                 labelStyle: BoraqText.labelMd.on(BoraqColors.onSurface),
                 selectedColor: BoraqColors.secondaryContainer,
+                checkmarkColor: BoraqColors.onSurface,
                 backgroundColor: BoraqColors.surface,
                 side: const BorderSide(color: BoraqColors.outlineVariant),
                 selected: _tool == tool,
@@ -186,25 +189,34 @@ class _SeatNumberDialog extends StatefulWidget {
 }
 
 class _SeatNumberDialogState extends State<_SeatNumberDialog> {
-  late final _number = TextEditingController(text: widget.seat.number);
-  String? _error;
+  static const _taken = 'taken';
+
+  late final _form = FormGroup({
+    'number': FormControl<String>(
+      value: widget.seat.number,
+      validators: [Validators.required, Validators.delegate(_checkUnused)],
+    ),
+  });
 
   @override
   void dispose() {
-    _number.dispose();
+    _form.dispose();
     super.dispose();
   }
 
+  Map<String, dynamic>? _checkUnused(AbstractControl<dynamic> control) {
+    final number = (control.value as String? ?? '').trim();
+    final isTaken =
+        number != widget.seat.number && widget.layout.hasNumber(number);
+    return isTaken ? {_taken: true} : null;
+  }
+
   void _submit() {
-    final number = _number.text.trim();
-    if (number.isEmpty) {
-      setState(() => _error = 'أدخل رقم المقعد');
-    } else if (number != widget.seat.number &&
-        widget.layout.hasNumber(number)) {
-      setState(() => _error = 'هذا الرقم مستخدم لمقعد آخر');
-    } else {
-      Navigator.pop(context, number);
+    if (_form.invalid) {
+      _form.markAllAsTouched();
+      return;
     }
+    Navigator.pop(context, (_form.control('number').value as String).trim());
   }
 
   @override
@@ -213,13 +225,19 @@ class _SeatNumberDialogState extends State<_SeatNumberDialog> {
       backgroundColor: BoraqColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.card),
       title: const Text('رقم المقعد'),
-      content: TextField(
-        key: const ValueKey('seat-number'),
-        controller: _number,
-        autofocus: true,
-        maxLength: 4,
-        onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(errorText: _error, counterText: ''),
+      content: ReactiveForm(
+        formGroup: _form,
+        child: BoraqTextField<String>(
+          key: const ValueKey('seat-number'),
+          formControlName: 'number',
+          autofocus: true,
+          maxLength: 4,
+          onSubmitted: _submit,
+          validationMessages: {
+            ValidationMessage.required: (_) => 'أدخل رقم المقعد',
+            _taken: (_) => 'هذا الرقم مستخدم لمقعد آخر',
+          },
+        ),
       ),
       actions: [
         OutlinedButton(

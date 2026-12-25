@@ -1,13 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/navigation/admin_destination.dart';
-import '../../../core/session/admin_session.dart';
+import '../../../core/navigation/open_destination.dart';
 import '../../../core/theme/boraq_theme.dart';
 import '../../../core/widgets/boraq_admin_shell.dart';
-import '../../../core/widgets/boraq_page_message.dart';
+import '../../../core/widgets/boraq_async_view.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../domain/entities/dashboard_snapshot.dart';
-import '../domain/use_cases/load_dashboard.dart';
-import 'dashboard_controller.dart';
+import 'dashboard_providers.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/dashboard_kpi_grid.dart';
 import 'widgets/recent_activity_card.dart';
@@ -15,90 +16,34 @@ import 'widgets/recent_bookings_table.dart';
 import 'widgets/upcoming_trips_section.dart';
 import 'widgets/weekly_trips_chart.dart';
 
-class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({
-    super.key,
-    required this.session,
-    required this.loadDashboard,
-    required this.onNavigate,
-    required this.onSignOut,
-  });
-
-  final AdminSession session;
-  final LoadDashboard loadDashboard;
-  final ValueChanged<AdminDestination> onNavigate;
-  final VoidCallback onSignOut;
+class DashboardScreen extends ConsumerWidget {
+  const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
-}
-
-class _DashboardScreenState extends State<DashboardScreen> {
-  late final _controller = DashboardController(widget.loadDashboard);
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.load();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BoraqAdminShell(
-      session: widget.session,
-      destination: AdminDestination.dashboard,
-      pageTitle: 'لوحة التحكم',
-      onNavigate: widget.onNavigate,
-      onSignOut: widget.onSignOut,
-      onSearch: _controller.search,
-      child: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) => switch (_controller.status) {
-          DashboardStatus.loading => const BoraqPageMessage.loading(),
-          DashboardStatus.failure => BoraqPageMessage.failure(
-            onRetry: _controller.load,
-          ),
-          DashboardStatus.ready => _DashboardContent(
-            session: widget.session,
-            controller: _controller,
-            snapshot: _controller.snapshot!,
-            onNavigate: widget.onNavigate,
-          ),
-        },
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BoraqPage(
+      child: BoraqAsyncView(
+        value: ref.watch(dashboardProvider),
+        onRetry: () => ref.invalidate(dashboardProvider),
+        builder: (snapshot) => _content(context, ref, snapshot),
       ),
     );
   }
-}
 
-class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({
-    required this.session,
-    required this.controller,
-    required this.snapshot,
-    required this.onNavigate,
-  });
-
-  final AdminSession session;
-  final DashboardController controller;
-  final DashboardSnapshot snapshot;
-  final ValueChanged<AdminDestination> onNavigate;
-
-  @override
-  Widget build(BuildContext context) {
-    void openTrips() => onNavigate(AdminDestination.trips);
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    DashboardSnapshot snapshot,
+  ) {
+    void openTrips() => openDestination(context, ref, AdminDestination.trips);
+    final period = ref.watch(chartPeriodProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BoraqSpacing.lg,
       children: [
         DashboardHeader(
-          userName: session.userFirstName,
+          userName: ref.watch(sessionProvider)?.userFirstName ?? '',
           date: snapshot.generatedAt,
           isDemo: snapshot.isDemo,
           onAddTrip: openTrips,
@@ -106,18 +51,20 @@ class _DashboardContent extends StatelessWidget {
         DashboardKpiGrid(summary: snapshot.summary),
         _ChartAndActivity(
           chart: WeeklyTripsChart(
-            statistics: controller.tripStatistics,
-            period: controller.period,
+            statistics:
+                snapshot.tripStatistics[period] ?? const TripStatistics([]),
+            period: period,
             referenceDate: snapshot.generatedAt,
-            onPeriodChanged: controller.selectPeriod,
+            onPeriodChanged: ref.read(chartPeriodProvider.notifier).show,
           ),
           activity: RecentActivityCard(activities: snapshot.activities),
         ),
         RecentBookingsTable(
-          bookings: controller.visibleBookings,
-          status: controller.bookingStatus,
-          onStatusChanged: controller.filterByStatus,
-          onViewAll: () => onNavigate(AdminDestination.bookings),
+          bookings: ref.watch(visibleBookingsProvider),
+          status: ref.watch(bookingStatusFilterProvider),
+          onStatusChanged: ref.read(bookingStatusFilterProvider.notifier).show,
+          onViewAll: () =>
+              openDestination(context, ref, AdminDestination.bookings),
         ),
         UpcomingTripsSection(
           trips: snapshot.upcomingTrips,

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/session/admin_session.dart';
+import '../data/auth_repository_provider.dart';
 import '../domain/repositories/auth_repository.dart';
 
 enum AuthStatus {
@@ -16,31 +18,47 @@ enum AuthStatus {
   signedIn,
 }
 
-class AuthController extends ChangeNotifier {
-  AuthController(this._repository) {
-    _sessionEnded = _repository.sessionEnded.listen((_) {
-      if (_status == AuthStatus.signedIn) _set(AuthStatus.signedOut);
-    });
-  }
+class AuthState {
+  const AuthState(this.status, {this.session, this.failure});
 
-  final AuthRepository _repository;
-  late final StreamSubscription<void> _sessionEnded;
-
-  var _status = AuthStatus.restoring;
-  AdminSession? _session;
-  SignInFailure? _failure;
-  var _isDisposed = false;
-
-  AuthStatus get status => _status;
+  final AuthStatus status;
 
   /// Set only while signed in.
-  AdminSession? get session => _session;
+  final AdminSession? session;
 
   /// Why the last attempt to sign in was refused.
-  SignInFailure? get failure => _failure;
+  final SignInFailure? failure;
+}
 
-  Future<void> restore() async {
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
+
+/// The signed-in staff member, or null.
+final sessionProvider = Provider<AdminSession?>(
+  (ref) => ref.watch(authControllerProvider.select((auth) => auth.session)),
+);
+
+class AuthController extends Notifier<AuthState> {
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+
+  @override
+  AuthState build() {
+    final ended = ref.watch(authRepositoryProvider).sessionEnded.listen((_) {
+      if (state.status == AuthStatus.signedIn) _set(AuthStatus.signedOut);
+    });
+    ref.onDispose(ended.cancel);
+    unawaited(_restore());
+    return const AuthState(AuthStatus.restoring);
+  }
+
+  /// Checks again for a saved session, after that failed.
+  Future<void> retryRestore() {
     _set(AuthStatus.restoring);
+    return _restore();
+  }
+
+  Future<void> _restore() async {
     try {
       final session = await _repository.restoreSession();
       _set(
@@ -94,17 +112,7 @@ class AuthController extends ChangeNotifier {
     AdminSession? session,
     SignInFailure? failure,
   }) {
-    if (_isDisposed) return;
-    _status = status;
-    _session = session;
-    _failure = failure;
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _isDisposed = true;
-    _sessionEnded.cancel();
-    super.dispose();
+    if (!ref.mounted) return;
+    state = AuthState(status, session: session, failure: failure);
   }
 }
