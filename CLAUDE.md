@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 8. **Next: Stage 9, notifications and settings.** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 10. **The company admin screens are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -61,24 +61,28 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 7 | Employees and assistants | Built; migration 6 is not pushed and the function `create-staff` is not deployed |
 | – | Expenses screen: list, record, correct, delete | Built |
 | 8 | Dashboard and reports on real figures | Built; the figures were not compared with the cloud |
-| 9 | In-app notifications, settings | Planned |
-| 10 | Final audit | Planned |
+| 9 | In-app notifications, settings | Built; nothing sends notifications to staff |
+| 10 | Final audit | Done locally: analysis, tests and the web build pass |
 
-At the last run, 196 app tests and 64 database tests passed.
+At the last run, 213 app tests and 64 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
-**Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
+**The user, for the live app** (steps in `docs/database.md`):
 
-**Stage 9, notifications and settings** (SRS 13; `boraq_12`, `boraq_13`): in-app only, including upcoming-trip reminders. The SRS has no settings page, so ask first.
+1. Push migrations 5 and 6: `npx supabase db push --dry-run`, then `npx supabase db push`.
+2. Deploy the staff function: `npx supabase functions deploy create-staff`.
+3. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
 
 **No stage yet, and no designs:** customer app, assistant app, Super Admin screens. The scope needs a decision.
 
 ### Questions for the user
 
 - Is VIP seating 1+1? Assumed.
+- Should staff be notified, for example of a new booking? SRS 13.3 lists events for customers only, so the staff notifications screen stays empty in the live app.
+- The SRS has no settings page. The screen offers the user's own name, phone and password, and shows the company's details. Is that enough?
 
 ## Architecture
 
@@ -94,7 +98,7 @@ lib/
 
 - **Widgets:** import `package:material_ui/material_ui.dart`, never `flutter/material`.
 - **Riverpod:** an `AsyncNotifier` loads the data and holds its changes, a `Notifier` holds the filter, and a `Provider` gives the visible rows. A failed reload after a successful save must not be reported as a failed save. Automatic retry is off; screens use `BoraqAsyncView`.
-- **go_router:** `lib/app/boraq_router.dart`. For a new screen, add its route there and list it in `builtDestinationsProvider` and in `lib/main_demo.dart`. Wrap its content in `BoraqPage`.
+- **go_router:** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
 - **reactive_forms:** use the fields in `lib/core/forms`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
 - **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart`).
 - **Permissions:** `AdminSession` hides actions, but the database enforces the rules.
@@ -113,6 +117,7 @@ lib/
 - Employees see no dashboard, staff, expenses or reports; their first screen is trips (`AdminDestination.isAdminOnly`).
 - The admin creates staff accounts with a first password through the server function `create-staff`; roles never change afterwards.
 - Revenue is what was paid and not refunded; occupancy is held seats divided by all seats on trips that are not cancelled. The dashboard shows today (payments by the day they were paid, expenses by the day they were recorded); reports take trips by departure day.
+- Upcoming-trip reminders (SRS 13.3) are for customers and wait for the customer app.
 - Seat column 1 is on the left, facing forward.
 
 ## Design

@@ -26,8 +26,12 @@ enum AdminDestination {
     isAdminOnly: true,
   ),
   reports('التقارير', Icons.bar_chart_outlined, isAdminOnly: true),
-  notifications('الإشعارات', Icons.notifications_outlined),
-  settings('الإعدادات', Icons.settings_outlined);
+  notifications(
+    'الإشعارات',
+    Icons.notifications_outlined,
+    title: 'مركز الإشعارات',
+  ),
+  settings('الإعدادات', Icons.settings_outlined, title: 'إعدادات الحساب');
 
   const AdminDestination(
     this.label,

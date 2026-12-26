@@ -97,13 +97,6 @@ void main() {
     expect(find.text('مرحباً، أحمد'), findsOneWidget);
   });
 
-  testWidgets('screens not built yet say so', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('الإعدادات'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(SnackBar), findsOneWidget);
-  });
-
   testWidgets('phone layout reaches navigation through the drawer', (
     tester,
   ) async {

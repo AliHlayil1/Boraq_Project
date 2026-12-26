@@ -23,10 +23,10 @@ lib/
 ```
 
 - **State:** Riverpod. Screens watch the providers in `<feature>_providers.dart`; the demo app and the tests override the repository providers.
-- **Routes:** go_router, in `lib/app/boraq_router.dart`. Each screen has an address (`/#/trips`), and without a session only `/sign-in` opens. To add a screen, add its route there and list it in `builtDestinationsProvider`.
+- **Routes:** go_router, in `lib/app/boraq_router.dart`. Each screen has an address (`/#/trips`), and without a session only `/sign-in` opens. Employees reach only the screens that `AdminDestination` does not mark as admin-only.
 - **Forms:** reactive_forms, with the fields in `lib/core/forms`. Its own ready-made widgets use Flutter's bundled Material library and ignore this app's theme, so they are not used.
 
-Sign-in, trips and buses use the Supabase project in `lib/app/supabase_config.dart`. The dashboard has sample figures only, so it opens in the demo app and not in the live one until Stage 8.
+The live app uses the Supabase project in `lib/app/supabase_config.dart`. Creating staff accounts also needs the server function in `supabase/functions/create-staff`.
 
 `docs/database.md` covers the database: deploying, creating the first company, access rules and open points.
 

@@ -92,6 +92,26 @@ class AuthController extends Notifier<AuthState> {
     _set(AuthStatus.signedOut);
   }
 
+  /// Saves the user's own details and shows them everywhere.
+  Future<void> updateProfile({
+    required String name,
+    required String? phone,
+  }) async {
+    final trimmedPhone = phone?.trim() ?? '';
+    final profile = (
+      name: name.trim(),
+      phone: trimmedPhone.isEmpty ? null : trimmedPhone,
+    );
+    await _repository.updateProfile(name: profile.name, phone: profile.phone);
+    final session = state.session;
+    // It may have ended in the meantime.
+    if (session == null) return;
+    _set(
+      AuthStatus.signedIn,
+      session: session.withProfile(name: profile.name, phone: profile.phone),
+    );
+  }
+
   /// Ends any session the server opened before the account was refused.
   Future<void> _refuse(SignInFailure failure) async {
     await _endSession();

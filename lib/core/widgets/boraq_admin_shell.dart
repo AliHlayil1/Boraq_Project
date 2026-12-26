@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../navigation/admin_destination.dart';
+import '../session/admin_notification.dart';
 import '../session/admin_session.dart';
 import '../theme/boraq_theme.dart';
 import 'boraq_sidebar.dart';
@@ -12,6 +13,7 @@ class BoraqAdminShell extends StatelessWidget {
   const BoraqAdminShell({
     super.key,
     required this.session,
+    required this.notifications,
     required this.destination,
     required this.onNavigate,
     required this.onSignOut,
@@ -22,6 +24,9 @@ class BoraqAdminShell extends StatelessWidget {
   static const desktopBreakpoint = 1024.0;
 
   final AdminSession session;
+
+  /// Newest first; empty until they are loaded.
+  final List<AdminNotification> notifications;
   final AdminDestination destination;
   final ValueChanged<AdminDestination> onNavigate;
   final VoidCallback onSignOut;
@@ -32,8 +37,10 @@ class BoraqAdminShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= desktopBreakpoint;
+    final unread = notifications.where((it) => !it.isRead).toList();
     final sidebar = BoraqSidebar(
       session: session,
+      unreadNotifications: unread.length,
       destination: destination,
       onNavigate: onNavigate,
       onSignOut: onSignOut,
@@ -55,6 +62,7 @@ class BoraqAdminShell extends StatelessWidget {
               children: [
                 BoraqTopBar(
                   session: session,
+                  unread: unread,
                   destination: destination,
                   showMenuButton: !isDesktop,
                   onNavigate: onNavigate,

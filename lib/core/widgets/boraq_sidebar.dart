@@ -11,6 +11,7 @@ class BoraqSidebar extends StatelessWidget {
   const BoraqSidebar({
     super.key,
     required this.session,
+    required this.unreadNotifications,
     required this.destination,
     required this.onNavigate,
     required this.onSignOut,
@@ -21,6 +22,7 @@ class BoraqSidebar extends StatelessWidget {
   static final _hairline = BoraqColors.onPrimary.withValues(alpha: .15);
 
   final AdminSession session;
+  final int unreadNotifications;
   final AdminDestination destination;
   final ValueChanged<AdminDestination> onNavigate;
   final VoidCallback onSignOut;
@@ -65,7 +67,7 @@ class BoraqSidebar extends StatelessWidget {
                         label: item.label,
                         isSelected: item == destination,
                         badgeCount: item == AdminDestination.notifications
-                            ? session.unreadNotifications
+                            ? unreadNotifications
                             : 0,
                         onTap: () => closeThen(() => onNavigate(item)),
                       ),

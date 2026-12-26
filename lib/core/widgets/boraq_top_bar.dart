@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../formatting/boraq_formatters.dart';
 import '../navigation/admin_destination.dart';
+import '../session/admin_notification.dart';
 import '../session/admin_session.dart';
 import '../theme/boraq_theme.dart';
 
@@ -10,6 +11,7 @@ class BoraqTopBar extends StatelessWidget {
   const BoraqTopBar({
     super.key,
     required this.session,
+    required this.unread,
     required this.destination,
     required this.showMenuButton,
     required this.onNavigate,
@@ -18,6 +20,9 @@ class BoraqTopBar extends StatelessWidget {
   });
 
   final AdminSession session;
+
+  /// Unread notifications, newest first.
+  final List<AdminNotification> unread;
   final AdminDestination destination;
   final bool showMenuButton;
   final ValueChanged<AdminDestination> onNavigate;
@@ -63,7 +68,7 @@ class BoraqTopBar extends StatelessWidget {
                 ),
                 if (!isCompact)
                   SizedBox(width: width < 860 ? 180 : 256, child: search),
-                _NotificationsMenu(session: session, onNavigate: onNavigate),
+                _NotificationsMenu(unread: unread, onNavigate: onNavigate),
                 _LanguageMenu(isCompact: isCompact),
                 _ProfileMenu(
                   session: session,
@@ -155,21 +160,23 @@ class _SearchField extends StatelessWidget {
 }
 
 class _NotificationsMenu extends StatelessWidget {
-  const _NotificationsMenu({required this.session, required this.onNavigate});
+  const _NotificationsMenu({required this.unread, required this.onNavigate});
 
-  final AdminSession session;
+  static const _shown = 5;
+
+  final List<AdminNotification> unread;
   final ValueChanged<AdminDestination> onNavigate;
 
   @override
   Widget build(BuildContext context) {
-    final unread = session.unreadNotifications;
+    final count = unread.length;
     return _TopBarMenu(
       menuChildren: [
         _MenuHeader(
           title: 'الإشعارات الحديثة',
-          detail: unread == 0 ? 'لا جديد' : '$unread جديدة',
+          detail: count == 0 ? 'لا جديد' : '$count غير مقروءة',
         ),
-        for (final notification in session.latestNotifications)
+        for (final notification in unread.take(_shown))
           MenuItemButton(
             onPressed: () => onNavigate(AdminDestination.notifications),
             child: Padding(
@@ -182,24 +189,28 @@ class _NotificationsMenu extends StatelessWidget {
                     style: BoraqText.labelMd,
                   ),
                   Text(
-                    notification.detail,
+                    BoraqFormat.dateAndTime(notification.createdAt),
                     style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
           ),
+        MenuItemButton(
+          onPressed: () => onNavigate(AdminDestination.notifications),
+          child: const Text('عرض كل الإشعارات'),
+        ),
       ],
       builder: (toggle) => Badge(
-        isLabelVisible: unread > 0,
-        label: Text('$unread'),
+        isLabelVisible: count > 0,
+        label: Text('$count'),
         largeSize: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         offset: const Offset(-6, -6),
         backgroundColor: BoraqColors.secondary,
         textStyle: BoraqText.labelMd,
         child: _IconButtonBox(
-          tooltip: 'الإشعارات ($unread غير مقروءة)',
+          tooltip: 'الإشعارات ($count غير مقروءة)',
           icon: Icons.notifications_outlined,
           onPressed: toggle,
         ),

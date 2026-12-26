@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/navigation/admin_destination.dart';
-import '../core/navigation/open_destination.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/bookings/presentation/bookings_screen.dart';
@@ -12,9 +11,11 @@ import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/drivers/presentation/drivers_screen.dart';
 import '../features/employees/presentation/employees_screen.dart';
 import '../features/expenses/presentation/expenses_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/passengers/presentation/passengers_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
 import 'admin_shell_page.dart';
 
@@ -33,10 +34,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (session == null) {
         return path == _signInPath ? null : _signInPath;
       }
-      final built = ref.read(builtDestinationsProvider).where(session.canOpen);
-      return built.any((destination) => destination.path == path)
+      final open = AdminDestination.values.where(session.canOpen);
+      return open.any((destination) => destination.path == path)
           ? null
-          : built.first.path;
+          : open.first.path;
     },
     onException: (_, _, router) => router.go('/'),
     routes: [
@@ -69,6 +70,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             (AdminDestination.payments, PaymentsScreen()),
             (AdminDestination.expenses, ExpensesScreen()),
             (AdminDestination.reports, ReportsScreen()),
+            (AdminDestination.notifications, NotificationsScreen()),
+            (AdminDestination.settings, SettingsScreen()),
           ])
             GoRoute(
               path: destination.path,

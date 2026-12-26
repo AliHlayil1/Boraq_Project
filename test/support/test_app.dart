@@ -18,6 +18,9 @@ import 'package:boraq_project/features/employees/domain/repositories/staff_repos
 import 'package:boraq_project/features/expenses/data/expenses_repository_provider.dart';
 import 'package:boraq_project/features/expenses/data/repositories/demo_expenses_repository.dart';
 import 'package:boraq_project/features/expenses/domain/repositories/expenses_repository.dart';
+import 'package:boraq_project/features/notifications/data/notifications_repository_provider.dart';
+import 'package:boraq_project/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_project/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:boraq_project/features/passengers/data/passengers_repository_provider.dart';
 import 'package:boraq_project/features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'package:boraq_project/features/passengers/domain/repositories/passengers_repository.dart';
@@ -46,6 +49,7 @@ BoraqApp testApp({
   StaffRepository? staff,
   ExpensesRepository? expenses,
   ReportsRepository? reports,
+  NotificationsRepository? notifications,
   DashboardRepository? dashboard,
 }) {
   final bookingsRepository = bookings ?? DemoBookingsRepository();
@@ -70,6 +74,9 @@ BoraqApp testApp({
       staffRepositoryProvider.overrideWithValue(staff ?? DemoStaffRepository()),
       reportsRepositoryProvider.overrideWithValue(
         reports ?? DemoReportsRepository(clock: () => designDate),
+      ),
+      notificationsRepositoryProvider.overrideWithValue(
+        notifications ?? DemoNotificationsRepository(clock: () => designDate),
       ),
       dashboardRepositoryProvider.overrideWithValue(
         dashboard ?? designRepository(),

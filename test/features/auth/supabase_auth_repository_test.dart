@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:boraq_project/core/session/admin_session.dart';
 import 'package:boraq_project/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
@@ -26,23 +28,18 @@ void main() {
   FakeSupabase serverWith(Object? profile) => FakeSupabase({
     'token': token,
     'profiles': [?profile],
-    'notifications': [
-      {'title': 'حجز جديد', 'content': 'دمشق – حلب'},
-    ],
   });
 
   Matcher failsWith(SignInFailure failure) => throwsA(
     isA<SignInException>().having((e) => e.failure, 'failure', failure),
   );
 
-  test('signing in loads the name, role, company and notifications', () async {
+  test('signing in loads the name, role and company', () async {
     final server = serverWith(profile());
     final session = await signIn(server);
     expect(session.userName, 'ليلى حسن');
     expect(session.role, AdminRole.companyAdmin);
     expect(session.companyName, 'شركة الشام');
-    expect(session.unreadNotifications, 3);
-    expect(session.latestNotifications.single.title, 'حجز جديد');
 
     final request = server.requestTo('profiles');
     expect(request.url.queryParameters['id'], 'eq.user-1');
@@ -77,6 +74,71 @@ void main() {
     final broken = serverWith(profile())
       ..answers['profiles'] = FakeSupabase.error(400, {'message': 'broken'});
     await expectLater(signIn(broken), failsWith(SignInFailure.unavailable));
+  });
+
+  test('a user changes their own details only', () async {
+    final server = await FakeSupabase.signedIn({
+      'profiles': [
+        {'id': 'user-1'},
+      ],
+    });
+    final repository = SupabaseAuthRepository(server.client);
+    await repository.updateProfile(name: 'ليلى', phone: null);
+    final request = server.requestTo('profiles');
+    expect(request.url.queryParameters['id'], 'eq.user-1');
+    expect(jsonDecode(request.body), {'full_name': 'ليلى', 'phone': null});
+
+    server.answers['profiles'] = <Object>[];
+    await expectLater(
+      repository.updateProfile(name: 'ليلى', phone: null),
+      throwsStateError,
+    );
+  });
+
+  test('the current password is checked before changing it', () async {
+    final server = await FakeSupabase.signedIn({'user': token['user']});
+    final repository = SupabaseAuthRepository(server.client);
+    Future<void> change() => repository.changePassword(
+      currentPassword: 'old secret',
+      newPassword: 'new secret',
+    );
+    await change();
+    expect(
+      jsonDecode(server.requestTo('token').body),
+      containsPair('password', 'old secret'),
+    );
+    expect(
+      jsonDecode(server.requestTo('user').body),
+      containsPair('password', 'new secret'),
+    );
+
+    Matcher refuses(PasswordChangeFailure failure) => throwsA(
+      isA<PasswordChangeException>().having(
+        (e) => e.failure,
+        'failure',
+        failure,
+      ),
+    );
+    for (final (code, failure) in [
+      ('weak_password', PasswordChangeFailure.weakPassword),
+      ('same_password', PasswordChangeFailure.samePassword),
+    ]) {
+      server.answers['user'] = FakeSupabase.error(422, {
+        'code': code,
+        'message': code,
+      });
+      await expectLater(change(), refuses(failure));
+    }
+    server.requests.clear();
+    server.answers['token'] = FakeSupabase.error(400, {
+      'code': 'invalid_credentials',
+      'message': 'invalid',
+    });
+    await expectLater(
+      change(),
+      refuses(PasswordChangeFailure.wrongCurrentPassword),
+    );
+    expect(server.requests.map((it) => it.url.pathSegments.last), ['token']);
   });
 
   test('without a saved session there is nothing to restore', () async {

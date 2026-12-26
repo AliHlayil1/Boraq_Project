@@ -42,22 +42,59 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _client.auth.signOut();
 
+  @override
+  Future<void> updateProfile({
+    required String name,
+    required String? phone,
+  }) async {
+    final updated = await _client
+        .from('profiles')
+        .update({'full_name': name, 'phone': phone})
+        .eq('id', _client.auth.currentUser!.id)
+        .select('id');
+    // Rows the caller may not change are skipped without an error.
+    if (updated.isEmpty) throw StateError('The profile was not updated');
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      // The server changes it without asking for the current one, so an
+      // unattended screen would be enough to take over the account.
+      await _client.auth.signInWithPassword(
+        email: _client.auth.currentUser!.email,
+        password: currentPassword,
+      );
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+    } on AuthException catch (error) {
+      throw switch (error.code) {
+        'invalid_credentials' => const PasswordChangeException(
+          PasswordChangeFailure.wrongCurrentPassword,
+        ),
+        'weak_password' => const PasswordChangeException(
+          PasswordChangeFailure.weakPassword,
+        ),
+        'same_password' => const PasswordChangeException(
+          PasswordChangeFailure.samePassword,
+        ),
+        _ => error,
+      };
+    }
+  }
+
   Future<AdminSession> _loadSession() async {
     try {
       final userId = _client.auth.currentUser!.id;
-      final (profile, unread, latest) = await (
-        _client
-            .from('profiles')
-            .select('full_name,role,is_active,company:companies(name,city)')
-            .eq('id', userId)
-            .maybeSingle(),
-        _client.from('notifications').count().eq('is_read', false),
-        _client
-            .from('notifications')
-            .select('title,content')
-            .order('created_at')
-            .limit(5),
-      ).wait;
+      final profile = await _client
+          .from('profiles')
+          .select(
+            'full_name,phone,role,is_active,company:companies(name,city,phone)',
+          )
+          .eq('id', userId)
+          .maybeSingle();
 
       final role = switch (profile?['role']) {
         'company_admin' => AdminRole.companyAdmin,
@@ -75,16 +112,10 @@ class SupabaseAuthRepository implements AuthRepository {
       return AdminSession(
         companyName: company['name'] as String,
         companyCity: company['city'] as String?,
+        companyPhone: company['phone'] as String?,
         userName: profile['full_name'] as String,
+        userPhone: profile['phone'] as String?,
         role: role,
-        unreadNotifications: unread,
-        latestNotifications: [
-          for (final notification in latest)
-            AdminNotification(
-              title: notification['title'] as String,
-              detail: notification['content'] as String,
-            ),
-        ],
       );
     } on SignInException {
       rethrow;

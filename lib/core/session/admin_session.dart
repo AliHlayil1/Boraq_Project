@@ -15,18 +15,28 @@ class AdminSession {
   const AdminSession({
     required this.companyName,
     required this.companyCity,
+    this.companyPhone,
     required this.userName,
+    this.userPhone,
     required this.role,
-    required this.unreadNotifications,
-    required this.latestNotifications,
   });
 
   final String companyName;
   final String? companyCity;
+  final String? companyPhone;
   final String userName;
+  final String? userPhone;
   final AdminRole role;
-  final int unreadNotifications;
-  final List<AdminNotification> latestNotifications;
+
+  AdminSession withProfile({required String name, required String? phone}) =>
+      AdminSession(
+        companyName: companyName,
+        companyCity: companyCity,
+        companyPhone: companyPhone,
+        userName: name,
+        userPhone: phone,
+        role: role,
+      );
 
   /// Employees see the operations and book at the office; only the company admin
   /// manages the rest. The database enforces the same rules.
@@ -52,11 +62,4 @@ class AdminSession {
       .take(2)
       .map((name) => name[0])
       .join();
-}
-
-class AdminNotification {
-  const AdminNotification({required this.title, required this.detail});
-
-  final String title;
-  final String detail;
 }

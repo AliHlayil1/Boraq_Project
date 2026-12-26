@@ -181,8 +181,6 @@ void main() {
       companyCity: null,
       userName: name,
       role: AdminRole.employee,
-      unreadNotifications: 0,
-      latestNotifications: const [],
     );
     expect(named('أحمد المنصور').userInitials, 'أم');
     expect(named('ليلى').userInitials, 'ل');

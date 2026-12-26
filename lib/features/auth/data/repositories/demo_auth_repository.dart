@@ -8,17 +8,6 @@ class DemoAuthRepository implements AuthRepository {
     companyCity: 'دمشق',
     userName: 'أحمد المنصور',
     role: AdminRole.companyAdmin,
-    unreadNotifications: 4,
-    latestNotifications: [
-      AdminNotification(
-        title: 'تم استلام حجز جديد #BRQ-9421',
-        detail: 'منذ 5 دقائق • دمشق – حلب',
-      ),
-      AdminNotification(
-        title: 'اكتمال مقاعد رحلة 14:30',
-        detail: 'منذ 22 دقيقة • حمص – اللاذقية',
-      ),
-    ],
   );
 
   @override
@@ -32,6 +21,18 @@ class DemoAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> updateProfile({
+    required String name,
+    required String? phone,
+  }) async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
 
   @override
   Stream<void> get sessionEnded => const Stream.empty();

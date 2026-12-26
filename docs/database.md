@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and were pushed to the cloud project on 2026-12-26. There, requests from visitors have been checked; requests from signed-in staff have not.
+The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first four were pushed to the cloud project on 2026-12-26; 5 (refunds on cancelling) and 6 (staff accounts) are still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
 
 ## Test
 
@@ -52,7 +52,7 @@ The employees screen creates accounts through `supabase/functions/create-staff`.
 npx supabase functions deploy create-staff
 ```
 
-Its rules (`create_staff.js`) are covered by `npm test`; the server around them (`index.ts`) has not been run.
+Its rules (`create_staff.js`) are covered by `npm test`; the server around them (`index.ts`) was type-checked and answered locally, but has never reached a real project.
 
 ## Differences from the first schema document
 
@@ -94,4 +94,5 @@ The SRS does not list employee permissions; the user confirmed that row on 2026-
 
 - **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
 - **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
-- **Upcoming-trip reminders** (SRS 13.3) are left for Stage 9.
+- **Upcoming-trip reminders** (SRS 13.3) are not sent. They are for customers, and need a scheduled job once the customer app exists.
+- **Staff receive no notifications**, because SRS 13.3 lists events for customers only.

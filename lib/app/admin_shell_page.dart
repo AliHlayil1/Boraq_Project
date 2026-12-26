@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/navigation/admin_destination.dart';
-import '../core/navigation/open_destination.dart';
 import '../core/navigation/search_query.dart';
 import '../core/widgets/boraq_admin_shell.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../features/notifications/presentation/notifications_providers.dart';
 
 /// Puts the signed-in user's shell around the open screen.
 class AdminShellPage extends ConsumerWidget {
@@ -28,8 +29,10 @@ class AdminShellPage extends ConsumerWidget {
     ref.listen(search, (_, _) {});
     return BoraqAdminShell(
       session: session,
+      // Failing to load them must not disturb the open screen.
+      notifications: ref.watch(notificationsProvider).value ?? const [],
       destination: destination,
-      onNavigate: (target) => openDestination(context, ref, target),
+      onNavigate: (target) => context.go(target.path),
       onSignOut: ref.read(authControllerProvider.notifier).signOut,
       onSearch: (query) => ref.read(search.notifier).change(query),
       child: child,

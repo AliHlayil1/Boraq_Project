@@ -9,8 +9,6 @@ AdminSession staffSession(AdminRole role) => AdminSession(
   companyCity: null,
   userName: 'ليلى حسن',
   role: role,
-  unreadNotifications: 0,
-  latestNotifications: const [],
 );
 
 /// Accepts the password `correct`; other behaviour is set by the fields.
@@ -45,6 +43,32 @@ class FakeAuthRepository implements AuthRepository {
       throw const SignInException(SignInFailure.wrongCredentials);
     }
     return account;
+  }
+
+  Object? saveFailure;
+  ({String name, String? phone})? savedProfile;
+  String? password;
+
+  @override
+  Future<void> updateProfile({
+    required String name,
+    required String? phone,
+  }) async {
+    if (saveFailure case final failure?) throw failure;
+    savedProfile = (name: name, phone: phone);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (currentPassword != 'correct') {
+      throw const PasswordChangeException(
+        PasswordChangeFailure.wrongCurrentPassword,
+      );
+    }
+    password = newPassword;
   }
 
   @override

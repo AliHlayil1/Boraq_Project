@@ -37,6 +37,7 @@ class FakeSupabase {
       'refresh_token': 'refresh',
       'user': {
         'id': 'user-1',
+        'email': 'admin@example.com',
         'aud': 'authenticated',
         'app_metadata': <String, Object?>{},
         'user_metadata': <String, Object?>{},

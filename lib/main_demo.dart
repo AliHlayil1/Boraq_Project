@@ -15,6 +15,8 @@ import 'features/employees/data/repositories/demo_staff_repository.dart';
 import 'features/employees/data/staff_repository_provider.dart';
 import 'features/expenses/data/expenses_repository_provider.dart';
 import 'features/expenses/data/repositories/demo_expenses_repository.dart';
+import 'features/notifications/data/notifications_repository_provider.dart';
+import 'features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'features/passengers/data/passengers_repository_provider.dart';
 import 'features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'features/payments/data/payments_repository_provider.dart';
@@ -45,6 +47,9 @@ void main() {
         driversRepositoryProvider.overrideWithValue(DemoDriversRepository()),
         staffRepositoryProvider.overrideWithValue(DemoStaffRepository()),
         reportsRepositoryProvider.overrideWithValue(DemoReportsRepository()),
+        notificationsRepositoryProvider.overrideWithValue(
+          DemoNotificationsRepository(),
+        ),
         dashboardRepositoryProvider.overrideWithValue(
           DemoDashboardRepository(),
         ),

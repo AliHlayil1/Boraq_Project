@@ -23,7 +23,18 @@ class SignInException implements Exception {
   String toString() => 'SignInException: ${failure.name}';
 }
 
-/// Failures are reported as [SignInException].
+enum PasswordChangeFailure { wrongCurrentPassword, weakPassword, samePassword }
+
+class PasswordChangeException implements Exception {
+  const PasswordChangeException(this.failure);
+
+  final PasswordChangeFailure failure;
+
+  @override
+  String toString() => 'PasswordChangeException: ${failure.name}';
+}
+
+/// Failures to sign in are reported as [SignInException].
 abstract interface class AuthRepository {
   /// The session kept from an earlier visit, or null when signed out.
   Future<AdminSession?> restoreSession();
@@ -34,6 +45,15 @@ abstract interface class AuthRepository {
   });
 
   Future<void> signOut();
+
+  /// Changes the signed-in user's own details.
+  Future<void> updateProfile({required String name, required String? phone});
+
+  /// Known failures are reported as [PasswordChangeException].
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 
   /// Fires when a session ends, including when it expires.
   Stream<void> get sessionEnded;

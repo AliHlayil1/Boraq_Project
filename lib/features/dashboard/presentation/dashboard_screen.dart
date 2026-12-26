@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/navigation/admin_destination.dart';
-import '../../../core/navigation/open_destination.dart';
 import '../../../core/theme/boraq_theme.dart';
 import '../../../core/widgets/boraq_admin_shell.dart';
 import '../../../core/widgets/boraq_async_view.dart';
@@ -34,7 +34,7 @@ class DashboardScreen extends ConsumerWidget {
     WidgetRef ref,
     DashboardSnapshot snapshot,
   ) {
-    void openTrips() => openDestination(context, ref, AdminDestination.trips);
+    void openTrips() => context.go(AdminDestination.trips.path);
     final period = ref.watch(chartPeriodProvider);
 
     return Column(
@@ -59,8 +59,7 @@ class DashboardScreen extends ConsumerWidget {
           bookings: ref.watch(visibleBookingsProvider),
           status: ref.watch(bookingStatusFilterProvider),
           onStatusChanged: ref.read(bookingStatusFilterProvider.notifier).show,
-          onViewAll: () =>
-              openDestination(context, ref, AdminDestination.bookings),
+          onViewAll: () => context.go(AdminDestination.bookings.path),
         ),
         UpcomingTripsSection(
           trips: snapshot.upcomingTrips,
