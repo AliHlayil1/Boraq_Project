@@ -8,20 +8,20 @@
 do $$
 declare
   -- Company
-  v_company_name text := 'اسم الشركة';
-  v_company_city text := 'دمشق';
+  v_company_name text := 'SIFRON';
+  v_company_city text := 'Idleb';
   -- Accounts, using the email addresses from step 1
-  v_admin_email text := 'admin@example.com';
-  v_admin_name text := 'اسم مدير الشركة';
-  v_assistant_email text := 'assistant@example.com';
-  v_assistant_name text := 'اسم المعاون';
+  v_admin_email text := 'admin@gmail.com';
+  v_admin_name text := 'Ali Alhulayil';
+  v_assistant_email text := 'assistant@gmail.com';
+  v_assistant_name text := 'Alaa Shamil';
   -- Bus with rows of four seats
-  v_bus_name text := 'بولمان';
-  v_bus_plate text := '000000';
-  v_bus_rows integer := 11;
+  v_bus_name text := 'Bus 1';
+  v_bus_plate text := '512654';
+  v_bus_rows integer := 45;
   -- Driver
-  v_driver_name text := 'اسم السائق';
-  v_driver_phone text := '0900000000';
+  v_driver_name text := 'Samer Alshami';
+  v_driver_phone text := '0969314567';
 
   v_company_id uuid;
   v_account record;
