@@ -6,7 +6,7 @@ enum SignInFailure {
   tooManyAttempts,
 
   /// The account belongs to another Boraq application.
-  notDashboardUser,
+  wrongApplication,
   accountInactive,
   companyInactive,
 

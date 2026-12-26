@@ -1,15 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../core/theme/boraq_theme.dart';
 import '../core/widgets/boraq_page_message.dart';
 import '../features/auth/presentation/auth_controller.dart';
-import 'boraq_router.dart';
 
+/// What the dashboard and the assistant app share: the session, the language
+/// and the theme. Each brings its own screens in [router].
 class BoraqApp extends StatelessWidget {
-  const BoraqApp({super.key, this.overrides = const []});
+  const BoraqApp({
+    super.key,
+    required this.title,
+    required this.router,
+    this.theme,
+    this.overrides = const [],
+  });
+
+  final String title;
+  final Provider<GoRouter> router;
+
+  /// The dashboard's theme when null.
+  final ThemeData? theme;
 
   /// Replaces the Supabase repositories, for the demo app and tests.
   final List<Override> overrides;
@@ -21,7 +35,7 @@ class BoraqApp extends StatelessWidget {
       observers: const [_FailureLog()],
       // Failed loads offer a retry button instead of repeating themselves.
       retry: (_, _) => null,
-      child: const _BoraqView(),
+      child: _BoraqView(this),
     );
   }
 }
@@ -38,7 +52,9 @@ final class _FailureLog extends ProviderObserver {
 }
 
 class _BoraqView extends ConsumerStatefulWidget {
-  const _BoraqView();
+  const _BoraqView(this.app);
+
+  final BoraqApp app;
 
   @override
   ConsumerState<_BoraqView> createState() => _BoraqViewState();
@@ -54,14 +70,14 @@ class _BoraqViewState extends ConsumerState<_BoraqView> {
       if (session == null) _messengerKey.currentState?.clearSnackBars();
     });
     return MaterialApp.router(
-      title: 'بُراق | إدارة النقل بين المحافظات',
+      title: widget.app.title,
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messengerKey,
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: BoraqTheme.light,
-      routerConfig: ref.watch(routerProvider),
+      theme: widget.app.theme ?? BoraqTheme.light,
+      routerConfig: ref.watch(widget.app.router),
       // Routing waits for the saved session, so that opening the address of a
       // screen does not pass through sign-in.
       builder: (_, router) => switch (status) {

@@ -1,16 +1,18 @@
 import '../navigation/admin_destination.dart';
 
-/// The roles that work in the company dashboard.
+/// The company's staff. Admins and employees use the dashboard, assistants
+/// their own app; each application accepts only its roles at sign-in.
 enum AdminRole {
   companyAdmin('مدير الشركة'),
-  employee('موظف');
+  employee('موظف'),
+  assistant('مساعد السائق');
 
   const AdminRole(this.label);
 
   final String label;
 }
 
-/// The signed-in staff member and company shown by the admin shell.
+/// The signed-in staff member and their company.
 class AdminSession {
   const AdminSession({
     required this.companyName,
@@ -18,6 +20,7 @@ class AdminSession {
     this.companyPhone,
     required this.userName,
     this.userPhone,
+    this.userEmail,
     required this.role,
   });
 
@@ -26,6 +29,7 @@ class AdminSession {
   final String? companyPhone;
   final String userName;
   final String? userPhone;
+  final String? userEmail;
   final AdminRole role;
 
   AdminSession withProfile({required String name, required String? phone}) =>
@@ -35,6 +39,7 @@ class AdminSession {
         companyPhone: companyPhone,
         userName: name,
         userPhone: phone,
+        userEmail: userEmail,
         role: role,
       );
 

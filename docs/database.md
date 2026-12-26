@@ -83,7 +83,7 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 | --- | --- |
 | Visitor | Active companies, upcoming trips with free and reserved seats, rest stops |
 | Customer | The above, plus their own bookings, payments and notifications |
-| Assistant | Assigned trips, their confirmed passengers, scanning, boarding, start and end |
+| Assistant | Assigned trips with the driver's name and phone, their confirmed passengers, scanning, boarding, start and end |
 | Employee | Reads trips, buses, drivers, bookings and payments; creates office bookings |
 | Company Admin | Everything in their company, including reviews, refunds, expenses and staff activation |
 | Super Admin | Companies and company admin accounts |

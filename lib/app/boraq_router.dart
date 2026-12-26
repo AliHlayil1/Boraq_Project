@@ -19,6 +19,8 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
 import 'admin_shell_page.dart';
 
+const dashboardTitle = 'بُراق | إدارة النقل بين المحافظات';
+
 const _signInPath = '/sign-in';
 
 /// Every screen has an address. Without a session only sign-in opens.

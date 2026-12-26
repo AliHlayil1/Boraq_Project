@@ -250,6 +250,20 @@ test('assistants see the trips and passengers assigned to them', async () => {
   assert.deepEqual(await t.query('assistantA', `select * from bookings`), []);
 });
 
+test('assistants reach the drivers of their own trips only', async () => {
+  const drivers = `select * from assigned_trip_drivers`;
+  assert.deepEqual(await t.query('assistantA', drivers), [
+    { trip_id: t.ids.tripA, full_name: 'Driver', phone: '0900' },
+  ]);
+  for (const user of ['assistantA2', 'adminA', 'employeeA', 'customer', 'super']) {
+    assert.deepEqual(await t.query(user, drivers), []);
+  }
+  await t.refuses(null, 'permission denied', drivers);
+  assert.deepEqual(await t.query('assistantA', `select * from drivers`), []);
+  await t.query('adminA', `select set_account_active($1, false)`, [t.ids.assistantA]);
+  assert.deepEqual(await t.query('assistantA', drivers), []);
+});
+
 test('users read and mark only their own notifications', async () => {
   await book(t, 'customer', ['1']);
   assert.equal((await t.query('customer', `select * from notifications`)).length, 1);

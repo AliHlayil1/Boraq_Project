@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.boraq_project"
+    namespace = "com.boraq.assistant"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.boraq_project"
+        // The Android app is the assistant app; the dashboard runs on the web.
+        // This id can never change once the app is published.
+        applicationId = "com.boraq.assistant"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

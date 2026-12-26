@@ -1,4 +1,4 @@
-package com.example.boraq_project
+package com.boraq.assistant
 
 import io.flutter.embedding.android.FlutterActivity
 

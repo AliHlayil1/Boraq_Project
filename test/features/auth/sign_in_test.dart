@@ -73,7 +73,7 @@ void main() {
     tester,
   ) async {
     final auth = FakeAuthRepository.signedOut()
-      ..signInFailure = SignInFailure.notDashboardUser;
+      ..signInFailure = SignInFailure.wrongApplication;
     await pumpApp(tester, auth);
     await signIn(tester, 'correct');
     expect(

@@ -4,9 +4,22 @@ import '../../../../core/session/admin_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 class SupabaseAuthRepository implements AuthRepository {
-  const SupabaseAuthRepository(this._client);
+  const SupabaseAuthRepository(
+    this._client, {
+    this._roles = const {AdminRole.companyAdmin, AdminRole.employee},
+  });
+
+  /// The roles, by their name in the database.
+  static const _roleNames = {
+    'company_admin': AdminRole.companyAdmin,
+    'employee': AdminRole.employee,
+    'assistant': AdminRole.assistant,
+  };
 
   final SupabaseClient _client;
+
+  /// Who may use this application.
+  final Set<AdminRole> _roles;
 
   @override
   Stream<void> get sessionEnded => _client.auth.onAuthStateChange
@@ -96,12 +109,11 @@ class SupabaseAuthRepository implements AuthRepository {
           .eq('id', userId)
           .maybeSingle();
 
-      final role = switch (profile?['role']) {
-        'company_admin' => AdminRole.companyAdmin,
-        'employee' => AdminRole.employee,
-        _ => throw const SignInException(SignInFailure.notDashboardUser),
-      };
-      if (profile!['is_active'] != true) {
+      final role = _roleNames[profile?['role']];
+      if (profile == null || role == null || !_roles.contains(role)) {
+        throw const SignInException(SignInFailure.wrongApplication);
+      }
+      if (profile['is_active'] != true) {
         throw const SignInException(SignInFailure.accountInactive);
       }
       // The access rules hide a suspended company from its own staff.
@@ -115,6 +127,7 @@ class SupabaseAuthRepository implements AuthRepository {
         companyPhone: company['phone'] as String?,
         userName: profile['full_name'] as String,
         userPhone: profile['phone'] as String?,
+        userEmail: _client.auth.currentUser?.email,
         role: role,
       );
     } on SignInException {

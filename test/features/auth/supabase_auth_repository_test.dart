@@ -48,10 +48,10 @@ void main() {
 
   test('accounts that may not use the dashboard are refused', () async {
     for (final (row, failure) in [
-      (null, SignInFailure.notDashboardUser),
-      (profile(role: 'customer'), SignInFailure.notDashboardUser),
-      (profile(role: 'assistant'), SignInFailure.notDashboardUser),
-      (profile(role: 'super_admin'), SignInFailure.notDashboardUser),
+      (null, SignInFailure.wrongApplication),
+      (profile(role: 'customer'), SignInFailure.wrongApplication),
+      (profile(role: 'assistant'), SignInFailure.wrongApplication),
+      (profile(role: 'super_admin'), SignInFailure.wrongApplication),
       (profile(isActive: false), SignInFailure.accountInactive),
       (profile(company: null), SignInFailure.companyInactive),
     ]) {

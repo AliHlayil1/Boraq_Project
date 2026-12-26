@@ -1,4 +1,5 @@
 import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_project/app/boraq_router.dart';
 import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_project/features/bookings/data/bookings_repository_provider.dart';
@@ -54,6 +55,8 @@ BoraqApp testApp({
 }) {
   final bookingsRepository = bookings ?? DemoBookingsRepository();
   return BoraqApp(
+    title: dashboardTitle,
+    router: routerProvider,
     overrides: [
       authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
       tripsRepositoryProvider.overrideWithValue(trips ?? TestTripsRepository()),

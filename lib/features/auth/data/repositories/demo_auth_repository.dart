@@ -1,8 +1,12 @@
 import '../../../../core/session/admin_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// A sample administrator for the demo app, already signed in.
+/// A sample account for the demo apps, already signed in.
 class DemoAuthRepository implements AuthRepository {
+  DemoAuthRepository({this.account = session});
+
+  final AdminSession account;
+
   static const session = AdminSession(
     companyName: 'شركة الشام للنقل البري',
     companyCity: 'دمشق',
@@ -11,13 +15,13 @@ class DemoAuthRepository implements AuthRepository {
   );
 
   @override
-  Future<AdminSession?> restoreSession() async => session;
+  Future<AdminSession?> restoreSession() async => account;
 
   @override
   Future<AdminSession> signIn({
     required String email,
     required String password,
-  }) async => session;
+  }) async => account;
 
   @override
   Future<void> signOut() async {}

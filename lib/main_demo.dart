@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/boraq_app.dart';
+import 'app/boraq_router.dart';
 import 'features/auth/data/auth_repository_provider.dart';
 import 'features/auth/data/repositories/demo_auth_repository.dart';
 import 'features/bookings/data/bookings_repository_provider.dart';
@@ -32,6 +33,8 @@ void main() {
   final bookings = DemoBookingsRepository();
   runApp(
     BoraqApp(
+      title: dashboardTitle,
+      router: routerProvider,
       overrides: [
         authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
         tripsRepositoryProvider.overrideWithValue(DemoTripsRepository()),

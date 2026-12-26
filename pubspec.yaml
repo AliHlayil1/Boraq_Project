@@ -42,6 +42,8 @@ dependencies:
   flutter_riverpod: ^3.5.0
   reactive_forms: ^18.2.2
   qr: ^4.0.1
+  mobile_scanner: ^7.5.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

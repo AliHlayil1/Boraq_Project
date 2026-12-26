@@ -1,8 +1,8 @@
 # Boraq | بُراق
 
-Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
+Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard** (Flutter Web) and the **assistant app** (Android), both Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 10. **The company admin screens are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after the assistant app. **The dashboard and the assistant app are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -22,8 +22,9 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Cancelling a trip refunds its paid bookings in full.
 - Employees may read operations and create office bookings.
 - Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
-- The current scope is the company admin screens only. The customer app, assistant app and Super Admin screens come later.
-- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Not built. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
+- The current scope is the dashboard and the assistant app. The customer app and Super Admin screens come later.
+- Assistant app (plan approved 2026-12-26): boarding is confirmed only after scanning the ticket; starting or ending a trip warns about passengers who have not boarded but does not block it; no time limit on starting; Android id `com.boraq.assistant`, which can never change once published.
+- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Left for last, at the user's request. Not built. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
 - The current settings screen is enough for now (2026-12-26).
 - VIP seating is 1+1 (2026-12-26).
 - The whole app uses go_router, Riverpod and reactive_forms.
@@ -33,7 +34,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (the first four are pushed; 5 and 6 are not yet); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (the first four are pushed; 5, 6 and 7 are not yet); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -42,6 +43,9 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 ```
 flutter run -d chrome                           # live, needs an account
 flutter run -d chrome -t lib/main_demo.dart     # sample data, no account
+flutter run -t lib/main_assistant.dart          # assistant app on a phone, live
+flutter run -t lib/main_assistant_demo.dart     # assistant app, sample data, no camera
+flutter build apk -t lib/main_assistant.dart    # assistant app to install
 dart format lib test
 flutter analyze
 flutter test
@@ -66,10 +70,11 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 8 | Dashboard and reports on real figures | Built; the figures were not compared with the cloud |
 | 9 | In-app notifications, settings | Built; nothing sends notifications to staff yet, though the user wants it |
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
+| – | Assistant app: sign-in, trips, passengers, scanning, boarding, start and end | Built; migration 7 is not pushed; never run on a phone or against the cloud, and the camera is untried |
 
-At the last run, 215 app tests and 64 database tests passed.
+At the last run, 236 app tests and 65 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings` (newest). Nothing is merged into `main`, and the repository has no remote.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app` (newest). Nothing is merged into `main`, and the repository has no remote.
 
 The user committed `first_company.sql` with real details in `b19a3e3`. Before the first push to any remote, warn the user and ask how to handle it, because the details stay in the history.
 
@@ -77,18 +82,19 @@ The user committed `first_company.sql` with real details in `b19a3e3`. Before th
 
 **The user, for the live app** (steps in `docs/database.md`):
 
-1. Push migrations 5 and 6: `npx supabase db push --dry-run`, then `npx supabase db push`.
+1. Push migrations 5, 6 and 7: `npx supabase db push --dry-run`, then `npx supabase db push`.
 2. Deploy the staff function: `npx supabase functions deploy create-staff`.
 3. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
+4. Install the assistant app, sign in as an assistant, scan a ticket from a confirmed booking's details, board its passengers, then start and end the trip.
 
-**Then, for Claude:** staff notifications, for the events under "Decisions by the user". They need a new migration that creates the notifications; the screen and the unread badges already exist.
+**Then, for Claude:** staff notifications, last of all, for the events under "Decisions by the user". They need a new migration that creates the notifications; the screen and the unread badges already exist.
 
 ### Open questions for the user
 
 Ask these at the start of the next session:
 
-1. What comes after that: the customer app, the assistant app or the Super Admin screens? None has a stage or designs yet.
-2. Did pushing migrations 5 and 6, deploying `create-staff` and the signed-in tries work? Any errors?
+1. What comes after that: the customer app or the Super Admin screens? None has a stage or designs yet.
+2. Did pushing migrations 5 to 7, deploying `create-staff` and the signed-in tries work? Any errors?
 
 ## Architecture
 
@@ -100,15 +106,17 @@ lib/
     domain/         entities, repository contracts, use cases (no Flutter)
     data/           Supabase and demo repositories, repository provider
     presentation/   <feature>_providers.dart, screen, forms, widgets
+  assistant/  the assistant app: domain, data, presentation (own router and shell)
 ```
 
 - **Widgets:** import `package:material_ui/material_ui.dart`, never `flutter/material`.
 - **Riverpod:** an `AsyncNotifier` loads the data and holds its changes, a `Notifier` holds the filter, and a `Provider` gives the visible rows. A failed reload after a successful save must not be reported as a failed save. Automatic retry is off; screens use `BoraqAsyncView`.
 - **go_router:** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
 - **reactive_forms:** use the fields in `lib/core/forms`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
+- **Two apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. The Android project is the assistant app; the assistant app uses `BoraqTheme.mobile`.
 - **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart`).
 - **Permissions:** `AdminSession` hides actions, but the database enforces the rules.
-- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; test Supabase repositories against `FakeSupabase`.
+- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; the assistant app with `assistantApp(...)` from `test/support/assistant_app.dart`; test Supabase repositories against `FakeSupabase`.
 
 ## Rules already in place
 
@@ -124,10 +132,15 @@ lib/
 - Employees see no dashboard, staff, expenses or reports; their first screen is trips (`AdminDestination.isAdminOnly`).
 - The admin creates staff accounts with a first password through the server function `create-staff`; roles never change afterwards.
 - Revenue is what was paid and not refunded; occupancy is held seats divided by all seats on trips that are not cancelled. The dashboard shows today (payments by the day they were paid, expenses by the day they were recorded); reports take trips by departure day.
+- Assistants see a driver's name and phone only through the view `assigned_trip_drivers`, for their own trips (migration 7).
+- The assistant's current trip is the one under way, else the next scheduled from today on.
+- Left out of the assistant designs because the SRS does not have them: GPS, connection status, phone sign-in, forgotten password, garage names, stop times, alert settings.
 - Upcoming-trip reminders (SRS 13.3) are for customers and wait for the customer app.
 - Seat column 1 is on the left, facing forward.
 
 ## Design
+
+The assistant app's mockups are in `C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\ui ux assistant app`.
 
 Tokens live in `lib/core/theme/boraq_theme.dart`. Use them; do not write colours or sizes by hand.
 
