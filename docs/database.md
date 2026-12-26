@@ -23,7 +23,7 @@ npx supabase db push --dry-run
 npx supabase db push
 ```
 
-`--dry-run` lists the migrations without applying them; expect the four files in `supabase/migrations`. Use a new, empty project: the first migration stops if tables such as `companies` already exist.
+`--dry-run` lists the migrations without applying them; expect the files not pushed yet from `supabase/migrations`. Use a new, empty project: the first migration stops if tables such as `companies` already exist.
 
 ### Create the first company
 
@@ -63,6 +63,9 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 - `trips.seat_layout`, a copy of the bus layout. A layout change reaches only trips with no seats sold, so sold seats keep their meaning (SRS 4.2).
 - `bookings.source`, because customer and office bookings follow different rules.
 - A trip's cities cannot change while it has active bookings.
+- Cancelling a trip cancels its bookings, frees their seats and refunds the paid ones in full (user's decision, 2026-12-26).
+- Office staff can change the seats of office bookings, because those customers may have no account.
+- Unpaid bookings keep their seats until an admin rejects them (user's decision, 2026-12-26).
 
 ## Who can do what
 
@@ -75,12 +78,10 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 | Company Admin | Everything in their company, including reviews, refunds, expenses and staff activation |
 | Super Admin | Companies and company admin accounts |
 
-The SRS does not list employee permissions, so that row is an assumption.
+The SRS does not list employee permissions; the user confirmed that row on 2026-12-26.
 
 ## Open points
 
-- **Unpaid bookings keep their seats** until an admin rejects them. The SRS sets no time limit.
-- **Cancelled trips are not refunded automatically.** The SRS requires a refund only when a booking is rejected. An admin can reject bookings that are still pending, which refunds them; confirmed ones have no refund path.
 - **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
 - **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
 - **Upcoming-trip reminders** (SRS 13.3) are left for Stage 9.

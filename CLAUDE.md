@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 4. **Next: Stage 5, bookings and payments.** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 5. **Next: Stage 6, passengers.** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -30,7 +30,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (the first four are pushed); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (the first four are pushed; 5 is not yet); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -56,24 +56,20 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 3 | Buses and the seat layout editor | Built; saving a bus in the cloud while signed in is not confirmed |
 | – | Move to go_router, Riverpod and reactive_forms | Done |
 | 4 | Drivers | Built; saving a driver in the cloud while signed in is not confirmed |
-| 5 | Bookings and payments | **Next** |
-| 6 | Passengers and seats inside bookings | Planned |
+| 5 | Bookings and payments | Built; migration 5 is not pushed, and nothing was tried in the cloud |
+| 6 | Passengers and seats inside bookings | **Next** |
 | 7 | Employees and assistants | Planned |
 | 8 | Dashboard and reports on real figures | Planned; the dashboard is demo-only until then |
 | 9 | In-app notifications, settings | Planned |
 | 10 | Final audit | Planned |
 
-At the last run, 129 app tests and 57 database tests passed.
+At the last run, 164 app tests and 59 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
 **Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
-
-**Stage 5, bookings and payments** (SRS 8, 9, 10.1; `boraq_4`, `boraq_9`)
-- List, details, office booking with a basic seat picker, confirm, reject with a reason and full refund, cancellation requests, payment records, QR code.
-- Database functions exist, including `create_booking`, `confirm_booking`, `reject_booking`, `resolve_booking_cancellation` and `pay_booking`. Payment is a mock.
 
 **Stage 6, passengers** (SRS 4.3, 8.1, 8.2; `boraq_6`): passengers within a booking, seat changes, boarding status; at most six per booking. No standalone passenger directory.
 
@@ -119,6 +115,8 @@ lib/
 - Each trip keeps a copy of its bus's layout. A layout change reaches only upcoming trips with no seats sold.
 - A deactivated bus or driver keeps its scheduled trips but gets no new ones.
 - Drivers are records, not accounts. Their `national_id` column is not shown, because SRS 5 does not mention it.
+- Cancelling a trip cancels its bookings, frees their seats and refunds the paid ones (migration 5).
+- Office staff change seats only in office bookings; customers change their own in their app.
 - Seat column 1 is on the left, facing forward.
 
 ## Design

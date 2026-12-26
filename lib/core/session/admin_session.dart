@@ -26,11 +26,14 @@ class AdminSession {
   final int unreadNotifications;
   final List<AdminNotification> latestNotifications;
 
-  /// Employees see trips, buses and drivers; only the company admin changes them. The
-  /// database enforces the same rule.
+  /// Employees see the operations and book at the office; only the company admin
+  /// manages the rest. The database enforces the same rules.
   bool get canManageTrips => role == AdminRole.companyAdmin;
   bool get canManageBuses => role == AdminRole.companyAdmin;
   bool get canManageDrivers => role == AdminRole.companyAdmin;
+
+  /// Confirms and rejects bookings, and answers cancellation requests.
+  bool get canReviewBookings => role == AdminRole.companyAdmin;
 
   String get userFirstName => userName.split(' ').first;
 

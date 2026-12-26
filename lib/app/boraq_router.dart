@@ -6,9 +6,11 @@ import '../core/navigation/admin_destination.dart';
 import '../core/navigation/open_destination.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/drivers/presentation/drivers_screen.dart';
+import '../features/payments/presentation/payments_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
 import 'admin_shell_page.dart';
 
@@ -54,8 +56,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final (destination, screen) in const [
             (AdminDestination.dashboard, DashboardScreen()),
             (AdminDestination.trips, TripsScreen()),
+            (AdminDestination.bookings, BookingsScreen()),
             (AdminDestination.buses, BusesScreen()),
             (AdminDestination.drivers, DriversScreen()),
+            (AdminDestination.payments, PaymentsScreen()),
           ])
             GoRoute(
               path: destination.path,

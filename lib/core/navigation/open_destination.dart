@@ -9,8 +9,10 @@ final builtDestinationsProvider = Provider<List<AdminDestination>>(
   // The dashboard joins once it has real figures to show.
   (ref) => const [
     AdminDestination.trips,
+    AdminDestination.bookings,
     AdminDestination.buses,
     AdminDestination.drivers,
+    AdminDestination.payments,
   ],
 );
 

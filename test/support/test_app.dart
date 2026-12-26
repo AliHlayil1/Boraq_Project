@@ -3,6 +3,9 @@ import 'package:boraq_project/core/navigation/admin_destination.dart';
 import 'package:boraq_project/core/navigation/open_destination.dart';
 import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_project/features/bookings/data/bookings_repository_provider.dart';
+import 'package:boraq_project/features/bookings/data/repositories/demo_bookings_repository.dart';
+import 'package:boraq_project/features/bookings/domain/repositories/bookings_repository.dart';
 import 'package:boraq_project/features/buses/data/buses_repository_provider.dart';
 import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/features/buses/domain/repositories/buses_repository.dart';
@@ -11,6 +14,9 @@ import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_r
 import 'package:boraq_project/features/drivers/data/drivers_repository_provider.dart';
 import 'package:boraq_project/features/drivers/data/repositories/demo_drivers_repository.dart';
 import 'package:boraq_project/features/drivers/domain/repositories/drivers_repository.dart';
+import 'package:boraq_project/features/payments/data/payments_repository_provider.dart';
+import 'package:boraq_project/features/payments/data/repositories/demo_payments_repository.dart';
+import 'package:boraq_project/features/payments/domain/repositories/payments_repository.dart';
 import 'package:boraq_project/features/trips/data/trips_repository_provider.dart';
 import 'package:boraq_project/features/trips/domain/repositories/trips_repository.dart';
 
@@ -24,23 +30,34 @@ BoraqApp testApp({
   TripsRepository? trips,
   BusesRepository? buses,
   DriversRepository? drivers,
+  BookingsRepository? bookings,
+  PaymentsRepository? payments,
   DashboardRepository? dashboard,
-}) => BoraqApp(
-  overrides: [
-    authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
-    tripsRepositoryProvider.overrideWithValue(trips ?? TestTripsRepository()),
-    busesRepositoryProvider.overrideWithValue(buses ?? DemoBusesRepository()),
-    driversRepositoryProvider.overrideWithValue(
-      drivers ?? DemoDriversRepository(),
-    ),
-    if (dashboard != null) ...[
-      dashboardRepositoryProvider.overrideWithValue(dashboard),
-      builtDestinationsProvider.overrideWithValue(const [
-        AdminDestination.dashboard,
-        AdminDestination.trips,
-        AdminDestination.buses,
-        AdminDestination.drivers,
-      ]),
+}) {
+  final bookingsRepository = bookings ?? DemoBookingsRepository();
+  return BoraqApp(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
+      tripsRepositoryProvider.overrideWithValue(trips ?? TestTripsRepository()),
+      busesRepositoryProvider.overrideWithValue(buses ?? DemoBusesRepository()),
+      driversRepositoryProvider.overrideWithValue(
+        drivers ?? DemoDriversRepository(),
+      ),
+      bookingsRepositoryProvider.overrideWithValue(bookingsRepository),
+      paymentsRepositoryProvider.overrideWithValue(
+        payments ?? DemoPaymentsRepository(bookingsRepository),
+      ),
+      if (dashboard != null) ...[
+        dashboardRepositoryProvider.overrideWithValue(dashboard),
+        builtDestinationsProvider.overrideWithValue(const [
+          AdminDestination.dashboard,
+          AdminDestination.trips,
+          AdminDestination.bookings,
+          AdminDestination.buses,
+          AdminDestination.drivers,
+          AdminDestination.payments,
+        ]),
+      ],
     ],
-  ],
-);
+  );
+}

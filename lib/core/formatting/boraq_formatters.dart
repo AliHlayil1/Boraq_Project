@@ -87,6 +87,22 @@ abstract final class BoraqFormat {
           '${_counted(count, few: 'سائقين', many: 'سائقاً', other: 'سائق')}',
   };
 
+  static String bookings(int count) => switch (count) {
+    1 => 'حجز واحد',
+    2 => 'حجزان',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'حجوزات', many: 'حجزاً', other: 'حجز')}',
+  };
+
+  static String passengers(int count) => switch (count) {
+    1 => 'مسافر واحد',
+    2 => 'مسافران',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'مسافرين', many: 'مسافراً', other: 'مسافر')}',
+  };
+
   static String date(DateTime date) =>
       '${date.year}/${_twoDigits(date.month)}/${_twoDigits(date.day)}';
 

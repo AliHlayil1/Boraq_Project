@@ -4,12 +4,16 @@ import 'package:material_ui/material_ui.dart';
 enum AdminDestination {
   dashboard('لوحة التحكم', Icons.dashboard_outlined),
   trips('الرحلات', Icons.route_outlined, title: 'إدارة الرحلات'),
-  bookings('الحجوزات', Icons.confirmation_number_outlined),
+  bookings(
+    'الحجوزات',
+    Icons.confirmation_number_outlined,
+    title: 'إدارة الحجوزات',
+  ),
   passengers('المسافرون', Icons.groups_outlined),
   buses('الحافلات', Icons.directions_bus_outlined, title: 'إدارة الحافلات'),
   drivers('السائقون', Icons.badge_outlined, title: 'إدارة السائقين'),
   employees('الموظفون', Icons.manage_accounts_outlined),
-  payments('المدفوعات', Icons.payments_outlined),
+  payments('المدفوعات', Icons.payments_outlined, title: 'إدارة المدفوعات'),
   expenses('المصاريف', Icons.receipt_long_outlined),
   reports('التقارير', Icons.bar_chart_outlined),
   notifications('الإشعارات', Icons.notifications_outlined),

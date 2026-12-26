@@ -212,13 +212,53 @@ test('nobody edits passengers, bookings or payments directly', async () => {
   }
 });
 
-test('a cancelled trip has no more bookings to confirm', async () => {
-  const booking = await book(t, 'customer', ['1']);
-  await pay(t, 'customer', booking);
+test('cancelling a trip closes its bookings and refunds the paid ones', async () => {
+  const confirmed = await confirmedBooking(t, ['1', '2']);
+  const reviewed = await book(t, 'customer2', ['3']);
+  await pay(t, 'customer2', reviewed);
+  const unpaid = await book(t, 'customer2', ['4']);
+  const cash = await book(t, 'employeeA', ['5'], { method: 'cash' });
+  const rejected = await book(t, 'customer', ['6']);
+  await t.query('adminA', `select reject_booking($1, 'x')`, [rejected]);
+  await t.sql(`delete from notifications`);
+
   await t.query('adminA', `select cancel_trip($1)`, [t.ids.tripA]);
-  await t.refuses('adminA', 'trip_unavailable', `select confirm_booking($1)`, [booking]);
-  await t.query('adminA', `select reject_booking($1, 'ألغيت الرحلة')`, [booking]);
-  assert.equal((await bookingState(t, booking)).payment, 'refunded');
+  for (const [booking, payment] of [
+    [confirmed, 'refunded'], [reviewed, 'refunded'], [unpaid, 'failed'], [cash, 'refunded'],
+  ]) {
+    const state = await bookingState(t, booking);
+    assert.deepEqual([state.status, state.payment], ['cancelled', payment]);
+    assert.ok(state.seats.every((seat) => seat === null));
+  }
+  assert.equal((await bookingState(t, rejected)).status, 'rejected');
+  const told = await t.sql(`select user_id, content from notifications`);
+  assert.deepEqual(told.map((row) => row.user_id).sort(),
+    [t.ids.customer, t.ids.customer2].sort());
+  for (const { content } of told) assert.match(content, /المبلغ المدفوع كاملاً/);
+  await t.refuses('adminA', 'booking_not_pending', `select confirm_booking($1)`, [reviewed]);
+});
+
+test('cancelling a trip leaves other trips alone', async () => {
+  const booking = await confirmedBooking(t);
+  await t.refuses('employeeA', 'not_allowed', `select cancel_trip($1)`, [t.ids.tripA]);
+  await t.query('adminB', `select cancel_trip($1)`, [t.ids.tripB]);
+  const state = await bookingState(t, booking);
+  assert.deepEqual([state.status, state.payment], ['confirmed', 'paid']);
+});
+
+test('office staff change seats of office bookings only', async () => {
+  const move = `select change_seat($1, $2)`;
+  const passengerOf = async (booking) =>
+    (await t.one(`select id from passengers where booking_id = $1`, [booking])).id;
+  const office = await passengerOf(await book(t, 'adminA', ['1'], { method: 'cash' }));
+  const own = await passengerOf(await book(t, 'customer', ['2']));
+  await t.query('employeeA', move, [office, '3']);
+  await t.refuses('employeeA', 'seat_taken', move, [office, '2']);
+  await t.refuses('adminB', 'booking_not_found', move, [office, '4']);
+  await t.refuses('assistantA', 'booking_not_found', move, [office, '4']);
+  await t.refuses('adminA', 'booking_not_found', move, [own, '4']);
+  await t.sql(`update passengers set is_boarded = true where id = $1`, [office]);
+  await t.refuses('adminA', 'already_boarded', move, [office, '4']);
 });
 
 test('private data stays out of the ticket value', async () => {

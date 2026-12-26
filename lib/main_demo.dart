@@ -5,23 +5,32 @@ import 'core/navigation/admin_destination.dart';
 import 'core/navigation/open_destination.dart';
 import 'features/auth/data/auth_repository_provider.dart';
 import 'features/auth/data/repositories/demo_auth_repository.dart';
+import 'features/bookings/data/bookings_repository_provider.dart';
+import 'features/bookings/data/repositories/demo_bookings_repository.dart';
 import 'features/buses/data/buses_repository_provider.dart';
 import 'features/buses/data/repositories/demo_buses_repository.dart';
 import 'features/dashboard/data/dashboard_repository_provider.dart';
 import 'features/dashboard/data/repositories/demo_dashboard_repository.dart';
 import 'features/drivers/data/drivers_repository_provider.dart';
 import 'features/drivers/data/repositories/demo_drivers_repository.dart';
+import 'features/payments/data/payments_repository_provider.dart';
+import 'features/payments/data/repositories/demo_payments_repository.dart';
 import 'features/trips/data/repositories/demo_trips_repository.dart';
 import 'features/trips/data/trips_repository_provider.dart';
 
 /// The app on sample data, without a server:
 /// `flutter run -d chrome -t lib/main_demo.dart`.
 void main() {
+  final bookings = DemoBookingsRepository();
   runApp(
     BoraqApp(
       overrides: [
         authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
         tripsRepositoryProvider.overrideWithValue(DemoTripsRepository()),
+        bookingsRepositoryProvider.overrideWithValue(bookings),
+        paymentsRepositoryProvider.overrideWithValue(
+          DemoPaymentsRepository(bookings),
+        ),
         busesRepositoryProvider.overrideWithValue(DemoBusesRepository()),
         driversRepositoryProvider.overrideWithValue(DemoDriversRepository()),
         dashboardRepositoryProvider.overrideWithValue(
@@ -30,8 +39,10 @@ void main() {
         builtDestinationsProvider.overrideWithValue(const [
           AdminDestination.dashboard,
           AdminDestination.trips,
+          AdminDestination.bookings,
           AdminDestination.buses,
           AdminDestination.drivers,
+          AdminDestination.payments,
         ]),
       ],
     ),

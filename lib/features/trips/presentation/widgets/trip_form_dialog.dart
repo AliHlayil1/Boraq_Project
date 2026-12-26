@@ -243,7 +243,8 @@ class _CancellationDialog extends StatelessWidget {
       shape: const RoundedRectangleBorder(borderRadius: BoraqRadius.card),
       title: const Text('إلغاء الرحلة؟'),
       content: Text(
-        'ستُلغى الرحلة ${BoraqFormat.ltr(reference)} ولا يمكن التراجع عن ذلك.',
+        'ستُلغى الرحلة ${BoraqFormat.ltr(reference)} ولا يمكن التراجع عن ذلك. '
+        'تُلغى حجوزاتها وتُعاد المبالغ المدفوعة كاملة.',
       ),
       actions: [
         OutlinedButton(
