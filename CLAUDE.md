@@ -23,6 +23,9 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Employees may read operations and create office bookings.
 - Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
 - The current scope is the company admin screens only. The customer app, assistant app and Super Admin screens come later.
+- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Not built; which events and which roles is still open.
+- The current settings screen is enough for now (2026-12-26).
+- VIP seating is 1+1 (2026-12-26).
 - The whole app uses go_router, Riverpod and reactive_forms.
 
 ## How to work
@@ -61,12 +64,14 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 7 | Employees and assistants | Built; migration 6 is not pushed and the function `create-staff` is not deployed |
 | – | Expenses screen: list, record, correct, delete | Built |
 | 8 | Dashboard and reports on real figures | Built; the figures were not compared with the cloud |
-| 9 | In-app notifications, settings | Built; nothing sends notifications to staff |
+| 9 | In-app notifications, settings | Built; nothing sends notifications to staff yet, though the user wants it |
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
 
 At the last run, 213 app tests and 64 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings` (newest). Nothing is merged into `main`, and the repository has no remote.
+
+The user committed `first_company.sql` with real details in `b19a3e3`. Before the first push to any remote, warn the user and ask how to handle it, because the details stay in the history.
 
 ## Next steps
 
@@ -76,13 +81,15 @@ Git: each stage has its own local branch, stacked on the one before: `stage-1a-d
 2. Deploy the staff function: `npx supabase functions deploy create-staff`.
 3. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
 
-**No stage yet, and no designs:** customer app, assistant app, Super Admin screens. The scope needs a decision.
+**Then, for Claude:** staff notifications, once the first question below is answered. They need a new migration that creates the notifications; the screen and the unread badges already exist.
 
-### Questions for the user
+### Open questions for the user
 
-- Is VIP seating 1+1? Assumed.
-- Should staff be notified, for example of a new booking? SRS 13.3 lists events for customers only, so the staff notifications screen stays empty in the live app.
-- The SRS has no settings page. The screen offers the user's own name, phone and password, and shows the company's details. Is that enough?
+Ask these at the start of the next session:
+
+1. Which events should notify staff, and who gets each one: the admin, employees or both? For example a new booking, a payment to confirm or a cancellation request.
+2. What comes after that: the customer app, the assistant app or the Super Admin screens? None has a stage or designs yet.
+3. Did pushing migrations 5 and 6, deploying `create-staff` and the signed-in tries work? Any errors?
 
 ## Architecture
 

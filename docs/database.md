@@ -95,4 +95,4 @@ The SRS does not list employee permissions; the user confirmed that row on 2026-
 - **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
 - **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
 - **Upcoming-trip reminders** (SRS 13.3) are not sent. They are for customers, and need a scheduled job once the customer app exists.
-- **Staff receive no notifications**, because SRS 13.3 lists events for customers only.
+- **Staff receive no notifications**, because SRS 13.3 lists events for customers only. The user wants them (2026-12-26); the events and roles are still to be decided.
