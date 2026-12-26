@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 6. **Next: Stage 7, employees and assistants.** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 7. **Next: the expenses screen, then Stage 8, dashboard and reports.** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -30,7 +30,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (the first four are pushed; 5 is not yet); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (the first four are pushed; 5 and 6 are not yet); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -58,20 +58,18 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 4 | Drivers | Built; saving a driver in the cloud while signed in is not confirmed |
 | 5 | Bookings and payments | Built; migration 5 is not pushed, and nothing was tried in the cloud |
 | 6 | Passengers and seats inside bookings | Built: a passenger list per trip and day |
-| 7 | Employees and assistants | **Next** |
+| 7 | Employees and assistants | Built; migration 6 is not pushed and the function `create-staff` is not deployed |
 | 8 | Dashboard and reports on real figures | Planned; the dashboard is demo-only until then |
 | 9 | In-app notifications, settings | Planned |
 | 10 | Final audit | Planned |
 
-At the last run, 171 app tests and 59 database tests passed.
+At the last run, 179 app tests and 64 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
 **Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
-
-**Stage 7, employees and assistants** (SRS 2.2 to 2.4, 3.2; `boraq_8`): list, add, edit, activate. Creating accounts needs a server function, because it uses the secret key.
 
 **Stage 8, dashboard and reports** (SRS 14; `boraq_2`, `boraq_11`): approve the metric definitions first. Proposed: revenue is paid minus refunded; occupancy is assigned seats divided by all seats on trips that are not cancelled. Remove the activity feed, and add the dashboard to `builtDestinationsProvider`.
 
@@ -115,6 +113,8 @@ lib/
 - Drivers are records, not accounts. Their `national_id` column is not shown, because SRS 5 does not mention it.
 - Cancelling a trip cancels its bookings, frees their seats and refunds the paid ones (migration 5).
 - Office staff change seats only in office bookings; customers change their own in their app.
+- Employees see no dashboard, staff, expenses or reports; their first screen is trips (`AdminDestination.isAdminOnly`).
+- The admin creates staff accounts with a first password through the server function `create-staff`; roles never change afterwards.
 - Seat column 1 is on the left, facing forward.
 
 ## Design

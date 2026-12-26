@@ -27,7 +27,7 @@ npx supabase db push
 
 ### Create the first company
 
-Until Stage 7 adds screens for this, `supabase/setup/first_company.sql` creates a company with its administrator, an assistant, a bus and a driver. The steps are at the top of the file. That is enough to sign in and schedule a trip.
+`supabase/setup/first_company.sql` creates a company with its administrator, an assistant, a bus and a driver. The steps are at the top of the file. That is enough to sign in and schedule a trip.
 
 ### Create the Super Admin
 
@@ -42,7 +42,17 @@ Accounts created before the push have no profile, so create users after it.
 
 Once a migration has been pushed, never edit its file. Add a new one with `npx supabase migration new <name>`.
 
-The app needs only the project URL and the public (anon or publishable) key. Never put the `service_role` or secret key in the app. Creating staff accounts needs that key, so it belongs in a server function, which is part of Stage 7.
+The app needs only the project URL and the public (anon or publishable) key. Never put the `service_role` or secret key in the app. Creating staff accounts needs that key, so the server function `create-staff` does it.
+
+### Deploy the staff function
+
+The employees screen creates accounts through `supabase/functions/create-staff`. Its keys are provided by the platform. Deploy it once, and again after each change:
+
+```
+npx supabase functions deploy create-staff
+```
+
+Its rules (`create_staff.js`) are covered by `npm test`; the server around them (`index.ts`) has not been run.
 
 ## Differences from the first schema document
 

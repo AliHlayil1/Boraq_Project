@@ -10,6 +10,7 @@ import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/drivers/presentation/drivers_screen.dart';
+import '../features/employees/presentation/employees_screen.dart';
 import '../features/passengers/presentation/passengers_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
@@ -26,10 +27,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: sessionChanges,
     redirect: (_, state) {
       final path = state.uri.path;
-      if (ref.read(sessionProvider) == null) {
+      final session = ref.read(sessionProvider);
+      if (session == null) {
         return path == _signInPath ? null : _signInPath;
       }
-      final built = ref.read(builtDestinationsProvider);
+      final built = ref.read(builtDestinationsProvider).where(session.canOpen);
       return built.any((destination) => destination.path == path)
           ? null
           : built.first.path;
@@ -61,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (AdminDestination.passengers, PassengersScreen()),
             (AdminDestination.buses, BusesScreen()),
             (AdminDestination.drivers, DriversScreen()),
+            (AdminDestination.employees, EmployeesScreen()),
             (AdminDestination.payments, PaymentsScreen()),
           ])
             GoRoute(

@@ -34,8 +34,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة رحلة جديدة'));
-    await tester.pumpAndSettle();
+    // Employees have no dashboard, and start here.
+    if (session.role == AdminRole.companyAdmin) {
+      await tester.tap(find.text('إضافة رحلة جديدة'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {

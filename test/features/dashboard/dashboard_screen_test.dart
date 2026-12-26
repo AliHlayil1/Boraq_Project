@@ -99,7 +99,7 @@ void main() {
 
   testWidgets('screens not built yet say so', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('الموظفون'));
+    await tester.tap(find.text('الإعدادات'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(SnackBar), findsOneWidget);
   });

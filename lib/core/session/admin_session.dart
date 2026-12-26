@@ -1,3 +1,5 @@
+import '../navigation/admin_destination.dart';
+
 /// The roles that work in the company dashboard.
 enum AdminRole {
   companyAdmin('مدير الشركة'),
@@ -28,6 +30,9 @@ class AdminSession {
 
   /// Employees see the operations and book at the office; only the company admin
   /// manages the rest. The database enforces the same rules.
+  bool canOpen(AdminDestination destination) =>
+      !destination.isAdminOnly || role == AdminRole.companyAdmin;
+
   bool get canManageTrips => role == AdminRole.companyAdmin;
   bool get canManageBuses => role == AdminRole.companyAdmin;
   bool get canManageDrivers => role == AdminRole.companyAdmin;

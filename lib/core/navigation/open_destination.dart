@@ -13,6 +13,7 @@ final builtDestinationsProvider = Provider<List<AdminDestination>>(
     AdminDestination.passengers,
     AdminDestination.buses,
     AdminDestination.drivers,
+    AdminDestination.employees,
     AdminDestination.payments,
   ],
 );

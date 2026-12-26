@@ -66,10 +66,7 @@ void main() {
     expect(find.text('إدارة الرحلات'), findsOneWidget);
     expect(find.text('ليلى حسن'), findsNWidgets(2));
     expect(find.text('حساب موظف'), findsOneWidget);
-    // The dashboard has no real figures yet, so it does not open.
-    await tester.tap(find.text('لوحة التحكم'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('قيد التطوير'), findsOneWidget);
+    expect(find.text('لوحة التحكم'), findsNothing);
   });
 
   testWidgets('a refused account is signed out again and told why', (

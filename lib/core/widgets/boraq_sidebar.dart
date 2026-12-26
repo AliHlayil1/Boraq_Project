@@ -55,7 +55,9 @@ class BoraqSidebar extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
                 children: [
-                  for (final item in AdminDestination.values)
+                  for (final item in AdminDestination.values.where(
+                    session.canOpen,
+                  ))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: _SidebarItem(
