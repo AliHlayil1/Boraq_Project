@@ -67,13 +67,37 @@ void main() {
     expect(references(), ['#TRP-401']);
   });
 
-  test('a new trip is shown on its own day despite earlier filters', () async {
+  test('trips of every day are shown, the coming ones first', () async {
+    await trips().schedule(draftOn(DateTime(2026, 12, 23)));
+    await trips().schedule(draftOn(DateTime(2026, 12, 24)));
+    await trips().schedule(draftOn(DateTime(2027, 1, 5)));
+    expect(references(), [
+      '#TRP-398',
+      '#TRP-401',
+      '#TRP-402',
+      '#TRP-396',
+      '#TRP-405',
+      '#TRP-408',
+      '#TRP-407',
+      '#TRP-406',
+    ]);
+    // The summary still counts today only.
+    expect(overview().summary.tripCount, 4);
+  });
+
+  test('a new trip is shown despite earlier filters', () async {
     filters()
+      ..showDay(DateTime(2026, 12, 25))
       ..showStatus(TripStatus.cancelled)
       ..showCity('إدلب');
     await trips().schedule(draftOn(DateTime(2026, 12, 27)));
-    expect(references(), ['#TRP-406']);
+    expect(references(), hasLength(6));
+    expect(references(), contains('#TRP-406'));
     expect(overview().summary.tripCount, 4);
+
+    filters().showDay(DateTime(2026, 12, 27));
+    await container.read(tripsProvider.future);
+    expect(references(), ['#TRP-406']);
 
     filters().showDay(DateTime(2026, 12, 25));
     await container.read(tripsProvider.future);

@@ -91,6 +91,13 @@ void main() {
     expect(overview.assistants, [trip.assistant]);
   });
 
+  test('every trip is asked for unless a day is chosen', () async {
+    await repository.loadTrips();
+    final query = server.requestTo('trips').url.queryParameters;
+    expect(query, isNot(contains('or')));
+    expect(query, isNot(contains('departure_time')));
+  });
+
   test('today and the chosen day are asked for in Syrian time', () async {
     await repository.loadTrips(day: DateTime(2026, 12, 31, 9));
     expect(

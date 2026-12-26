@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/data/fetch_all.dart';
 import '../../../../core/time/syria_time.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
@@ -41,11 +42,14 @@ class SupabaseTripsRepository implements TripsRepository {
   Future<TripsOverview> loadTrips({DateTime? day}) async {
     final now = _now();
     final (trips, buses, drivers, assistants) = await (
-      _client
-          .from('trips')
-          .select(_tripColumns)
-          .or('${_departsOn(now)},${_departsOn(day ?? now)}')
-          .order('departure_time', ascending: true),
+      fetchAll(() {
+        final trips = _client.from('trips').select(_tripColumns);
+        return (day == null
+                ? trips
+                : trips.or('${_departsOn(now)},${_departsOn(day)}'))
+            .order('departure_time', ascending: true)
+            .order('id', ascending: true);
+      }),
       _client
           .from('buses')
           .select('id,name,plate_number,total_seats')

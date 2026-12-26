@@ -34,7 +34,7 @@ class TripsOverview {
   /// Whether the values are samples rather than the company's own records.
   final bool isDemo;
 
-  /// Trips departing today, or on the day that was asked for.
+  /// Every trip, or those of today and the day that was asked for.
   final List<Trip> trips;
   final List<String> cities;
   final List<TripBus> buses;

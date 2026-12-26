@@ -13,13 +13,14 @@ import '../../../../core/widgets/boraq_table.dart';
 import '../../domain/entities/trip.dart';
 import 'trip_status_badge.dart';
 
-/// One day's trips with city and status filters.
+/// The trips of every day or of one, with city and status filters.
 class TripsTable extends StatelessWidget {
   const TripsTable({
     super.key,
     required this.trips,
     required this.day,
     required this.onPickDay,
+    required this.onShowAllDays,
     required this.cities,
     required this.city,
     required this.onCityChanged,
@@ -41,8 +42,11 @@ class TripsTable extends StatelessWidget {
   ];
 
   final List<Trip> trips;
-  final DateTime day;
+
+  /// Null when every day is shown.
+  final DateTime? day;
   final VoidCallback onPickDay;
+  final VoidCallback onShowAllDays;
   final List<String> cities;
   final String? city;
   final ValueChanged<String?> onCityChanged;
@@ -73,12 +77,18 @@ class TripsTable extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const BoraqSectionTitle(title: 'جدول الرحلات اليومية'),
+                      const BoraqSectionTitle(title: 'جدول الرحلات'),
                       BoraqDayButton(
                         key: const ValueKey('trips-day'),
                         day: day,
                         onPressed: onPickDay,
                       ),
+                      if (day != null)
+                        TextButton(
+                          key: const ValueKey('trips-all-days'),
+                          onPressed: onShowAllDays,
+                          child: const Text('عرض كل الأيام'),
+                        ),
                     ],
                   ),
                   Wrap(
@@ -212,7 +222,7 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// The shown date; opens the day picker.
+/// The departure date above both times.
 class _Times extends StatelessWidget {
   const _Times({required this.departureAt, required this.arrivalAt});
 
@@ -221,18 +231,27 @@ class _Times extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        text: BoraqFormat.time(departureAt),
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Line(
+          BoraqFormat.date(departureAt),
+          BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+        ),
+        Text.rich(
           TextSpan(
-            text: '  —  ${BoraqFormat.time(arrivalAt)}',
-            style: BoraqText.labelMd.on(BoraqColors.onSurfaceVariant),
+            text: BoraqFormat.time(departureAt),
+            children: [
+              TextSpan(
+                text: '  —  ${BoraqFormat.time(arrivalAt)}',
+                style: BoraqText.labelMd.on(BoraqColors.onSurfaceVariant),
+              ),
+            ],
           ),
-        ],
-      ),
-      maxLines: 1,
-      style: BoraqText.labelMd.on(BoraqColors.onSurface),
+          maxLines: 1,
+          style: BoraqText.labelMd.on(BoraqColors.onSurface),
+        ),
+      ],
     );
   }
 }

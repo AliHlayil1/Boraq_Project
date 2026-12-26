@@ -23,7 +23,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Employees may read operations and create office bookings.
 - Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
 - The current scope is the company admin screens only. The customer app, assistant app and Super Admin screens come later.
-- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Not built; which events and which roles is still open.
+- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Not built. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
 - The current settings screen is enough for now (2026-12-26).
 - VIP seating is 1+1 (2026-12-26).
 - The whole app uses go_router, Riverpod and reactive_forms.
@@ -67,7 +67,7 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 9 | In-app notifications, settings | Built; nothing sends notifications to staff yet, though the user wants it |
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
 
-At the last run, 213 app tests and 64 database tests passed.
+At the last run, 215 app tests and 64 database tests passed.
 
 Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings` (newest). Nothing is merged into `main`, and the repository has no remote.
 
@@ -81,15 +81,14 @@ The user committed `first_company.sql` with real details in `b19a3e3`. Before th
 2. Deploy the staff function: `npx supabase functions deploy create-staff`.
 3. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
 
-**Then, for Claude:** staff notifications, once the first question below is answered. They need a new migration that creates the notifications; the screen and the unread badges already exist.
+**Then, for Claude:** staff notifications, for the events under "Decisions by the user". They need a new migration that creates the notifications; the screen and the unread badges already exist.
 
 ### Open questions for the user
 
 Ask these at the start of the next session:
 
-1. Which events should notify staff, and who gets each one: the admin, employees or both? For example a new booking, a payment to confirm or a cancellation request.
-2. What comes after that: the customer app, the assistant app or the Super Admin screens? None has a stage or designs yet.
-3. Did pushing migrations 5 and 6, deploying `create-staff` and the signed-in tries work? Any errors?
+1. What comes after that: the customer app, the assistant app or the Super Admin screens? None has a stage or designs yet.
+2. Did pushing migrations 5 and 6, deploying `create-staff` and the signed-in tries work? Any errors?
 
 ## Architecture
 
@@ -116,6 +115,7 @@ lib/
 - Trip statuses: scheduled, ongoing, completed, cancelled.
 - A trip's bus and driver cannot change after it is created, nor its cities while it has active bookings.
 - Rest stops are breaks only: no boarding or leaving.
+- The trips screen shows every day by default, coming trips first; choosing a day is an optional filter. Its summary cards count today only.
 - Each trip keeps a copy of its bus's layout. A layout change reaches only upcoming trips with no seats sold.
 - A deactivated bus or driver keeps its scheduled trips but gets no new ones.
 - Drivers are records, not accounts. Their `national_id` column is not shown, because SRS 5 does not mention it.

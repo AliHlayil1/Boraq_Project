@@ -78,7 +78,7 @@ void main() {
       '4 رحلات',
       'رحلة واحدة',
       '75%',
-      'جدول الرحلات اليومية',
+      'جدول الرحلات',
       '#TRP-401',
       '38/44',
     ]) {
@@ -312,7 +312,9 @@ void main() {
     }
   });
 
-  testWidgets('the date opens another day', (tester) async {
+  testWidgets('the date opens one day, and every day can be shown again', (
+    tester,
+  ) async {
     await pumpTrips(tester);
     await tapKey(tester, 'trips-day');
     await tester.tap(find.text('27'));
@@ -320,6 +322,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('الأحد، 27 كانون الأول 2026'), findsOneWidget);
     expect(find.text('#TRP-401'), findsNothing);
+
+    await tapKey(tester, 'trips-all-days');
+    expect(find.textContaining('كل الأيام'), findsOneWidget);
+    expect(find.text('#TRP-401'), findsOneWidget);
   });
 
   testWidgets('failed load offers a working retry', (tester) async {

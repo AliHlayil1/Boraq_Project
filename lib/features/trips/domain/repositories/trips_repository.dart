@@ -4,7 +4,7 @@ import '../entities/trips_overview.dart';
 
 /// Refused changes are reported as [TripRefusedException].
 abstract interface class TripsRepository {
-  /// Loads today's trips, and those of [day] when it is another day.
+  /// Loads every trip, or only those of [day] and today when it is given.
   Future<TripsOverview> loadTrips({DateTime? day});
 
   Future<void> scheduleTrip(TripDraft draft);

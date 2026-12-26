@@ -13,7 +13,7 @@ import '../domain/use_cases/load_trips.dart';
 import '../domain/use_cases/schedule_trip.dart';
 import '../domain/use_cases/update_trip.dart';
 
-/// What the table shows. Null means today, any status and any city.
+/// What the table shows. Null means any day, any status and any city.
 typedef TripsFilter = ({DateTime? day, TripStatus? status, String? city});
 
 final tripsFilterProvider =
@@ -25,7 +25,8 @@ class TripsFilterController extends Notifier<TripsFilter> {
   @override
   TripsFilter build() => (day: null, status: null, city: null);
 
-  void showDay(DateTime day) =>
+  /// Null shows every day.
+  void showDay(DateTime? day) =>
       state = (day: day, status: state.status, city: state.city);
 
   void showStatus(TripStatus? status) =>
@@ -34,8 +35,8 @@ class TripsFilterController extends Notifier<TripsFilter> {
   void showCity(String? city) =>
       state = (day: state.day, status: state.status, city: city);
 
-  /// Shows [day] without filters that could hide one of its trips.
-  void showAllOn(DateTime day) => state = (day: day, status: null, city: null);
+  /// Drops every filter, so that none hides a trip.
+  void clear() => state = (day: null, status: null, city: null);
 }
 
 final tripsProvider =
@@ -43,8 +44,8 @@ final tripsProvider =
       TripsController.new,
     );
 
-/// Loads the chosen day, again whenever another one is chosen, and changes
-/// trips.
+/// Loads every trip or the chosen day, again whenever the choice changes, and
+/// changes trips.
 class TripsController extends AsyncNotifier<TripsOverview> {
   TripsRepository get _repository => ref.read(tripsRepositoryProvider);
 
@@ -57,7 +58,7 @@ class TripsController extends AsyncNotifier<TripsOverview> {
   Future<void> schedule(TripDraft draft) async {
     await ScheduleTrip(_repository)(draft);
     if (!ref.mounted) return;
-    ref.read(tripsFilterProvider.notifier).showAllOn(draft.departureAt);
+    ref.read(tripsFilterProvider.notifier).clear();
     await _reload();
   }
 
@@ -87,18 +88,23 @@ class TripsController extends AsyncNotifier<TripsOverview> {
   }
 }
 
-/// The trips left by the filter and the search.
+/// The trips left by the filter and the search: from today on, soonest first,
+/// then the past ones, latest first.
 final visibleTripsProvider = Provider.autoDispose<List<Trip>>((ref) {
   final overview = ref.watch(tripsProvider).value;
   if (overview == null) return const [];
   final (:day, :status, :city) = ref.watch(tripsFilterProvider);
   final query = ref.watch(searchQueryProvider(AdminDestination.trips));
-  return [
+  final now = overview.generatedAt;
+  final today = DateTime(now.year, now.month, now.day);
+  final trips = [
     for (final trip in overview.trips)
-      if (trip.departsOn(day ?? overview.generatedAt) &&
+      if ((day == null || trip.departsOn(day)) &&
           (status == null || trip.status == status) &&
           (city == null || trip.serves(city)) &&
           trip.matches(query))
         trip,
-  ];
+  ]..sort((a, b) => a.departureAt.compareTo(b.departureAt));
+  final past = trips.where((trip) => trip.departureAt.isBefore(today)).toList();
+  return [...trips.skip(past.length), ...past.reversed];
 });

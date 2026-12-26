@@ -106,7 +106,6 @@ class TripsScreen extends ConsumerWidget {
     final filter = ref.watch(tripsFilterProvider);
     final filters = ref.read(tripsFilterProvider.notifier);
     final today = overview.generatedAt;
-    final day = filter.day ?? today;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: BoraqSpacing.lg,
@@ -132,8 +131,10 @@ class TripsScreen extends ConsumerWidget {
         TripsSummaryGrid(summary: overview.summary),
         TripsTable(
           trips: ref.watch(visibleTripsProvider),
-          day: day,
-          onPickDay: () => _pickDay(context, ref, shown: day, today: today),
+          day: filter.day,
+          onPickDay: () =>
+              _pickDay(context, ref, shown: filter.day ?? today, today: today),
+          onShowAllDays: () => filters.showDay(null),
           cities: overview.cities,
           city: filter.city,
           onCityChanged: filters.showCity,
