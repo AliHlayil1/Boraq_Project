@@ -14,6 +14,9 @@ import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_r
 import 'package:boraq_project/features/drivers/data/drivers_repository_provider.dart';
 import 'package:boraq_project/features/drivers/data/repositories/demo_drivers_repository.dart';
 import 'package:boraq_project/features/drivers/domain/repositories/drivers_repository.dart';
+import 'package:boraq_project/features/passengers/data/passengers_repository_provider.dart';
+import 'package:boraq_project/features/passengers/data/repositories/demo_passengers_repository.dart';
+import 'package:boraq_project/features/passengers/domain/repositories/passengers_repository.dart';
 import 'package:boraq_project/features/payments/data/payments_repository_provider.dart';
 import 'package:boraq_project/features/payments/data/repositories/demo_payments_repository.dart';
 import 'package:boraq_project/features/payments/domain/repositories/payments_repository.dart';
@@ -32,6 +35,7 @@ BoraqApp testApp({
   DriversRepository? drivers,
   BookingsRepository? bookings,
   PaymentsRepository? payments,
+  PassengersRepository? passengers,
   DashboardRepository? dashboard,
 }) {
   final bookingsRepository = bookings ?? DemoBookingsRepository();
@@ -44,6 +48,9 @@ BoraqApp testApp({
         drivers ?? DemoDriversRepository(),
       ),
       bookingsRepositoryProvider.overrideWithValue(bookingsRepository),
+      passengersRepositoryProvider.overrideWithValue(
+        passengers ?? DemoPassengersRepository(bookingsRepository),
+      ),
       paymentsRepositoryProvider.overrideWithValue(
         payments ?? DemoPaymentsRepository(bookingsRepository),
       ),
@@ -53,6 +60,7 @@ BoraqApp testApp({
           AdminDestination.dashboard,
           AdminDestination.trips,
           AdminDestination.bookings,
+          AdminDestination.passengers,
           AdminDestination.buses,
           AdminDestination.drivers,
           AdminDestination.payments,

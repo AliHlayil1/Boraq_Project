@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 5. **Next: Stage 6, passengers.** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 6. **Next: Stage 7, employees and assistants.** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -57,21 +57,19 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | – | Move to go_router, Riverpod and reactive_forms | Done |
 | 4 | Drivers | Built; saving a driver in the cloud while signed in is not confirmed |
 | 5 | Bookings and payments | Built; migration 5 is not pushed, and nothing was tried in the cloud |
-| 6 | Passengers and seats inside bookings | **Next** |
-| 7 | Employees and assistants | Planned |
+| 6 | Passengers and seats inside bookings | Built: a passenger list per trip and day |
+| 7 | Employees and assistants | **Next** |
 | 8 | Dashboard and reports on real figures | Planned; the dashboard is demo-only until then |
 | 9 | In-app notifications, settings | Planned |
 | 10 | Final audit | Planned |
 
-At the last run, 164 app tests and 59 database tests passed.
+At the last run, 171 app tests and 59 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
 **Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
-
-**Stage 6, passengers** (SRS 4.3, 8.1, 8.2; `boraq_6`): passengers within a booking, seat changes, boarding status; at most six per booking. No standalone passenger directory.
 
 **Stage 7, employees and assistants** (SRS 2.2 to 2.4, 3.2; `boraq_8`): list, add, edit, activate. Creating accounts needs a server function, because it uses the secret key.
 

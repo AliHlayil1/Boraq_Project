@@ -10,6 +10,7 @@ import '../features/bookings/presentation/bookings_screen.dart';
 import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/drivers/presentation/drivers_screen.dart';
+import '../features/passengers/presentation/passengers_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
 import 'admin_shell_page.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (AdminDestination.dashboard, DashboardScreen()),
             (AdminDestination.trips, TripsScreen()),
             (AdminDestination.bookings, BookingsScreen()),
+            (AdminDestination.passengers, PassengersScreen()),
             (AdminDestination.buses, BusesScreen()),
             (AdminDestination.drivers, DriversScreen()),
             (AdminDestination.payments, PaymentsScreen()),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
 import '../../../../core/widgets/boraq_card.dart';
+import '../../../../core/widgets/boraq_day_button.dart';
 import '../../../../core/widgets/boraq_empty_state.dart';
 import '../../../../core/widgets/boraq_filter_tabs.dart';
 import '../../../../core/widgets/boraq_route_label.dart';
@@ -73,7 +74,11 @@ class TripsTable extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const BoraqSectionTitle(title: 'جدول الرحلات اليومية'),
-                      _DayButton(day: day, onPressed: onPickDay),
+                      BoraqDayButton(
+                        key: const ValueKey('trips-day'),
+                        day: day,
+                        onPressed: onPickDay,
+                      ),
                     ],
                   ),
                   Wrap(
@@ -208,41 +213,6 @@ class _Line extends StatelessWidget {
 }
 
 /// The shown date; opens the day picker.
-class _DayButton extends StatelessWidget {
-  const _DayButton({required this.day, required this.onPressed});
-
-  final DateTime day;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'اختيار يوم آخر',
-      child: InkWell(
-        key: const ValueKey('trips-day'),
-        onTap: onPressed,
-        borderRadius: BoraqRadius.control,
-        child: Text.rich(
-          TextSpan(
-            text: '${BoraqFormat.longDate(day)} • توقيت 24 ساعة ',
-            children: const [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Icon(
-                  Icons.edit_calendar_outlined,
-                  size: 14,
-                  color: BoraqColors.secondary,
-                ),
-              ),
-            ],
-          ),
-          style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
-        ),
-      ),
-    );
-  }
-}
-
 class _Times extends StatelessWidget {
   const _Times({required this.departureAt, required this.arrivalAt});
 

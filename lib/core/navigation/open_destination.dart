@@ -10,6 +10,7 @@ final builtDestinationsProvider = Provider<List<AdminDestination>>(
   (ref) => const [
     AdminDestination.trips,
     AdminDestination.bookings,
+    AdminDestination.passengers,
     AdminDestination.buses,
     AdminDestination.drivers,
     AdminDestination.payments,

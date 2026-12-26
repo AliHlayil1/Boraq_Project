@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/boraq_theme.dart';
 import 'boraq_card.dart';
+import 'boraq_day_button.dart';
 import 'boraq_empty_state.dart';
 import 'boraq_table.dart';
 
@@ -11,6 +12,7 @@ class BoraqListCard extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.day,
     this.filters = const [],
     required this.empty,
     required this.columns,
@@ -20,6 +22,9 @@ class BoraqListCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Shown under the title when the list covers one day.
+  final BoraqDayButton? day;
   final List<Widget> filters;
 
   /// Shown when there are no [rows].
@@ -47,7 +52,13 @@ class BoraqListCard extends StatelessWidget {
                 spacing: BoraqSpacing.md,
                 runSpacing: 12,
                 children: [
-                  BoraqSectionTitle(title: title, subtitle: subtitle),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BoraqSectionTitle(title: title, subtitle: subtitle),
+                      ?day,
+                    ],
+                  ),
                   if (filters.isNotEmpty)
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,

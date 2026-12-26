@@ -9,7 +9,7 @@ enum AdminDestination {
     Icons.confirmation_number_outlined,
     title: 'إدارة الحجوزات',
   ),
-  passengers('المسافرون', Icons.groups_outlined),
+  passengers('المسافرون', Icons.groups_outlined, title: 'إدارة المسافرين'),
   buses('الحافلات', Icons.directions_bus_outlined, title: 'إدارة الحافلات'),
   drivers('السائقون', Icons.badge_outlined, title: 'إدارة السائقين'),
   employees('الموظفون', Icons.manage_accounts_outlined),
