@@ -79,6 +79,14 @@ abstract final class BoraqFormat {
           '${_counted(count, few: 'حافلات', many: 'حافلة', other: 'حافلة')}',
   };
 
+  static String drivers(int count) => switch (count) {
+    1 => 'سائق واحد',
+    2 => 'سائقان',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'سائقين', many: 'سائقاً', other: 'سائق')}',
+  };
+
   static String date(DateTime date) =>
       '${date.year}/${_twoDigits(date.month)}/${_twoDigits(date.day)}';
 

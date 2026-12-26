@@ -8,6 +8,7 @@ import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/drivers/presentation/drivers_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
 import 'admin_shell_page.dart';
 
@@ -54,6 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (AdminDestination.dashboard, DashboardScreen()),
             (AdminDestination.trips, TripsScreen()),
             (AdminDestination.buses, BusesScreen()),
+            (AdminDestination.drivers, DriversScreen()),
           ])
             GoRoute(
               path: destination.path,

@@ -103,6 +103,32 @@ test('employees read operations but manage nothing except bookings', async () =>
   );
 });
 
+test('drivers are managed by their company admin only', async () => {
+  const { id } = (await t.query(
+    'adminA',
+    `insert into drivers (company_id, full_name, phone, license_number, is_active)
+     values ($1, 'Second', '0911', null, true) returning id`,
+    [t.ids.A],
+  ))[0];
+  const edit = `update drivers set full_name = 'Edited', phone = '0922',
+    license_number = '77', is_active = false where id = $1 returning id`;
+  for (const user of ['employeeA', 'adminB']) {
+    assert.deepEqual(await t.query(user, edit, [id]), [], user);
+  }
+  assert.deepEqual(await t.query('adminA', edit, [id]), [{ id }]);
+  assert.deepEqual(
+    await t.one(`select full_name, license_number, is_active from drivers where id = $1`, [id]),
+    { full_name: 'Edited', license_number: '77', is_active: false },
+  );
+  for (const [name, phone] of [[' ', '1'], ['X', ' ']]) {
+    await t.refuses(
+      'adminA', 'check constraint',
+      `insert into drivers (company_id, full_name, phone) values ($1, $2, $3)`,
+      [t.ids.A, name, phone],
+    );
+  }
+});
+
 test('a new account is always a customer, whatever it asks for', async () => {
   const { id } = await t.one(
     `insert into auth.users (raw_user_meta_data)

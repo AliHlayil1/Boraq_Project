@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after Stage 3. **Next: Stage 4, drivers (waiting for approval).** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 4. **Next: Stage 5, bookings and payments.** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -18,11 +18,16 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - SYP only, no USD.
 - Stay as close as possible to the SRS; add something only where it is necessary.
 - Supabase runs in the cloud. Claude writes migration files; **the user pushes them**.
+- An unpaid booking holds its seats until an admin rejects it.
+- Cancelling a trip refunds its paid bookings in full.
+- Employees may read operations and create office bookings.
+- Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
+- The current scope is the company admin screens only. The customer app, assistant app and Super Admin screens come later.
 - The whole app uses go_router, Riverpod and reactive_forms.
 
 ## How to work
 
-- One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then stop for approval.
+- One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
 - Never edit a pushed migration (the first four are pushed); add a new file. Do not deploy, or create users or data in the cloud project.
@@ -50,28 +55,21 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 2 | Trips: schedule, edit, cancel, rest stops, expenses | Done |
 | 3 | Buses and the seat layout editor | Built; saving a bus in the cloud while signed in is not confirmed |
 | – | Move to go_router, Riverpod and reactive_forms | Done |
-| 4 | Drivers | **Next** |
-| 5 | Bookings and payments | Planned |
+| 4 | Drivers | Built; saving a driver in the cloud while signed in is not confirmed |
+| 5 | Bookings and payments | **Next** |
 | 6 | Passengers and seats inside bookings | Planned |
 | 7 | Employees and assistants | Planned |
 | 8 | Dashboard and reports on real figures | Planned; the dashboard is demo-only until then |
 | 9 | In-app notifications, settings | Planned |
 | 10 | Final audit | Planned |
 
-At the last run, 113 app tests and 56 database tests passed.
+At the last run, 129 app tests and 57 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
-**Before Stage 4:** the user adds and edits a bus in the live app, which settles Stage 3.
-
-**Stage 4, drivers** (SRS 5, mockup `boraq_7`)
-- List with search and active filter, details, add, edit, activate and deactivate.
-- Fields: full name and phone required, license number optional. The table also has `national_id`, which SRS 5 does not mention.
-- Drivers are records, not accounts: no sign-in and no app. Only the Company Admin changes them; employees read.
-- The `drivers` table and its policies exist already. `create_trip` refuses inactive drivers. Follow `lib/features/buses` as the pattern.
-- Leave out assigned bus, years of experience, leave and shifts.
+**Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
 
 **Stage 5, bookings and payments** (SRS 8, 9, 10.1; `boraq_4`, `boraq_9`)
 - List, details, office booking with a basic seat picker, confirm, reject with a reason and full refund, cancellation requests, payment records, QR code.
@@ -91,9 +89,6 @@ Git: each stage has its own local branch, stacked on the one before: `stage-1a-d
 
 ### Questions for the user
 
-- How long may an unpaid booking hold its seats? Now it holds them until an admin rejects it.
-- What happens to payments when a trip is cancelled? The SRS requires a refund only on rejection.
-- What may employees do? Assumed: read operations and create office bookings.
 - Is VIP seating 1+1? Assumed.
 
 ## Architecture
@@ -122,7 +117,8 @@ lib/
 - A trip's bus and driver cannot change after it is created, nor its cities while it has active bookings.
 - Rest stops are breaks only: no boarding or leaving.
 - Each trip keeps a copy of its bus's layout. A layout change reaches only upcoming trips with no seats sold.
-- A deactivated bus keeps its scheduled trips but gets no new ones.
+- A deactivated bus or driver keeps its scheduled trips but gets no new ones.
+- Drivers are records, not accounts. Their `national_id` column is not shown, because SRS 5 does not mention it.
 - Seat column 1 is on the left, facing forward.
 
 ## Design

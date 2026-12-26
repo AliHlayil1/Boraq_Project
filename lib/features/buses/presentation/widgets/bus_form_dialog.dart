@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../../../../core/forms/boraq_form_field.dart';
+import '../../../../core/forms/boraq_switch_field.dart';
 import '../../../../core/forms/boraq_text_field.dart';
 import '../../../../core/forms/form_submission.dart';
 import '../../../../core/seating/seat_layout.dart';
@@ -109,34 +110,13 @@ class _BusFormDialogState extends State<BusFormDialog>
             ],
           ),
           if (bus != null)
-            Row(
-              spacing: BoraqSpacing.md,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'الحافلة نشطة',
-                        style: BoraqText.labelLg.on(BoraqColors.onSurface),
-                      ),
-                      Text(
-                        'لا يمكن جدولة رحلات جديدة لحافلة متوقفة. تبقى رحلاتها '
-                        'المجدولة كما هي.',
-                        style: note,
-                      ),
-                    ],
-                  ),
-                ),
-                BoraqFormField<bool, bool>(
-                  formControlName: 'isActive',
-                  builder: (field) => Switch(
-                    key: const ValueKey('bus-active'),
-                    value: field.value!,
-                    onChanged: field.didChange,
-                  ),
-                ),
-              ],
+            const BoraqSwitchField(
+              key: ValueKey('bus-active'),
+              formControlName: 'isActive',
+              label: 'الحافلة نشطة',
+              note:
+                  'لا يمكن جدولة رحلات جديدة لحافلة متوقفة. تبقى رحلاتها '
+                  'المجدولة كما هي.',
             ),
           const Divider(),
           BoraqFormField<SeatLayout, SeatLayout>(

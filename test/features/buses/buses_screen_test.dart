@@ -152,7 +152,8 @@ void main() {
     await tapKey(tester, 'submit-bus');
     expect(find.text('توجد حافلة أخرى برقم اللوحة نفسه'), findsOneWidget);
     await enter(tester, 'bus-plate', '204-د');
-    await tapKey(tester, 'bus-active');
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
     await tapKey(tester, 'submit-bus');
     expect(find.byType(Dialog), findsNothing);
     expect(find.text('حافلتان'), findsNWidgets(2));
