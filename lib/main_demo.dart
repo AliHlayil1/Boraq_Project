@@ -15,6 +15,8 @@ import 'features/drivers/data/drivers_repository_provider.dart';
 import 'features/drivers/data/repositories/demo_drivers_repository.dart';
 import 'features/employees/data/repositories/demo_staff_repository.dart';
 import 'features/employees/data/staff_repository_provider.dart';
+import 'features/expenses/data/expenses_repository_provider.dart';
+import 'features/expenses/data/repositories/demo_expenses_repository.dart';
 import 'features/passengers/data/passengers_repository_provider.dart';
 import 'features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'features/payments/data/payments_repository_provider.dart';
@@ -38,6 +40,7 @@ void main() {
         paymentsRepositoryProvider.overrideWithValue(
           DemoPaymentsRepository(bookings),
         ),
+        expensesRepositoryProvider.overrideWithValue(DemoExpensesRepository()),
         busesRepositoryProvider.overrideWithValue(DemoBusesRepository()),
         driversRepositoryProvider.overrideWithValue(DemoDriversRepository()),
         staffRepositoryProvider.overrideWithValue(DemoStaffRepository()),
@@ -53,6 +56,7 @@ void main() {
           AdminDestination.drivers,
           AdminDestination.employees,
           AdminDestination.payments,
+          AdminDestination.expenses,
         ]),
       ],
     ),

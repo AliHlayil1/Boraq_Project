@@ -11,6 +11,7 @@ import '../features/buses/presentation/buses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/drivers/presentation/drivers_screen.dart';
 import '../features/employees/presentation/employees_screen.dart';
+import '../features/expenses/presentation/expenses_screen.dart';
 import '../features/passengers/presentation/passengers_screen.dart';
 import '../features/payments/presentation/payments_screen.dart';
 import '../features/trips/presentation/trips_screen.dart';
@@ -65,6 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (AdminDestination.drivers, DriversScreen()),
             (AdminDestination.employees, EmployeesScreen()),
             (AdminDestination.payments, PaymentsScreen()),
+            (AdminDestination.expenses, ExpensesScreen()),
           ])
             GoRoute(
               path: destination.path,

@@ -17,6 +17,9 @@ import 'package:boraq_project/features/drivers/domain/repositories/drivers_repos
 import 'package:boraq_project/features/employees/data/repositories/demo_staff_repository.dart';
 import 'package:boraq_project/features/employees/data/staff_repository_provider.dart';
 import 'package:boraq_project/features/employees/domain/repositories/staff_repository.dart';
+import 'package:boraq_project/features/expenses/data/expenses_repository_provider.dart';
+import 'package:boraq_project/features/expenses/data/repositories/demo_expenses_repository.dart';
+import 'package:boraq_project/features/expenses/domain/repositories/expenses_repository.dart';
 import 'package:boraq_project/features/passengers/data/passengers_repository_provider.dart';
 import 'package:boraq_project/features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'package:boraq_project/features/passengers/domain/repositories/passengers_repository.dart';
@@ -27,6 +30,7 @@ import 'package:boraq_project/features/trips/data/trips_repository_provider.dart
 import 'package:boraq_project/features/trips/domain/repositories/trips_repository.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_dashboard_repository.dart';
 import 'fake_trips_repository.dart';
 
 /// The whole app on fakes. It has a dashboard only when [dashboard] is given,
@@ -40,6 +44,7 @@ BoraqApp testApp({
   PaymentsRepository? payments,
   PassengersRepository? passengers,
   StaffRepository? staff,
+  ExpensesRepository? expenses,
   DashboardRepository? dashboard,
 }) {
   final bookingsRepository = bookings ?? DemoBookingsRepository();
@@ -58,6 +63,9 @@ BoraqApp testApp({
       paymentsRepositoryProvider.overrideWithValue(
         payments ?? DemoPaymentsRepository(bookingsRepository),
       ),
+      expensesRepositoryProvider.overrideWithValue(
+        expenses ?? DemoExpensesRepository(clock: () => designDate),
+      ),
       staffRepositoryProvider.overrideWithValue(staff ?? DemoStaffRepository()),
       if (dashboard != null) ...[
         dashboardRepositoryProvider.overrideWithValue(dashboard),
@@ -70,6 +78,7 @@ BoraqApp testApp({
           AdminDestination.drivers,
           AdminDestination.employees,
           AdminDestination.payments,
+          AdminDestination.expenses,
         ]),
       ],
     ],
