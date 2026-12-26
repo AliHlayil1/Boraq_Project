@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/boraq_app.dart';
-import 'core/navigation/admin_destination.dart';
-import 'core/navigation/open_destination.dart';
 import 'features/auth/data/auth_repository_provider.dart';
 import 'features/auth/data/repositories/demo_auth_repository.dart';
 import 'features/bookings/data/bookings_repository_provider.dart';
@@ -21,6 +19,8 @@ import 'features/passengers/data/passengers_repository_provider.dart';
 import 'features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'features/payments/data/payments_repository_provider.dart';
 import 'features/payments/data/repositories/demo_payments_repository.dart';
+import 'features/reports/data/reports_repository_provider.dart';
+import 'features/reports/data/repositories/demo_reports_repository.dart';
 import 'features/trips/data/repositories/demo_trips_repository.dart';
 import 'features/trips/data/trips_repository_provider.dart';
 
@@ -44,20 +44,10 @@ void main() {
         busesRepositoryProvider.overrideWithValue(DemoBusesRepository()),
         driversRepositoryProvider.overrideWithValue(DemoDriversRepository()),
         staffRepositoryProvider.overrideWithValue(DemoStaffRepository()),
+        reportsRepositoryProvider.overrideWithValue(DemoReportsRepository()),
         dashboardRepositoryProvider.overrideWithValue(
           DemoDashboardRepository(),
         ),
-        builtDestinationsProvider.overrideWithValue(const [
-          AdminDestination.dashboard,
-          AdminDestination.trips,
-          AdminDestination.bookings,
-          AdminDestination.passengers,
-          AdminDestination.buses,
-          AdminDestination.drivers,
-          AdminDestination.employees,
-          AdminDestination.payments,
-          AdminDestination.expenses,
-        ]),
       ],
     ),
   );

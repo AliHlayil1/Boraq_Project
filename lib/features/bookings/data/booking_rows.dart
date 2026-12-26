@@ -32,6 +32,16 @@ abstract final class BookingRows {
     updatedAt: SyriaTime.parse(row['updated_at'] as String),
   );
 
+  /// Rejected and cancelled bookings hold none.
+  static bool holdsSeats(PostgrestMap row) =>
+      const {'pending', 'confirmed'}.contains(row['status']);
+
+  /// The seats held by the pending and confirmed ones of a trip's bookings.
+  static int takenSeats(Object? rows) => (rows! as List)
+      .cast<PostgrestMap>()
+      .where(holdsSeats)
+      .fold(0, (sum, row) => sum + (row['passengers_count'] as int));
+
   /// In the order of their seats.
   static List<BookingPassenger> passengers(Object? rows) => [
     for (final row in (rows! as List).cast<PostgrestMap>())

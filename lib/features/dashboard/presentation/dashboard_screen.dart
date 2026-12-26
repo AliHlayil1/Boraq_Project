@@ -11,7 +11,6 @@ import '../domain/entities/dashboard_snapshot.dart';
 import 'dashboard_providers.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/dashboard_kpi_grid.dart';
-import 'widgets/recent_activity_card.dart';
 import 'widgets/recent_bookings_table.dart';
 import 'widgets/upcoming_trips_section.dart';
 import 'widgets/weekly_trips_chart.dart';
@@ -49,15 +48,12 @@ class DashboardScreen extends ConsumerWidget {
           onAddTrip: openTrips,
         ),
         DashboardKpiGrid(summary: snapshot.summary),
-        _ChartAndActivity(
-          chart: WeeklyTripsChart(
-            statistics:
-                snapshot.tripStatistics[period] ?? const TripStatistics([]),
-            period: period,
-            referenceDate: snapshot.generatedAt,
-            onPeriodChanged: ref.read(chartPeriodProvider.notifier).show,
-          ),
-          activity: RecentActivityCard(activities: snapshot.activities),
+        WeeklyTripsChart(
+          statistics:
+              snapshot.tripStatistics[period] ?? const TripStatistics([]),
+          period: period,
+          referenceDate: snapshot.generatedAt,
+          onPeriodChanged: ref.read(chartPeriodProvider.notifier).show,
         ),
         RecentBookingsTable(
           bookings: ref.watch(visibleBookingsProvider),
@@ -71,39 +67,6 @@ class DashboardScreen extends ConsumerWidget {
           onViewAll: openTrips,
         ),
       ],
-    );
-  }
-}
-
-/// Two-thirds chart, one-third activity; stacked when space is tight.
-class _ChartAndActivity extends StatelessWidget {
-  const _ChartAndActivity({required this.chart, required this.activity});
-
-  final Widget chart;
-  final Widget activity;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 860) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: BoraqSpacing.lg,
-            children: [chart, activity],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: BoraqSpacing.lg,
-            children: [
-              Expanded(flex: 2, child: chart),
-              Expanded(child: activity),
-            ],
-          ),
-        );
-      },
     );
   }
 }

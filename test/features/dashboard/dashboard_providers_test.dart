@@ -1,5 +1,6 @@
 import 'package:boraq_project/core/navigation/admin_destination.dart';
 import 'package:boraq_project/core/navigation/search_query.dart';
+import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_project/features/dashboard/data/dashboard_repository_provider.dart';
 import 'package:boraq_project/features/dashboard/domain/entities/dashboard_snapshot.dart';
 import 'package:boraq_project/features/dashboard/presentation/dashboard_providers.dart';
@@ -68,9 +69,49 @@ void main() {
     expect(idle.isPeak(idle.days.single), isFalse);
   });
 
+  test('trips are counted by weekday inside the period', () {
+    List<(int, int)> count(StatisticsPeriod period) => [
+      for (final day in TripStatistics.of(
+        [
+          DateTime(2026, 11, 26, 9),
+          DateTime(2026, 11, 30, 23),
+          DateTime(2026, 12, 1),
+          DateTime(2026, 12, 18, 23),
+          DateTime(2026, 12, 19),
+          DateTime(2026, 12, 25, 23),
+          DateTime(2026, 12, 26),
+        ],
+        period: period,
+        now: designDate,
+      ).days)
+        if (day.count > 0) (day.weekday, day.count),
+    ];
+    // Seven days end today, a Friday; other periods start on Saturday.
+    expect(count(StatisticsPeriod.last7Days), [
+      (DateTime.saturday, 1),
+      (DateTime.friday, 1),
+    ]);
+    expect(count(StatisticsPeriod.last30Days), [
+      (DateTime.saturday, 1),
+      (DateTime.monday, 1),
+      (DateTime.tuesday, 1),
+      (DateTime.thursday, 1),
+      (DateTime.friday, 2),
+    ]);
+    expect(count(StatisticsPeriod.currentMonth), [
+      (DateTime.saturday, 1),
+      (DateTime.tuesday, 1),
+      (DateTime.friday, 2),
+    ]);
+  });
+
   test('the seven-day series ends on the current weekday', () {
-    final snapshot = container.read(dashboardProvider).requireValue;
-    final week = snapshot.tripStatistics[StatisticsPeriod.last7Days]!;
-    expect(week.days.last.weekday, DateTime.friday);
+    final week = TripStatistics.of(
+      const [],
+      period: StatisticsPeriod.last7Days,
+      now: DateTime(2026, 12, 22),
+    );
+    expect(week.days, hasLength(7));
+    expect(week.days.last.weekday, DateTime.tuesday);
   });
 }

@@ -104,7 +104,7 @@ void main() {
     auth.restoreFailure = null;
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
-    expect(find.text('إدارة الرحلات'), findsOneWidget);
+    expect(find.text('مرحباً، أحمد'), findsOneWidget);
   });
 
   testWidgets('signing out returns to sign-in, even when offline', (
@@ -114,12 +114,14 @@ void main() {
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pumpAndSettle();
     expect(signInButton, findsOneWidget);
-    expect(find.text('إدارة الرحلات'), findsNothing);
+    expect(find.text('مرحباً، أحمد'), findsNothing);
   });
 
   testWidgets('an expired session closes open dialogs too', (tester) async {
     final auth = FakeAuthRepository();
     await pumpApp(tester, auth);
+    await tester.tap(find.text('إضافة رحلة جديدة'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('details-#TRP-401')));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsOneWidget);
@@ -147,10 +149,7 @@ void main() {
     await openAddress(tester, '/buses');
     expect(find.text('إدارة الحافلات'), findsOneWidget);
     await openAddress(tester, '/no-such-page');
-    expect(find.text('إدارة الرحلات'), findsOneWidget);
-    // Built only in the demo app.
-    await openAddress(tester, '/dashboard');
-    expect(find.text('إدارة الرحلات'), findsOneWidget);
+    expect(find.text('مرحباً، أحمد'), findsOneWidget);
 
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pumpAndSettle();

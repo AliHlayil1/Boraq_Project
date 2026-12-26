@@ -6,8 +6,8 @@ import 'admin_destination.dart';
 
 /// The screens that exist so far; the first one is home.
 final builtDestinationsProvider = Provider<List<AdminDestination>>(
-  // The dashboard joins once it has real figures to show.
   (ref) => const [
+    AdminDestination.dashboard,
     AdminDestination.trips,
     AdminDestination.bookings,
     AdminDestination.passengers,
@@ -16,6 +16,7 @@ final builtDestinationsProvider = Provider<List<AdminDestination>>(
     AdminDestination.employees,
     AdminDestination.payments,
     AdminDestination.expenses,
+    AdminDestination.reports,
   ],
 );
 

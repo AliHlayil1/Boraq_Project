@@ -1,6 +1,4 @@
 import 'package:boraq_project/app/boraq_app.dart';
-import 'package:boraq_project/core/navigation/admin_destination.dart';
-import 'package:boraq_project/core/navigation/open_destination.dart';
 import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_project/features/bookings/data/bookings_repository_provider.dart';
@@ -26,6 +24,9 @@ import 'package:boraq_project/features/passengers/domain/repositories/passengers
 import 'package:boraq_project/features/payments/data/payments_repository_provider.dart';
 import 'package:boraq_project/features/payments/data/repositories/demo_payments_repository.dart';
 import 'package:boraq_project/features/payments/domain/repositories/payments_repository.dart';
+import 'package:boraq_project/features/reports/data/reports_repository_provider.dart';
+import 'package:boraq_project/features/reports/data/repositories/demo_reports_repository.dart';
+import 'package:boraq_project/features/reports/domain/repositories/reports_repository.dart';
 import 'package:boraq_project/features/trips/data/trips_repository_provider.dart';
 import 'package:boraq_project/features/trips/domain/repositories/trips_repository.dart';
 
@@ -33,8 +34,7 @@ import 'fake_auth_repository.dart';
 import 'fake_dashboard_repository.dart';
 import 'fake_trips_repository.dart';
 
-/// The whole app on fakes. It has a dashboard only when [dashboard] is given,
-/// as in the demo app.
+/// The whole app on fakes.
 BoraqApp testApp({
   AuthRepository? auth,
   TripsRepository? trips,
@@ -45,6 +45,7 @@ BoraqApp testApp({
   PassengersRepository? passengers,
   StaffRepository? staff,
   ExpensesRepository? expenses,
+  ReportsRepository? reports,
   DashboardRepository? dashboard,
 }) {
   final bookingsRepository = bookings ?? DemoBookingsRepository();
@@ -67,20 +68,12 @@ BoraqApp testApp({
         expenses ?? DemoExpensesRepository(clock: () => designDate),
       ),
       staffRepositoryProvider.overrideWithValue(staff ?? DemoStaffRepository()),
-      if (dashboard != null) ...[
-        dashboardRepositoryProvider.overrideWithValue(dashboard),
-        builtDestinationsProvider.overrideWithValue(const [
-          AdminDestination.dashboard,
-          AdminDestination.trips,
-          AdminDestination.bookings,
-          AdminDestination.passengers,
-          AdminDestination.buses,
-          AdminDestination.drivers,
-          AdminDestination.employees,
-          AdminDestination.payments,
-          AdminDestination.expenses,
-        ]),
-      ],
+      reportsRepositoryProvider.overrideWithValue(
+        reports ?? DemoReportsRepository(clock: () => designDate),
+      ),
+      dashboardRepositoryProvider.overrideWithValue(
+        dashboard ?? designRepository(),
+      ),
     ],
   );
 }

@@ -97,7 +97,7 @@ class ExpensesScreen extends ConsumerWidget {
                   ? 'النوع الأعلى كلفة'
                   : 'النوع الأعلى كلفة: ${largest.type}',
               value: largest == null ? '-' : BoraqFormat.syp(largest.totalSyp),
-              icon: Icons.trending_up,
+              icon: Icons.category_outlined,
               iconBackground: BoraqColors.warningContainer,
               iconColor: BoraqColors.onWarningContainer,
             ),

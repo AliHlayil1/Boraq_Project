@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard**: Flutter Web, Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-26, after the expenses screen. **Next: Stage 8, dashboard and reports.** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-26, after Stage 8. **Next: Stage 9, notifications and settings.** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -60,19 +60,17 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 6 | Passengers and seats inside bookings | Built: a passenger list per trip and day |
 | 7 | Employees and assistants | Built; migration 6 is not pushed and the function `create-staff` is not deployed |
 | – | Expenses screen: list, record, correct, delete | Built |
-| 8 | Dashboard and reports on real figures | Planned; the dashboard is demo-only until then |
+| 8 | Dashboard and reports on real figures | Built; the figures were not compared with the cloud |
 | 9 | In-app notifications, settings | Planned |
 | 10 | Final audit | Planned |
 
-At the last run, 188 app tests and 64 database tests passed.
+At the last run, 196 app tests and 64 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen` (newest). Nothing is merged into `main`.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports` (newest). Nothing is merged into `main`.
 
 ## Next steps
 
 **Before Stage 5:** the user adds and edits a bus and a driver in the live app, which settles Stages 3 and 4.
-
-**Stage 8, dashboard and reports** (SRS 14; `boraq_2`, `boraq_11`): approve the metric definitions first. Proposed: revenue is paid minus refunded; occupancy is assigned seats divided by all seats on trips that are not cancelled. Remove the activity feed, and add the dashboard to `builtDestinationsProvider`.
 
 **Stage 9, notifications and settings** (SRS 13; `boraq_12`, `boraq_13`): in-app only, including upcoming-trip reminders. The SRS has no settings page, so ask first.
 
@@ -114,6 +112,7 @@ lib/
 - Office staff change seats only in office bookings; customers change their own in their app.
 - Employees see no dashboard, staff, expenses or reports; their first screen is trips (`AdminDestination.isAdminOnly`).
 - The admin creates staff accounts with a first password through the server function `create-staff`; roles never change afterwards.
+- Revenue is what was paid and not refunded; occupancy is held seats divided by all seats on trips that are not cancelled. The dashboard shows today (payments by the day they were paid, expenses by the day they were recorded); reports take trips by departure day.
 - Seat column 1 is on the left, facing forward.
 
 ## Design

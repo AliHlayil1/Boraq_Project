@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_badge.dart';
 import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_card_grid.dart';
 import '../../../../core/widgets/boraq_fact.dart';
@@ -30,7 +29,7 @@ class UpcomingTripsSection extends StatelessWidget {
             const Expanded(
               child: BoraqSectionTitle(
                 title: 'الرحلات القادمة',
-                subtitle: 'الرحلات المجدولة للانطلاق خلال الساعات القادمة',
+                subtitle: 'أقرب الرحلات المجدولة انطلاقاً',
               ),
             ),
             TextButton(
@@ -68,11 +67,6 @@ class _TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusLabel, tone) = switch (trip.status) {
-      TripStatus.boarding => ('جاري الصعود', BoraqTone.warning),
-      TripStatus.onTime => ('في الموعد', BoraqTone.success),
-      TripStatus.scheduled => ('مجدولة', BoraqTone.info),
-    };
     return BoraqCard(
       padding: const EdgeInsets.all(BoraqSpacing.md),
       child: Column(
@@ -87,12 +81,15 @@ class _TripCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: BoraqRouteLabel(
-                    origin: trip.origin,
-                    destination: trip.destination,
+                    origin: trip.trip.origin,
+                    destination: trip.trip.destination,
                   ),
                 ),
               ),
-              BoraqBadge(label: statusLabel, tone: tone),
+              Text(
+                BoraqFormat.ltr(trip.trip.reference),
+                style: BoraqText.monoMd.on(BoraqColors.onSurfaceVariant),
+              ),
             ],
           ),
           const Divider(),
@@ -103,7 +100,7 @@ class _TripCard extends StatelessWidget {
               Expanded(
                 child: BoraqFact(
                   label: 'موعد الانطلاق',
-                  value: BoraqFormat.time(trip.departureAt),
+                  value: BoraqFormat.dateAndTime(trip.trip.departureAt),
                   style: BoraqText.labelLg.on(BoraqColors.onSurface),
                 ),
               ),

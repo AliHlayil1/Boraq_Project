@@ -28,7 +28,10 @@ class DashboardKpiGrid extends StatelessWidget {
           iconBackground: BoraqColors.primaryContainer,
           iconColor: BoraqColors.primary,
           value: BoraqFormat.number(summary.tripsToday),
-          note: _ChangeBadge(change: summary.tripsChange, suffix: ' عن الأمس'),
+          note: _Comparison(
+            today: summary.tripsToday,
+            yesterday: summary.tripsYesterday,
+          ),
         ),
         _KpiCard(
           title: 'الرحلات النشطة',
@@ -43,22 +46,22 @@ class DashboardKpiGrid extends StatelessWidget {
           ),
         ),
         _KpiCard(
-          title: 'إجمالي الحجوزات',
+          title: 'حجوزات اليوم',
           icon: Icons.confirmation_number_outlined,
           iconBackground: BoraqColors.secondaryContainer,
           iconColor: BoraqColors.onSecondaryContainer,
-          value: BoraqFormat.number(summary.bookings),
-          note: _ChangeBadge(
-            change: summary.bookingsChange,
-            suffix: ' عن الأمس',
+          value: BoraqFormat.number(summary.bookingsToday),
+          note: _Comparison(
+            today: summary.bookingsToday,
+            yesterday: summary.bookingsYesterday,
           ),
         ),
         _KpiCard(
-          title: 'إجمالي المسافرين',
+          title: 'مسافرو رحلات اليوم',
           icon: Icons.groups_outlined,
           iconBackground: BoraqColors.primaryContainer,
           iconColor: BoraqColors.primary,
-          value: BoraqFormat.number(summary.passengers),
+          value: BoraqFormat.number(summary.passengersToday),
           note: BoraqBadge(
             label: 'نسبة الإشغال ${summary.occupancyPercent}%',
             tone: BoraqTone.info,
@@ -69,10 +72,13 @@ class DashboardKpiGrid extends StatelessWidget {
           icon: Icons.payments_outlined,
           iconBackground: BoraqColors.successContainer,
           iconColor: BoraqColors.onSuccessContainer,
-          value: BoraqFormat.syp(summary.revenueSyp),
+          value: BoraqFormat.syp(summary.revenueTodaySyp),
           valueStyle: BoraqText.headlineLg,
-          detail: 'المصاريف: ${BoraqFormat.syp(summary.expensesSyp)}',
-          note: _ChangeBadge(change: summary.revenueChange),
+          detail: 'المصاريف: ${BoraqFormat.syp(summary.expensesTodaySyp)}',
+          note: _Comparison(
+            today: summary.revenueTodaySyp,
+            yesterday: summary.revenueYesterdaySyp,
+          ),
         ),
         _KpiCard(
           title: 'الحافلات المتاحة',
@@ -163,21 +169,29 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-class _ChangeBadge extends StatelessWidget {
-  const _ChangeBadge({required this.change, this.suffix = ''});
+/// How today compares to yesterday. There is no percentage of nothing.
+class _Comparison extends StatelessWidget {
+  const _Comparison({required this.today, required this.yesterday});
 
-  final double change;
-  final String suffix;
+  final int today;
+  final int yesterday;
 
   @override
   Widget build(BuildContext context) {
+    if (yesterday == 0) {
+      return Text(
+        'لا شيء أمس للمقارنة',
+        style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+      );
+    }
+    final change = ((today - yesterday) * 1000 / yesterday).round() / 10;
     final (tone, icon) = switch (change) {
       > 0 => (BoraqTone.success, Icons.trending_up),
       < 0 => (BoraqTone.error, Icons.trending_down),
       _ => (BoraqTone.info, Icons.trending_flat),
     };
     return BoraqBadge(
-      label: '${BoraqFormat.signedPercent(change)}$suffix',
+      label: '${BoraqFormat.signedPercent(change)} عن الأمس',
       tone: tone,
       icon: icon,
     );
