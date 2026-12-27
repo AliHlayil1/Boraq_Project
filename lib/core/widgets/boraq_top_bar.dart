@@ -5,6 +5,7 @@ import '../navigation/admin_destination.dart';
 import '../session/admin_notification.dart';
 import '../session/admin_session.dart';
 import '../theme/boraq_theme.dart';
+import 'boraq_search_field.dart';
 
 /// Page title, search, notifications, language and profile controls.
 class BoraqTopBar extends StatelessWidget {
@@ -46,7 +47,7 @@ class BoraqTopBar extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final isCompact = width < 700;
-            final search = _SearchField(
+            final search = BoraqSearchField(
               // Each screen starts with an empty search.
               key: ValueKey(destination),
               onChanged: onSearch,
@@ -127,34 +128,6 @@ class _PageTitle extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({super.key, required this.onChanged});
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      onChanged: onChanged,
-      textInputAction: TextInputAction.search,
-      style: BoraqText.bodyMd.on(BoraqColors.onSurface),
-      decoration: InputDecoration(
-        hintText: 'ابحث هنا...',
-        hintStyle: BoraqText.bodyMd.on(BoraqColors.onSurfaceVariant),
-        prefixIcon: const Icon(
-          Icons.search,
-          size: 18,
-          color: BoraqColors.onSurfaceVariant,
-        ),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 38,
-          minHeight: 38,
-        ),
-      ),
     );
   }
 }

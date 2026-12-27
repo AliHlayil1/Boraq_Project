@@ -1,12 +1,16 @@
 # Boraq Travel System — Flutter Implementation Master Prompt
 
+> Updated 2026-12-27 to match the SRS, the user's later decisions and the work done. `CLAUDE.md` holds the decisions, current status, work log and next steps; where the two differ, `CLAUDE.md` wins.
+
 ## 1. Project Objective
 
 Continue developing the existing **Boraq Travel System** Flutter application by implementing the remaining screens and features based strictly on the approved project requirements and database structure.
 
 The technology stack is:
 
-- **Frontend:** Flutter / Flutter Web
+- **Company dashboard:** Flutter Web
+- **Assistant app:** Flutter for Android
+- **Super Admin app:** Flutter Web
 - **Backend:** Supabase
 - **Database:** PostgreSQL (Supabase)
 - **Authentication:** Supabase Auth
@@ -22,9 +26,12 @@ Your task is to implement the system accurately, maintain consistency with the e
 Before making any changes, inspect these reference files:
 
 - **SRS document:** `"C:\Users\AliHlyl\Desktop\Boraq System\System Analysis\SRS\Boraq_SRS_v1.md"`
-- **Database schema:** `"C:\Users\AliHlyl\Desktop\Boraq System\System Analysis\DataBase\Complete_Boraq_Database_Schema.md"`
+- **Database schema:** `supabase/migrations`, explained in `docs/database.md`. The first document, `"C:\Users\AliHlyl\Desktop\Boraq System\System Analysis\DataBase\Complete_Boraq_Database_Schema.md"`, is out of date.
 - **UI/UX design:** `"C:\Users\AliHlyl\Desktop\Boraq System\design ui ux"`
 - **Note : ** `the folder "C:\Users\AliHlyl\Desktop\Boraq System\design ui ux" in this bath screen 1 in boraq_2 name it "Dashboard", screen2 boraq_3 name it trips etc..... , boraq_1 this folder contain colors and theme`
+- **Assistant app design:** `"C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\ui ux assistant app"`
+- **Super Admin design:** `"C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\Super_admin_Screens"`
+
 Also inspect the existing Flutter project structure and source code.
 
 ### Strict reference responsibilities
@@ -86,7 +93,7 @@ The following decisions are already established. Do not change them.
 
 ### 3.1 Main Database Tables
 
-The system has exactly seven main business tables:
+The SRS needs eleven business tables:
 
 1. `companies`
 2. `profiles`
@@ -95,18 +102,18 @@ The system has exactly seven main business tables:
 5. `trips`
 6. `bookings`
 7. `passengers`
+8. `payments`
+9. `expenses`
+10. `notifications`
+11. `trip_rest_stops`
 
 Supabase `auth.users` is authentication infrastructure, not an additional Boraq business table.
 
 Do not create separate tables for:
-- Payments.
-- Expenses.
-- Notifications.
 - Reports.
-- Stops.
 - Bus seats.
 
-Follow the existing schema. Payment information belongs to bookings, trip expenses belong to trips, and seat layout is stored on buses.
+Follow the existing schema. Payments belong to bookings, expenses and rest stops belong to trips, and the seat layout is stored on buses, with a copy on each trip.
 
 ### 3.2 User Roles
 
@@ -131,16 +138,15 @@ Company data must remain isolated. Never expose one company's private data to an
 ### 3.4 Important Business Rules
 
 - Company managers create trips manually.
-- A trip belongs to one company, one bus, and one main driver. An assistant is optional.
-- Trip prices in SYP and USD are independent.
-- Do not automatically convert currencies.
+- A trip belongs to one company, one bus, and one main driver, and one assistant.
+- The only currency is SYP.
 - Customers can book trips according to the SRS.
 - Customer-created bookings and office-created bookings have different confirmation behavior as defined in the SRS.
 - A booking can contain a maximum of six passengers.
 - Each passenger has their own passenger information and seat assignment.
-- Payment information is stored within the booking.
-- Trip expenses are stored within the trip.
-- Do not add intermediate stops or route-management features that are outside the simplified scope.
+- Payments and trip expenses are stored in their own tables.
+- Trips may have rest stops, for breaks only: no passenger boards or leaves there. Do not add other route-management features.
+- A ticket's QR code stands for the whole booking. Only the trip's assistant scans it, and boards each passenger once.
 
 ### 3.5 Database Integrity and Security
 
@@ -302,7 +308,7 @@ Verify:
 Also run the relevant checks:
 
 ```bash
-dart format .
+dart format lib test
 flutter analyze
 flutter test
 ```
@@ -330,15 +336,13 @@ Use one of these outcomes:
 - **PARTIAL:** Some requirements remain incomplete or unverified.
 - **BLOCKED:** A requirement conflict or technical issue prevents safe continuation.
 
-**Step 7 — Stop and wait**
+**Step 7 — Continue**
 
-After reporting the stage result, stop.
+The user decided on 2026-12-26 that work goes on without approval after each stage.
 
-Do not start the next stage automatically.
+After reporting, start the next planned stage. Stop only when the user must decide something, or when a stage is BLOCKED.
 
-Wait for the user's approval before proceeding.
-
-If the stage is PARTIAL or BLOCKED, resolve the outstanding issues before moving forward.
+Update the status, work log and next steps in `CLAUDE.md` at the end of every stage.
 
 ---
 
@@ -374,7 +378,7 @@ A development plan showing:
 - Dependencies.
 - Recommended implementation stage.
 
-Stop and wait for approval.
+**Status:** Done. See `docs/stage-0-audit.md`.
 
 ### Stage 1 — Shared Application Foundation
 
@@ -394,7 +398,7 @@ Do not redesign the application if a suitable foundation already exists.
 
 Verify the foundation against the SRS and UI/UX design.
 
-Stop and wait for approval.
+**Status:** Done.
 
 ### Stage 2 — Trips Management
 
@@ -410,7 +414,7 @@ Implement:
 - Trip status handling.
 - Bus assignment.
 - Main driver assignment.
-- Optional assistant assignment.
+- Assistant assignment.
 - Trip prices.
 - Trip expenses, where required by the SRS.
 
@@ -418,7 +422,7 @@ Use only the approved trip fields and statuses.
 
 Verify all trip workflows against the SRS and database schema.
 
-Stop and wait for approval.
+**Status:** Done. The trips screen shows every day by default.
 
 ### Stage 3 — Buses Management
 
@@ -437,7 +441,7 @@ Do not introduce bus categories, maintenance workflows, or additional bus tables
 
 Verify the stage.
 
-Stop and wait for approval.
+**Status:** Built. Not confirmed in the cloud.
 
 ### Stage 4 — Drivers Management
 
@@ -454,7 +458,7 @@ Respect the distinction between driver records and application user accounts.
 
 Verify the stage.
 
-Stop and wait for approval.
+**Status:** Built. Not confirmed in the cloud.
 
 ### Stage 5 — Bookings Management
 
@@ -467,16 +471,16 @@ Implement:
 - Booking confirmation and cancellation.
 - Booking status handling.
 - Customer and office booking workflows.
-- Payment information associated with bookings.
+- Payments associated with bookings.
 - QR code display where required.
 
 Ensure that customer-created and office-created bookings follow their respective confirmation rules.
 
-Do not create a separate payments table or invent payment workflows.
+Do not invent payment workflows.
 
 Verify all booking scenarios against the SRS.
 
-Stop and wait for approval.
+**Status:** Built. Not confirmed in the cloud.
 
 ### Stage 6 — Passengers and Seat Management
 
@@ -496,7 +500,7 @@ Do not create a separate passenger-management system disconnected from bookings.
 
 Verify seat assignment and passenger constraints carefully.
 
-Stop and wait for approval.
+**Status:** Built.
 
 ### Stage 7 — Employees and Company Users
 
@@ -513,7 +517,7 @@ Do not invent additional roles or a custom permission system.
 
 Verify authorization and company boundaries.
 
-Stop and wait for approval.
+**Status:** Built. The function `create-staff` is waiting for the user.
 
 ### Stage 8 — Reports and Dashboard
 
@@ -531,7 +535,7 @@ For every metric, identify its data source and calculation.
 
 Verify calculations against the SRS and database.
 
-Stop and wait for approval.
+**Status:** Built. The figures were not compared with the cloud.
 
 ### Stage 9 — Notifications and Settings
 
@@ -539,20 +543,18 @@ Stop and wait for approval.
 
 Implement only functionality explicitly included in the SRS.
 
-Approved notification channels:
-- In-App.
-- Email.
-- Push Notifications.
+Approved notification channel:
+- In-App only.
 
-SMS is not included.
+Email, push notifications and SMS are not included (SRS 13.1).
 
-Do not create a notifications table or an unapproved settings system.
+Do not create an unapproved settings system.
 
 If a feature requires backend infrastructure that does not exist, report the dependency instead of pretending it works.
 
 Verify the stage.
 
-Stop and wait for approval.
+**Status:** Screens built. Staff notifications are not built; the user wants them last.
 
 ### Stage 10 — Final Integration and System Audit
 
@@ -586,6 +588,47 @@ Provide a final report with:
 - Remaining issues.
 - Overall implementation status.
 
+**Status:** Done locally for the dashboard. The live cloud was not tested.
+
+### Stage 11 — Assistant Application (Android)
+
+Covers SRS 2.4, 10 and 11. The user approved its plan on 2026-12-26.
+
+Implement:
+- Sign in with an active assistant account.
+- Assigned trips, with rest stops, bus and driver.
+- The passenger list of each trip.
+- Ticket scanning, and boarding each passenger separately.
+- Starting and ending a trip, with the times recorded.
+- Profile and changing the password.
+
+Do not add GPS, live location or anything else in its designs that the SRS does not have.
+
+**Status:** Built, and installed on the user's phone. Sign-in, the camera and the cloud are not confirmed on the phone.
+
+### Stage 12 — Super Admin Application (Flutter Web)
+
+Covers SRS 2.1, 3.1, 3.2 and acceptance scenario 18.1. The user approved its plan on 2026-12-27.
+
+Implement:
+- Sign in with a Super Admin account only.
+- A dashboard of counts per company, without names or money.
+- Companies: add with the first admin, edit, deactivate, reactivate.
+- Company admins: add, activate, deactivate.
+- Profile and changing the password.
+
+Deactivating a company first stops its new bookings. It is completed only when no ongoing trip and no booked trip is left.
+
+Do not add platform settings, other currencies or anything else in its designs that the SRS does not have.
+
+**Status:** Built and tested locally. Migration 8 and the function `create-company-admin` are waiting for the user.
+
+### Remaining work
+
+1. The user's steps in `CLAUDE.md`: push migration 8, deploy both server functions, and try the three apps signed in.
+2. Staff notifications, last.
+3. The customer app. It has no stage yet.
+
 ---
 
 ## 7. General Implementation Rules
@@ -608,24 +651,11 @@ Provide a final report with:
 
 ---
 
-## 8. First Action
+## 8. First Action in a New Session
 
-Start with **Stage 0 — Project Audit and Requirements Mapping**.
+1. Read `CLAUDE.md`: decisions, status, work log and next steps.
+2. Ask the user its open questions.
+3. Read the SRS sections of the next piece of work, and its designs as a visual reference only.
+4. Plan it, then build, verify and report it as in section 5.
 
-Use Opus for this stage.
-
-Do not write or modify code yet.
-
-Read the SRS, database schema, and existing project.
-
-Treat the UI/UX design strictly as a visual reference. Do not derive business logic from it.
-
-Produce a clear mapping between:
-
-**SRS Requirements → Screens → Database Tables → Existing Implementation → Development Stages**
-
-Identify conflicts and missing information.
-
-Then provide the proposed development plan and wait for my approval before starting Stage 1.
-
-**The most important rule: Work step by step. Complete one stage, verify it against the SRS, report the result, and wait for approval before moving to the next stage.**
+**The most important rule: Work step by step. Complete one stage, verify it against the SRS, report the result, update `CLAUDE.md`, then move to the next stage.**

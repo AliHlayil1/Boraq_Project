@@ -29,6 +29,7 @@ class BoraqSummaryCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.value,
+    this.detail,
     required this.icon,
     required this.iconBackground,
     required this.iconColor,
@@ -36,6 +37,9 @@ class BoraqSummaryCard extends StatelessWidget {
 
   final String title;
   final String value;
+
+  /// A quieter line under the figure.
+  final String? detail;
   final IconData icon;
   final Color iconBackground;
   final Color iconColor;
@@ -61,6 +65,11 @@ class BoraqSummaryCard extends StatelessWidget {
                   value,
                   style: BoraqText.headlineLg.on(BoraqColors.onSurface),
                 ),
+                if (detail case final detail?)
+                  Text(
+                    detail,
+                    style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+                  ),
               ],
             ),
           ),

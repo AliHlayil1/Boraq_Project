@@ -40,9 +40,18 @@ class BoraqAdminShell extends StatelessWidget {
     final unread = notifications.where((it) => !it.isRead).toList();
     final sidebar = BoraqSidebar(
       session: session,
-      unreadNotifications: unread.length,
-      destination: destination,
-      onNavigate: onNavigate,
+      entries: [
+        for (final item in AdminDestination.values.where(session.canOpen))
+          BoraqSidebarEntry(
+            icon: item.icon,
+            label: item.label,
+            isSelected: item == destination,
+            badgeCount: item == AdminDestination.notifications
+                ? unread.length
+                : 0,
+            onTap: () => onNavigate(item),
+          ),
+      ],
       onSignOut: onSignOut,
     );
     return Scaffold(

@@ -28,6 +28,7 @@ class SupabaseBookingsRepository implements BookingsRepository {
     'not_allowed': BookingRefusal.notAllowed,
     'booking_not_found': BookingRefusal.notAllowed,
     'trip_unavailable': BookingRefusal.tripUnavailable,
+    'bookings_stopped': BookingRefusal.bookingsStopped,
     'seat_taken': BookingRefusal.seatTaken,
     'seat_unknown': BookingRefusal.seatTaken,
     'no_seats_left': BookingRefusal.noSeatsLeft,

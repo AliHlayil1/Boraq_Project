@@ -187,6 +187,7 @@ void main() {
     final server = FakeSupabase({});
     final repository = repositoryOf(server);
     for (final (code, message, refusal) in [
+      ('P0001', 'bookings_stopped', BookingRefusal.bookingsStopped),
       ('P0001', 'seat_taken', BookingRefusal.seatTaken),
       ('23505', 'duplicate key', BookingRefusal.seatTaken),
       ('P0001', 'no_seats_left', BookingRefusal.noSeatsLeft),

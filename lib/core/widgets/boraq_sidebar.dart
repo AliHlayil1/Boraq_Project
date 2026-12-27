@@ -1,19 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../navigation/admin_destination.dart';
 import '../session/admin_session.dart';
 import '../theme/boraq_theme.dart';
 import 'boraq_badge.dart';
 import 'boraq_logo_mark.dart';
 
-/// Navy navigation rail with the company, screens and signed-in user.
+/// A screen listed in the sidebar.
+class BoraqSidebarEntry {
+  const BoraqSidebarEntry({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    this.badgeCount = 0,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final int badgeCount;
+  final VoidCallback onTap;
+}
+
+/// Navy navigation rail with the application's screens and signed-in user.
 class BoraqSidebar extends StatelessWidget {
   const BoraqSidebar({
     super.key,
     required this.session,
-    required this.unreadNotifications,
-    required this.destination,
-    required this.onNavigate,
+    this.tagline = 'إدارة النقل بين المحافظات',
+    this.showsCompany = true,
+    required this.entries,
     required this.onSignOut,
   });
 
@@ -22,9 +38,11 @@ class BoraqSidebar extends StatelessWidget {
   static final _hairline = BoraqColors.onPrimary.withValues(alpha: .15);
 
   final AdminSession session;
-  final int unreadNotifications;
-  final AdminDestination destination;
-  final ValueChanged<AdminDestination> onNavigate;
+
+  /// What the application is, under its name.
+  final String tagline;
+  final bool showsCompany;
+  final List<BoraqSidebarEntry> entries;
   final VoidCallback onSignOut;
 
   @override
@@ -47,8 +65,8 @@ class BoraqSidebar extends StatelessWidget {
               child: Column(
                 spacing: BoraqSpacing.md,
                 children: [
-                  const _Brand(),
-                  _CompanyCard(session: session),
+                  _Brand(tagline: tagline),
+                  if (showsCompany) _CompanyCard(session: session),
                 ],
               ),
             ),
@@ -57,19 +75,15 @@ class BoraqSidebar extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
                 children: [
-                  for (final item in AdminDestination.values.where(
-                    session.canOpen,
-                  ))
+                  for (final entry in entries)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: _SidebarItem(
-                        icon: item.icon,
-                        label: item.label,
-                        isSelected: item == destination,
-                        badgeCount: item == AdminDestination.notifications
-                            ? unreadNotifications
-                            : 0,
-                        onTap: () => closeThen(() => onNavigate(item)),
+                        icon: entry.icon,
+                        label: entry.label,
+                        isSelected: entry.isSelected,
+                        badgeCount: entry.badgeCount,
+                        onTap: () => closeThen(entry.onTap),
                       ),
                     ),
                 ],
@@ -98,7 +112,9 @@ class BoraqSidebar extends StatelessWidget {
 }
 
 class _Brand extends StatelessWidget {
-  const _Brand();
+  const _Brand({required this.tagline});
+
+  final String tagline;
 
   @override
   Widget build(BuildContext context) {
@@ -123,10 +139,7 @@ class _Brand extends StatelessWidget {
                   ),
                 ],
               ),
-              Text(
-                'إدارة النقل بين المحافظات',
-                style: BoraqText.bodySm.on(BoraqSidebar._muted),
-              ),
+              Text(tagline, style: BoraqText.bodySm.on(BoraqSidebar._muted)),
             ],
           ),
         ),

@@ -181,7 +181,7 @@ test('the super admin manages companies and their admins', async () => {
 });
 
 test('a deactivated company stops operating and disappears from browsing', async () => {
-  await t.query('super', `update companies set is_active = false where id = $1`, [t.ids.A]);
+  await t.query('super', `select deactivate_company($1)`, [t.ids.A]);
   assert.deepEqual(await t.query('adminA', `select * from trips`), []);
   const companies = await t.query(null, `select distinct company_id from public_trips`);
   assert.deepEqual(companies, [{ company_id: t.ids.B }]);

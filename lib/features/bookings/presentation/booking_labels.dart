@@ -44,6 +44,8 @@ String describeBookingFailure(Object error) => switch (error) {
     BookingRefusal.notAllowed => 'لا يملك حسابك صلاحية تنفيذ هذا التغيير',
     BookingRefusal.tripUnavailable =>
       'الرحلة لم تعد متاحة، فقد انطلقت أو أُلغيت',
+    BookingRefusal.bookingsStopped =>
+      'أوقفت إدارة منصة بُراق الحجوزات الجديدة لشركتك',
     BookingRefusal.seatTaken => 'المقعد المختار لم يعد متاحاً، اختر مقعداً آخر',
     BookingRefusal.noSeatsLeft => 'لا توجد مقاعد شاغرة كافية في هذه الرحلة',
     BookingRefusal.bookingChanged =>

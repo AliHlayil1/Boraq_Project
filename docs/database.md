@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first four were pushed to the cloud project on 2026-12-26; 5 (refunds on cancelling) and 6 (staff accounts) are still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
+The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first seven are pushed to the cloud project; 8 (Super Admin) is still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
 
 ## Test
 
@@ -31,7 +31,7 @@ npx supabase db push
 
 ### Create the Super Admin
 
-Not needed for the company dashboard. Add the user under Authentication > Users, then run:
+Needed for the Super Admin app only. Add the user under Authentication > Users, then run:
 
 ```sql
 update public.profiles set role = 'super_admin'
@@ -52,7 +52,13 @@ The employees screen creates accounts through `supabase/functions/create-staff`.
 npx supabase functions deploy create-staff
 ```
 
-Its rules (`create_staff.js`) are covered by `npm test`; the server around them (`index.ts`) was type-checked and answered locally, but has never reached a real project.
+The Super Admin app creates company admins, and new companies with their first admin, through `supabase/functions/create-company-admin`:
+
+```
+npx supabase functions deploy create-company-admin
+```
+
+Their rules (`create_staff.js`, `create_company_admin.js`) are covered by `npm test`. The server around `create_staff.js` (`index.ts`) was type-checked and answered locally; the one around `create_company_admin.js` is a copy of it that has not been run. Neither has reached a real project.
 
 ## Differences from the first schema document
 
@@ -74,6 +80,7 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 - `bookings.source`, because customer and office bookings follow different rules.
 - A trip's cities cannot change while it has active bookings.
 - Cancelling a trip cancels its bookings, frees their seats and refunds the paid ones in full (user's decision, 2026-12-26).
+- `companies.accepts_bookings`. Deactivating a company clears it at once; `is_active` follows only when the company has no ongoing trip and no scheduled trip with pending or confirmed bookings (user's decision, 2026-12-27). Both change only through `deactivate_company` and `activate_company`.
 - Office staff can change the seats of office bookings, because those customers may have no account.
 - Unpaid bookings keep their seats until an admin rejects them (user's decision, 2026-12-26).
 
@@ -86,7 +93,7 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 | Assistant | Assigned trips with the driver's name and phone, their confirmed passengers, scanning, boarding, start and end |
 | Employee | Reads trips, buses, drivers, bookings and payments; creates office bookings |
 | Company Admin | Everything in their company, including reviews, refunds, expenses and staff activation |
-| Super Admin | Companies and company admin accounts |
+| Super Admin | Companies and company admin accounts with their emails; counts per company through `platform_overview`, never other people's names or money |
 
 The SRS does not list employee permissions; the user confirmed that row on 2026-12-26.
 

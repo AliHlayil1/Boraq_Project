@@ -78,6 +78,9 @@ enum BookingRefusal {
 
   /// The trip has left, was cancelled or cannot be booked.
   tripUnavailable,
+
+  /// The platform stopped new bookings of the company.
+  bookingsStopped,
   seatTaken,
   noSeatsLeft,
 
