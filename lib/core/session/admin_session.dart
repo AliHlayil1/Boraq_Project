@@ -1,21 +1,22 @@
 import '../navigation/admin_destination.dart';
 
-/// Who signs in to the staff applications. Admins and employees use the company
-/// dashboard, assistants and the Super Admin their own apps; each application
-/// accepts only its roles at sign-in.
+/// Who signs in. Admins and employees use the company dashboard; assistants, the
+/// Super Admin and customers have their own apps. Each application accepts only
+/// its roles at sign-in.
 enum AdminRole {
   superAdmin('المشرف العام'),
   companyAdmin('مدير الشركة'),
   employee('موظف'),
-  assistant('مساعد السائق');
+  assistant('مساعد السائق'),
+  customer('مسافر');
 
   const AdminRole(this.label);
 
   final String label;
 }
 
-/// The signed-in staff member and their company. The Super Admin belongs to no
-/// company, so [platformName] stands in for it.
+/// The signed-in user and their company. The Super Admin and customers belong to
+/// no company, so [platformName] stands in for it.
 class AdminSession {
   const AdminSession({
     required this.companyName,

@@ -15,9 +15,6 @@ android {
     }
 
     defaultConfig {
-        // The Android app is the assistant app; the dashboard runs on the web.
-        // This id can never change once the app is published.
-        applicationId = "com.boraq.assistant"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -28,6 +25,22 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Two apps share this project; the dashboard runs on the web.
+    // These ids can never change once the apps are published.
+    flavorDimensions += "app"
+    productFlavors {
+        create("assistant") {
+            dimension = "app"
+            applicationId = "com.boraq.assistant"
+            manifestPlaceholders["appLabel"] = "بُراق - مساعد السائق"
+        }
+        create("customer") {
+            dimension = "app"
+            applicationId = "com.boraq.customer"
+            manifestPlaceholders["appLabel"] = "بُراق"
+        }
     }
 
     buildTypes {

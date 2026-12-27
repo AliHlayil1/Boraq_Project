@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first seven are pushed to the cloud project; 8 (Super Admin) is still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
+The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first seven are pushed to the cloud project; 8 (Super Admin) and 9 (customer app) are still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
 
 ## Test
 
@@ -60,6 +60,22 @@ npx supabase functions deploy create-company-admin
 
 Their rules (`create_staff.js`, `create_company_admin.js`) are covered by `npm test`. The server around `create_staff.js` (`index.ts`) was type-checked and answered locally; the one around `create_company_admin.js` is a copy of it that has not been run. Neither has reached a real project.
 
+### Emails to customers
+
+The customer app confirms a new account and replaces a forgotten password with a 6-digit code. Supabase's own email service sends only to members of the project's team, and only a few an hour, so real customers need an SMTP service:
+
+1. Under Authentication, open the email settings and turn on custom SMTP with the details from the email provider.
+2. Keep "Confirm email" on, and set the length of the email code to 6.
+3. In the templates "Confirm signup" and "Reset password", show the code with `{{ .Token }}`, for example `<p>رمز التأكيد: <b>{{ .Token }}</b></p>`, instead of the link.
+
+### Trip reminders
+
+Migration 9 turns on `pg_cron` where it is available and runs `private.send_trip_reminders()` every 15 minutes. To check it after the push:
+
+```sql
+select jobname, schedule, active from cron.job where jobname = 'trip-reminders';
+```
+
 ## Differences from the first schema document
 
 The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the documents differ.
@@ -81,6 +97,8 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 - A trip's cities cannot change while it has active bookings.
 - Cancelling a trip cancels its bookings, frees their seats and refunds the paid ones in full (user's decision, 2026-12-26).
 - `companies.accepts_bookings`. Deactivating a company clears it at once; `is_active` follows only when the company has no ongoing trip and no scheduled trip with pending or confirmed bookings (user's decision, 2026-12-27). Both change only through `deactivate_company` and `activate_company`.
+- `booked_trips`, a view of the trips a customer has booked, in every status and with the company's phone. `public_trips` shows only coming trips.
+- `bookings.reminded_hours`, the last reminder sent (24 or 3 hours before departure; user's decision, 2026-12-27). Moving the trip clears it.
 - Office staff can change the seats of office bookings, because those customers may have no account.
 - Unpaid bookings keep their seats until an admin rejects them (user's decision, 2026-12-26).
 
@@ -89,7 +107,7 @@ The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the docume
 | Role | Access |
 | --- | --- |
 | Visitor | Active companies, upcoming trips with free and reserved seats, rest stops |
-| Customer | The above, plus their own bookings, payments and notifications |
+| Customer | The above, plus their own bookings with their trips, payments and notifications |
 | Assistant | Assigned trips with the driver's name and phone, their confirmed passengers, scanning, boarding, start and end |
 | Employee | Reads trips, buses, drivers, bookings and payments; creates office bookings |
 | Company Admin | Everything in their company, including reviews, refunds, expenses and staff activation |
@@ -101,5 +119,5 @@ The SRS does not list employee permissions; the user confirmed that row on 2026-
 
 - **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
 - **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
-- **Upcoming-trip reminders** (SRS 13.3) are not sent. They are for customers, and need a scheduled job once the customer app exists.
+- **Trip reminders** were tested locally as a function; the schedule itself runs only in the cloud and was not tested.
 - **Staff receive no notifications**, because SRS 13.3 lists events for customers only. The user wants them (2026-12-26); the events and roles are still to be decided.

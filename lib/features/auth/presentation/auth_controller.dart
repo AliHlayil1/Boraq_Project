@@ -34,7 +34,7 @@ final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
 
-/// The signed-in staff member, or null.
+/// The signed-in user, or null.
 final sessionProvider = Provider<AdminSession?>(
   (ref) => ref.watch(authControllerProvider.select((auth) => auth.session)),
 );
@@ -82,6 +82,21 @@ class AuthController extends Notifier<AuthState> {
         password: password,
       );
       _set(AuthStatus.signedIn, session: session);
+    } on SignInException catch (error) {
+      await _refuse(error.failure);
+    }
+  }
+
+  /// Takes over the session the server opened without a password, after an
+  /// emailed code.
+  Future<void> adoptSession() async {
+    _set(AuthStatus.signingIn);
+    try {
+      final session = await _repository.restoreSession();
+      _set(
+        session == null ? AuthStatus.signedOut : AuthStatus.signedIn,
+        session: session,
+      );
     } on SignInException catch (error) {
       await _refuse(error.failure);
     }

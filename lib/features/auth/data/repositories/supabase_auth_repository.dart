@@ -15,7 +15,10 @@ class SupabaseAuthRepository implements AuthRepository {
     'company_admin': AdminRole.companyAdmin,
     'employee': AdminRole.employee,
     'assistant': AdminRole.assistant,
+    'customer': AdminRole.customer,
   };
+
+  static const _withoutCompany = {AdminRole.superAdmin, AdminRole.customer};
 
   final SupabaseClient _client;
 
@@ -119,7 +122,7 @@ class SupabaseAuthRepository implements AuthRepository {
       }
       // The access rules hide a suspended company from its own staff.
       final company = profile['company'] as Map<String, dynamic>?;
-      if (company == null && role != AdminRole.superAdmin) {
+      if (company == null && !_withoutCompany.contains(role)) {
         throw const SignInException(SignInFailure.companyInactive);
       }
       return AdminSession(

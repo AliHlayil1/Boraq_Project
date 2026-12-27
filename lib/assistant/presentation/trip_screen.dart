@@ -8,13 +8,13 @@ import '../../core/widgets/boraq_async_view.dart';
 import '../../core/widgets/boraq_card.dart';
 import '../../core/widgets/boraq_empty_state.dart';
 import '../../core/widgets/boraq_fact.dart';
+import '../../core/widgets/boraq_mobile_page.dart';
 import '../../core/widgets/boraq_notice.dart';
 import '../../core/widgets/boraq_route_label.dart';
 import '../../features/trips/domain/entities/trip.dart';
 import '../../features/trips/presentation/widgets/trip_status_badge.dart';
 import '../domain/assigned_trip.dart';
 import 'assistant_providers.dart';
-import 'widgets/assistant_page.dart';
 import 'widgets/passengers_card.dart';
 import 'widgets/trip_action_sheet.dart';
 
@@ -39,7 +39,7 @@ class TripScreen extends ConsumerWidget {
       null => loaded?.current,
       final id => loaded?.byId(id),
     };
-    return AssistantPage(
+    return BoraqMobilePage(
       title: 'إدارة وتفاصيل الرحلة',
       subtitle: trip == null
           ? null

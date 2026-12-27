@@ -12,6 +12,11 @@ abstract final class BookingRows {
   static const passengerColumns =
       'id,full_name,phone,national_id,seat_number,is_boarded';
 
+  static const bookingColumns =
+      'id,number,source,status,total_amount,rejection_reason,'
+      'cancellation_requested_at,qr_token,created_at,'
+      'passengers($passengerColumns),payments($paymentColumns)';
+
   static String bookingReference(PostgrestMap row) => '#BRQ-${row['number']}';
 
   static BookingTrip trip(PostgrestMap row) => BookingTrip(
@@ -54,4 +59,28 @@ abstract final class BookingRows {
         isBoarded: row['is_boarded'] as bool,
       ),
   ]..sort((a, b) => compareSeats(a.seatNumber, b.seatNumber));
+
+  /// A booking with the row of its trip, which not every reader may embed.
+  static Booking booking(PostgrestMap row, PostgrestMap trip) {
+    final cancellationRequestedAt = row['cancellation_requested_at'] as String?;
+    return Booking(
+      id: row['id'] as String,
+      reference: bookingReference(row),
+      source: BookingSource.values.byName(row['source'] as String),
+      status: BookingStatus.values.byName(row['status'] as String),
+      trip: BookingRows.trip(trip),
+      passengers: passengers(row['passengers']),
+      totalSyp: (row['total_amount'] as num).round(),
+      payments: [
+        for (final attempt in (row['payments'] as List).cast<PostgrestMap>())
+          payment(attempt),
+      ]..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
+      rejectionReason: row['rejection_reason'] as String?,
+      cancellationRequestedAt: cancellationRequestedAt == null
+          ? null
+          : SyriaTime.parse(cancellationRequestedAt),
+      ticketToken: row['qr_token'] as String,
+      createdAt: SyriaTime.parse(row['created_at'] as String),
+    );
+  }
 }

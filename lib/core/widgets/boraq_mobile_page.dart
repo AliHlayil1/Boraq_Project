@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
+import '../theme/boraq_theme.dart';
 
 /// A phone page: a title bar over scrolling sections, refreshed by pulling.
-class AssistantPage extends StatelessWidget {
-  const AssistantPage({
+class BoraqMobilePage extends StatelessWidget {
+  const BoraqMobilePage({
     super.key,
     required this.title,
     required this.children,

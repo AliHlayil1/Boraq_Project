@@ -9,26 +9,32 @@ import '../domain/repositories/auth_repository.dart';
 import 'auth_controller.dart';
 
 String _failureMessage(
-  SignInFailure failure,
-  String wrongApplication,
-) => switch (failure) {
+  SignInFailure failure, {
+  required String wrongApplication,
+  required String accountInactive,
+}) => switch (failure) {
   SignInFailure.wrongCredentials =>
     'البريد الإلكتروني أو كلمة المرور غير صحيحة',
   SignInFailure.emailNotConfirmed => 'لم يتم تأكيد البريد الإلكتروني بعد',
   SignInFailure.tooManyAttempts => 'محاولات كثيرة، يرجى الانتظار ثم المحاولة',
   SignInFailure.wrongApplication => wrongApplication,
-  SignInFailure.accountInactive => 'هذا الحساب متوقف، راجع إدارة شركتك',
+  SignInFailure.accountInactive => accountInactive,
   SignInFailure.companyInactive => 'حساب الشركة متوقف، راجع إدارة منصة بُراق',
   SignInFailure.unavailable =>
     'تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً',
 };
 
-/// The email and password fields shared by the staff applications.
+/// The email and password fields shared by every application.
 class SignInForm extends ConsumerStatefulWidget {
-  const SignInForm({super.key, required this.wrongApplicationMessage});
+  const SignInForm({
+    super.key,
+    required this.wrongApplicationMessage,
+    this.accountInactiveMessage = 'هذا الحساب متوقف، راجع إدارة شركتك',
+  });
 
   /// Shown when the account belongs to another Boraq application.
   final String wrongApplicationMessage;
+  final String accountInactiveMessage;
 
   @override
   ConsumerState<SignInForm> createState() => _SignInFormState();
@@ -117,7 +123,11 @@ class _SignInFormState extends ConsumerState<SignInForm> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  _failureMessage(failure, widget.wrongApplicationMessage),
+                  _failureMessage(
+                    failure,
+                    wrongApplication: widget.wrongApplicationMessage,
+                    accountInactive: widget.accountInactiveMessage,
+                  ),
                   style: BoraqText.bodySm.on(BoraqColors.error),
                 ),
               ),

@@ -1,8 +1,8 @@
 # Boraq | بُراق
 
-Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard** (Flutter Web), the **Super Admin app** (Flutter Web) and the **assistant app** (Android), all Arabic, right to left, on Supabase cloud.
+Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard** (Flutter Web), the **Super Admin app** (Flutter Web), the **assistant app** and the **customer app** (both Android), all Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-27, after the Super Admin app. **The dashboard, the assistant app and the Super Admin app are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-27, after the customer app. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
 ## Sources, in order of authority
 
@@ -22,7 +22,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Cancelling a trip refunds its paid bookings in full.
 - Employees may read operations and create office bookings.
 - Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
-- The current scope is the dashboard, the assistant app and the Super Admin app. The customer app comes later.
+- The current scope is the dashboard, the assistant app, the Super Admin app and the customer app.
 - Assistant app (plan approved 2026-12-26): boarding is confirmed only after scanning the ticket; starting or ending a trip warns about passengers who have not boarded but does not block it; no time limit on starting; Android id `com.boraq.assistant`, which can never change once published.
 - Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Left for last, at the user's request. Not built. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
 - The current settings screen is enough for now (2026-12-26).
@@ -30,6 +30,12 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Super Admin web app (plan approved 2026-12-27): a separate app; the Super Admin sees companies, their admins and counts per company, never the names of employees, drivers or passengers, and no money.
 - Deactivating a company (2026-12-27): new bookings stop at once and existing ones stay. It is fully deactivated, which locks out its staff, only once it has no ongoing trip and no scheduled trip with active bookings; the Super Admin then presses it again.
 - The System Overview design is merged into the Super Admin dashboard, and System Settings is left out (2026-12-27).
+- Customer app (plan approved 2026-12-27): where the design and the SRS differ, the SRS wins, and the app tells the customer in the right place that the feature is not available.
+- Customer payment uses the ShamCash design, clearly marked as a trial, and never asks for a wallet number (2026-12-27).
+- Customers confirm their email and reset a forgotten password with a 6-digit code by email; the user sets up SMTP (2026-12-27).
+- Trip reminders go out both 24 and 3 hours before departure (2026-12-27).
+- The customer app's Android id is `com.boraq.customer`, which can never change once published (2026-12-27).
+- Use Opus 5.6 for complex tasks and Sonnet 5.6 for simple, ordinary ones (2026-12-27).
 - The whole app uses go_router, Riverpod and reactive_forms.
 
 ## How to work
@@ -37,7 +43,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (1 to 7 are pushed; 8 is not yet); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (1 to 7 are pushed; 8 and 9 are not yet); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -46,9 +52,12 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 ```
 flutter run -d chrome                           # live, needs an account
 flutter run -d chrome -t lib/main_demo.dart     # sample data, no account
-flutter run -t lib/main_assistant.dart          # assistant app on a phone, live
-flutter run -t lib/main_assistant_demo.dart     # assistant app, sample data, no camera
-flutter build apk -t lib/main_assistant.dart    # assistant app to install
+flutter run --flavor assistant -t lib/main_assistant.dart        # assistant app on a phone, live
+flutter run --flavor assistant -t lib/main_assistant_demo.dart   # assistant app, sample data, no camera
+flutter build apk --flavor assistant -t lib/main_assistant.dart  # assistant app to install
+flutter run --flavor customer -t lib/main_customer.dart          # customer app on a phone, live
+flutter run --flavor customer -t lib/main_customer_demo.dart     # customer app, sample data; the email code is 123456
+flutter build apk --flavor customer -t lib/main_customer.dart    # customer app to install
 flutter run -d chrome -t lib/main_super_admin.dart       # Super Admin app, live
 flutter run -d chrome -t lib/main_super_admin_demo.dart  # Super Admin app, sample data
 dart format lib test
@@ -77,10 +86,11 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
 | – | Assistant app: sign-in, trips, passengers, scanning, boarding, start and end | Built; the release APK is installed on the user's Redmi phone (Android 15). Migration 7 is pushed; signing in, the cloud and the camera are not confirmed |
 | 12 | Super Admin app: sign-in, dashboard, companies, company details, admins, profile | Built and tested locally; migration 8 is not pushed, `create-company-admin` is not deployed, and nothing was tried in the cloud |
+| 13 | Customer app: browsing, account, booking, trial payment, bookings, tickets, notifications | Built and tested locally; migration 9 is not pushed, SMTP is not set up, and nothing was tried in the cloud or on a phone |
 
-At the last run, 257 app tests and 78 database tests passed.
+At the last run, 308 app tests and 88 database tests passed.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin` (newest). Nothing is merged into `main`, and the repository has no remote.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin`, `customer-app` (newest). Nothing is merged into `main`, and the repository has no remote.
 
 The user committed `first_company.sql` with real details in `b19a3e3`. Before the first push to any remote, warn the user and ask how to handle it, because the details stay in the history.
 
@@ -118,16 +128,25 @@ Everything done so far, in order, with its commit. All of it is dated 2026-12-26
     - Server function `create-company-admin`: an admin for an existing company, or a new company together with its first admin, all or nothing.
     - The sidebar, search field, profile card and summary card are now shared with the dashboard.
     - Office staff of a stopped company see why a new booking is refused.
+20. **Customer app** (2026-12-27, on branch `customer-app`), from the plan the user approved:
+    - Migration 9: the plate number in `public_trips`, the view `booked_trips`, and trip reminders sent by a job every 15 minutes.
+    - Android builds two apps from one project, as the flavors `assistant` and `customer`; only the assistant app may use the camera.
+    - Shared with the assistant app: `BoraqMobilePage`, `BoraqAvatar`; new `BoraqNote`. Booking functions and rows are shared with the dashboard.
+    - Visitors browse freely and sign in only to book. Booking has four steps, with chosen or automatic seats.
 
 ## Next steps
 
 **The user, for the live app** (steps in `docs/database.md`):
 
-1. Push migration 8: `npx supabase db push --dry-run`, then `npx supabase db push`.
+1. Push migrations 8 and 9: `npx supabase db push --dry-run`, then `npx supabase db push`.
 2. Deploy both server functions: `npx supabase functions deploy create-staff` and `npx supabase functions deploy create-company-admin`.
 3. Create the Super Admin account (`docs/database.md`), sign in to the Super Admin app, add a company with its admin, and sign in to the dashboard as that admin.
 4. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
 5. Open the assistant app on the phone (installed 2026-12-26), sign in as an assistant, scan a ticket from a confirmed booking's details, board its passengers, then start and end the trip.
+6. Set up SMTP and the two email templates (`docs/database.md`), then register in the customer app with a real address.
+7. In the customer app: book, pay, confirm the booking from the dashboard, open the ticket and scan it with the assistant app.
+
+**Before customers use it:** a real payment gateway must replace the trial payment, and both Android apps need a release signing key instead of the test key.
 
 **Then, for Claude:** staff notifications, last of all, for the events under "Decisions by the user". They need a new migration that creates the notifications; the screen and the unread badges already exist.
 
@@ -135,9 +154,9 @@ Everything done so far, in order, with its commit. All of it is dated 2026-12-26
 
 Ask these at the start of the next session:
 
-1. Is the customer app next, after staff notifications? It has no stage or designs yet.
-2. Did pushing migration 8, deploying the two functions and the signed-in tries work? Any errors?
-3. Did the assistant app work on the phone: sign-in, trips, camera, boarding?
+1. Is SMTP set up, and does the 6-digit code arrive?
+2. Did pushing migrations 8 and 9, deploying the two functions and the signed-in tries work? Any errors?
+3. Did the assistant app and the customer app work on the phone?
 
 ## Architecture
 
@@ -151,16 +170,18 @@ lib/
     presentation/   <feature>_providers.dart, screen, forms, widgets
   assistant/  the assistant app: domain, data, presentation (own router and shell)
   super_admin/  the Super Admin app, in the same shape
+  customer/     the customer app, in the same shape
 ```
 
 - **Widgets:** import `package:material_ui/material_ui.dart`, never `flutter/material`.
 - **Riverpod:** an `AsyncNotifier` loads the data and holds its changes, a `Notifier` holds the filter, and a `Provider` gives the visible rows. A failed reload after a successful save must not be reported as a failed save. Automatic retry is off; screens use `BoraqAsyncView`.
 - **go_router:** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
 - **reactive_forms:** use the fields in `lib/core/forms`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
-- **Three apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. The Android project is the assistant app; the assistant app uses `BoraqTheme.mobile`.
+- **Four apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. The Android project builds two apps as flavors; always pass `--flavor`, because the default is `assistant`. Both use `BoraqTheme.mobile`.
+- **Customer app:** `ensureSignedIn(context, ref)` guards an action that needs an account, and `finishSignIn(context)` returns to it. `UnavailableNote` and `showUnavailable` (`widgets/unavailable_feature.dart`) say that a feature of the design is not available.
 - **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart`).
 - **Permissions:** `AdminSession` hides actions, but the database enforces the rules.
-- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; the assistant app with `assistantApp(...)` from `test/support/assistant_app.dart`; the Super Admin app with `superAdminApp(...)` from `test/support/super_admin_app.dart`; test Supabase repositories against `FakeSupabase`.
+- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; the assistant app with `assistantApp(...)` from `test/support/assistant_app.dart`; the Super Admin app with `superAdminApp(...)` from `test/support/super_admin_app.dart`; the customer app with `customerApp(...)` from `test/support/customer_app.dart`; test Supabase repositories against `FakeSupabase`.
 
 ## Rules already in place
 
@@ -183,10 +204,15 @@ lib/
 - A company may have several admins. An admin is replaced by adding a new one and deactivating the old one.
 - Super Admin counts: staff are employees and assistants; trips today leave out cancelled ones; bookings this month leave out rejected and cancelled ones.
 - Left out of the Super Admin designs because the SRS does not have them: company email, companies under review, approved routes, USD, platform settings, drivers as users, forgotten password.
-- Upcoming-trip reminders (SRS 13.3) are for customers and wait for the customer app.
+- Trip reminders go to the customers of confirmed bookings, inside the app; a trip moved to another time is announced again.
+- A booking has one QR ticket for all its passengers, valid once the company confirms. A customer can change seats until the trip starts, but not passenger data.
+- A customer only asks for a cancellation; the company decides. A confirmed booking is not refunded, and the app says so before the request is sent.
+- Said to be unavailable in the customer app, because the SRS does not have them: live tracking, refunds for confirmed bookings, real payment, other currencies, a ticket per passenger, editing passengers, changing the email.
 - Seat column 1 is on the left, facing forward.
 
 ## Design
+
+The customer app's mockups are in `C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\Customers UI UX Screens`.
 
 The Super Admin app's mockups are in `C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\Super_admin_Screens`.
 

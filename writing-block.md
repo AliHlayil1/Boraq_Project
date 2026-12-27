@@ -623,11 +623,27 @@ Do not add platform settings, other currencies or anything else in its designs t
 
 **Status:** Built and tested locally. Migration 8 and the function `create-company-admin` are waiting for the user.
 
+### Stage 13 — Customer Application (Android)
+
+Covers the customer parts of SRS 2.5, 3.2, 7, 8, 9, 10 and 13. The user approved its plan on 2026-12-27.
+
+Implement:
+- Browsing trips and companies without an account.
+- Registering and recovering a password with an email code.
+- Booking up to six passengers, with chosen or automatic seats.
+- The trial payment, marked as such.
+- Bookings, seat changes, cancellation requests and tickets.
+- Notifications, with reminders 24 and 3 hours before departure.
+
+Where the designs go beyond the SRS, follow the SRS and tell the customer that the feature is not available.
+
+**Status:** Built and tested locally. Migration 9 and SMTP are waiting for the user; nothing was tried in the cloud or on a phone.
+
 ### Remaining work
 
-1. The user's steps in `CLAUDE.md`: push migration 8, deploy both server functions, and try the three apps signed in.
+1. The user's steps in `CLAUDE.md`: push migrations 8 and 9, deploy both server functions, set up SMTP, and try the four apps signed in.
 2. Staff notifications, last.
-3. The customer app. It has no stage yet.
+3. A real payment gateway and release signing, before customers use the app.
 
 ---
 

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
+import '../theme/boraq_theme.dart';
 
-class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.initials, required this.size});
+class BoraqAvatar extends StatelessWidget {
+  const BoraqAvatar({super.key, required this.initials, required this.size});
 
   final String initials;
   final double size;

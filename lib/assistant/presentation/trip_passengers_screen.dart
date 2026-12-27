@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formatting/boraq_formatters.dart';
 import '../../core/widgets/boraq_async_view.dart';
 import '../../core/widgets/boraq_empty_state.dart';
+import '../../core/widgets/boraq_mobile_page.dart';
 import 'assistant_providers.dart';
-import 'widgets/assistant_page.dart';
 import 'widgets/passenger_tile.dart';
 import 'widgets/passengers_card.dart';
 
@@ -21,7 +21,7 @@ class TripPassengersScreen extends ConsumerWidget {
     final trip = ref.watch(assignedTripsProvider).value?.byId(tripId);
     final passengers = ref.watch(tripPassengersProvider(tripId));
     final loaded = passengers.hasError ? null : passengers.value;
-    return AssistantPage(
+    return BoraqMobilePage(
       title: 'ركاب الرحلة',
       subtitle: trip == null
           ? null

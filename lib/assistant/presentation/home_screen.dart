@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formatting/boraq_formatters.dart';
 import '../../core/theme/boraq_theme.dart';
 import '../../core/widgets/boraq_async_view.dart';
+import '../../core/widgets/boraq_avatar.dart';
 import '../../core/widgets/boraq_badge.dart';
 import '../../core/widgets/boraq_card.dart';
 import '../../core/widgets/boraq_empty_state.dart';
@@ -15,7 +16,6 @@ import '../domain/assigned_trip.dart';
 import 'assistant_providers.dart';
 import 'assistant_router.dart';
 import 'widgets/passengers_card.dart';
-import 'widgets/user_avatar.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -31,7 +31,7 @@ class HomeScreen extends ConsumerWidget {
         title: Row(
           spacing: 12,
           children: [
-            UserAvatar(initials: session.userInitials, size: 40),
+            BoraqAvatar(initials: session.userInitials, size: 40),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

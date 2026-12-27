@@ -8,7 +8,7 @@ import '../core/theme/boraq_theme.dart';
 import '../core/widgets/boraq_page_message.dart';
 import '../features/auth/presentation/auth_controller.dart';
 
-/// What the dashboard and the assistant app share: the session, the language
+/// What the Boraq applications share: the session, the language
 /// and the theme. Each brings its own screens in [router].
 class BoraqApp extends StatelessWidget {
   const BoraqApp({
@@ -16,6 +16,7 @@ class BoraqApp extends StatelessWidget {
     required this.title,
     required this.router,
     this.theme,
+    this.loading,
     this.overrides = const [],
   });
 
@@ -24,6 +25,9 @@ class BoraqApp extends StatelessWidget {
 
   /// The dashboard's theme when null.
   final ThemeData? theme;
+
+  /// Shown while the saved session is checked, instead of a plain message.
+  final Widget? loading;
 
   /// Replaces the Supabase repositories, for the demo app and tests.
   final List<Override> overrides;
@@ -81,9 +85,9 @@ class _BoraqViewState extends ConsumerState<_BoraqView> {
       // Routing waits for the saved session, so that opening the address of a
       // screen does not pass through sign-in.
       builder: (_, router) => switch (status) {
-        AuthStatus.restoring => const Scaffold(
-          body: Center(child: BoraqPageMessage.loading()),
-        ),
+        AuthStatus.restoring =>
+          widget.app.loading ??
+              const Scaffold(body: Center(child: BoraqPageMessage.loading())),
         AuthStatus.restoreFailed => Scaffold(
           body: Center(
             child: BoraqPageMessage.failure(

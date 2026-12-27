@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/formatting/boraq_formatters.dart';
 import '../../core/theme/boraq_theme.dart';
+import '../../core/widgets/boraq_avatar.dart';
 import '../../core/widgets/boraq_card.dart';
+import '../../core/widgets/boraq_mobile_page.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import 'assistant_router.dart';
-import 'widgets/assistant_page.dart';
-import 'widgets/user_avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -19,7 +19,7 @@ class ProfileScreen extends ConsumerWidget {
     // For the moment between signing out and leaving this page.
     if (session == null) return const SizedBox.shrink();
     final muted = BoraqText.bodyMd.on(BoraqColors.onSurfaceVariant);
-    return AssistantPage(
+    return BoraqMobilePage(
       title: 'الملف الشخصي',
       children: [
         BoraqCard(
@@ -27,7 +27,7 @@ class ProfileScreen extends ConsumerWidget {
           child: Row(
             spacing: BoraqSpacing.md,
             children: [
-              UserAvatar(initials: session.userInitials, size: 64),
+              BoraqAvatar(initials: session.userInitials, size: 64),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

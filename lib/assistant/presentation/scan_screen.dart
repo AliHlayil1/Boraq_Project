@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formatting/boraq_formatters.dart';
 import '../../core/theme/boraq_theme.dart';
 import '../../core/widgets/boraq_card.dart';
+import '../../core/widgets/boraq_mobile_page.dart';
 import '../../core/widgets/boraq_notice.dart';
 import '../data/assistant_repository_provider.dart';
 import '../domain/assigned_trip.dart';
 import '../domain/assistant_repository.dart';
 import 'assistant_providers.dart';
-import 'widgets/assistant_page.dart';
 import 'widgets/passenger_tile.dart';
 import 'widgets/ticket_scanner.dart';
 
@@ -128,7 +128,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
     final passengers = _passengers;
     final failure = _failure;
-    return AssistantPage(
+    return BoraqMobilePage(
       title: passengers == null ? 'مسح تذكرة' : 'ركاب الحجز',
       subtitle: subtitle,
       bottom: passengers == null && failure == null
