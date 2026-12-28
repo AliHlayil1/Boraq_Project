@@ -1,6 +1,6 @@
 # Boraq database
 
-The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and the first seven are pushed to the cloud project; 8 (Super Admin) and 9 (customer app) are still to be pushed. There, requests from visitors have been checked; requests from signed-in staff have not.
+The migrations in `supabase/migrations` implement the SRS. They are tested on a local PostgreSQL 17 (PGlite), and all nine are pushed to the cloud project. There, requests from visitors have been checked; requests from signed-in staff have not.
 
 ## Test
 

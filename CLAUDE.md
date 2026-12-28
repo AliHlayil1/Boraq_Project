@@ -43,7 +43,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (1 to 7 are pushed; 8 and 9 are not yet); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (1 to 9 are pushed); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -85,8 +85,8 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 9 | In-app notifications, settings | Built; nothing sends notifications to staff yet, though the user wants it |
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
 | – | Assistant app: sign-in, trips, passengers, scanning, boarding, start and end | Built; the release APK is installed on the user's Redmi phone (Android 15). Migration 7 is pushed; signing in, the cloud and the camera are not confirmed |
-| 12 | Super Admin app: sign-in, dashboard, companies, company details, admins, profile | Built and tested locally; migration 8 is not pushed, `create-company-admin` is not deployed, and nothing was tried in the cloud |
-| 13 | Customer app: browsing, account, booking, trial payment, bookings, tickets, notifications | Built and tested locally; migration 9 is not pushed, SMTP is not set up, and nothing was tried in the cloud or on a phone |
+| 12 | Super Admin app: sign-in, dashboard, companies, company details, admins, profile | Built and tested locally; migration 8 is pushed; `create-company-admin` is not known to be deployed, and nothing else was confirmed in the cloud |
+| 13 | Customer app: browsing, account, booking, trial payment, bookings, tickets, notifications | Built and tested locally; migration 9 is pushed; the email code does not arrive yet (2026-12-27), and nothing else was confirmed in the cloud or on a phone |
 
 At the last run, 308 app tests and 88 database tests passed.
 

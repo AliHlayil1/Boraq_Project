@@ -8,6 +8,9 @@ enum AccountFailure {
 
   /// The server could not send the email.
   emailNotSent,
+
+  /// The server was reached but failed.
+  serverError,
 }
 
 class AccountException implements Exception {

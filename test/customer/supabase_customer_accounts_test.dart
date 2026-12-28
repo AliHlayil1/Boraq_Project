@@ -167,12 +167,23 @@ void main() {
   });
 
   test('unknown errors are passed on', () async {
-    for (final status in [400, 500]) {
-      server.answers['signup'] = FakeSupabase.error(status, {
+    server.answers['signup'] = FakeSupabase.error(400, {
+      'code': 'unexpected_failure',
+      'message': 'broken',
+    });
+    await expectLater(register(), throwsA(isA<AuthException>()));
+  });
+
+  test('a failing server is told apart from a lost connection', () async {
+    for (final (message, failure) in [
+      ('Error sending confirmation email', AccountFailure.emailNotSent),
+      ('Database error saving new user', AccountFailure.serverError),
+    ]) {
+      server.answers['signup'] = FakeSupabase.error(500, {
         'code': 'unexpected_failure',
-        'message': 'broken',
+        'message': message,
       });
-      await expectLater(register(), throwsA(isA<AuthException>()));
+      await expectLater(register(), failsWith(failure));
     }
   });
 }

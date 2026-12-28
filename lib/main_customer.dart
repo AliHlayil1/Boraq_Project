@@ -15,8 +15,6 @@ import 'features/auth/data/repositories/supabase_auth_repository.dart';
 
 const _welcomeSeen = 'welcome_seen';
 
-/// The Android app of the customers:
-/// `flutter run --flavor customer -t lib/main_customer.dart`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();

@@ -21,11 +21,21 @@ class SupabaseCustomerAccounts implements CustomerAccounts {
     'email_address_not_authorized': AccountFailure.emailNotSent,
   };
 
+  /// The library reports an answer of 500 or more like a lost connection. Only
+  /// the answer has a status, and it says when the email service failed.
+  static AccountFailure? _serverFailure(AuthException error) {
+    final status = int.tryParse(error.statusCode ?? '');
+    if (status == null || status < 500) return null;
+    return error.message.contains('Error sending')
+        ? AccountFailure.emailNotSent
+        : AccountFailure.serverError;
+  }
+
   static Future<T> _call<T>(Future<T> Function() action) async {
     try {
       return await action();
     } on AuthException catch (error) {
-      final failure = _failures[error.code];
+      final failure = _failures[error.code] ?? _serverFailure(error);
       if (failure == null) rethrow;
       throw AccountException(failure);
     }

@@ -11,6 +11,8 @@ String describeAccountFailure(Object error) => switch (error) {
       'محاولات كثيرة، يرجى الانتظار ثم المحاولة',
     AccountFailure.emailNotSent =>
       'تعذّر إرسال البريد إلى هذا العنوان، حاول لاحقاً',
+    AccountFailure.serverError =>
+      'حدث خطأ في الخادم ولم يكتمل الطلب، حاول لاحقاً',
   },
   _ => 'تعذّر الاتصال بالخادم، تحقق من الإنترنت وحاول مجدداً',
 };
