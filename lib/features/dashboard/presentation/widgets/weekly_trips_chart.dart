@@ -24,8 +24,7 @@ class WeeklyTripsChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final description = switch (period) {
-      StatisticsPeriod.last7Days =>
-        'عدد الرحلات المنفذة خلال الأيام السبعة الماضية',
+      StatisticsPeriod.last7Days => 'الرحلات المنفذة في سبعة أيام آخرها اليوم',
       StatisticsPeriod.last30Days =>
         'توزيع رحلات آخر 30 يوماً حسب أيام الأسبوع',
       StatisticsPeriod.currentMonth =>

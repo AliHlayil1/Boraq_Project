@@ -4,7 +4,9 @@ Date: 2026-12-26. No code was changed in this stage.
 
 Sources: `Boraq_SRS_v1.md` (SRS), `Complete_Boraq_Database_Schema.md` (schema), `writing-block.md` (prompt), the `boraq_1` to `boraq_13` designs, and the Flutter project.
 
-**Outcome: the audit is complete. Stage 1 is BLOCKED until the conflicts in section 2 are decided.**
+**Outcome: the audit is complete.**
+
+**Decision, 2026-12-26:** the user asked for the system to stay as close as possible to the SRS, so the SRS wins every conflict in section 2. Section 1 describes the project at the time of the audit. Since then the database (Stage 1A, see `database.md`) and items 1, 2, 3 and 5 of section 6 have been done.
 
 ## 1. Current state
 

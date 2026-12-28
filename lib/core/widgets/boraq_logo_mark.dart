@@ -4,19 +4,24 @@ import '../theme/boraq_theme.dart';
 
 /// The Boraq bus mark on its teal tile.
 class BoraqLogoMark extends StatelessWidget {
-  const BoraqLogoMark({super.key});
+  const BoraqLogoMark({super.key, this.size = 40});
+
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40,
-      height: 40,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: BoraqColors.accent,
         borderRadius: BoraqRadius.control,
       ),
-      child: const CustomPaint(size: Size.square(24), painter: _BusPainter()),
+      child: CustomPaint(
+        size: Size.square(size * 0.6),
+        painter: const _BusPainter(),
+      ),
     );
   }
 }

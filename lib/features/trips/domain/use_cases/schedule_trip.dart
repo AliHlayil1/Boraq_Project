@@ -1,4 +1,3 @@
-import '../entities/trip.dart';
 import '../entities/trip_draft.dart';
 import '../repositories/trips_repository.dart';
 
@@ -7,7 +6,7 @@ class ScheduleTrip {
 
   final TripsRepository _repository;
 
-  Future<Trip> call(TripDraft draft) async {
+  Future<void> call(TripDraft draft) async {
     if (draft.issues.isNotEmpty) {
       throw TripRuleException('Invalid trip: ${draft.issues}');
     }

@@ -7,7 +7,7 @@ class UpdateTrip {
 
   final TripsRepository _repository;
 
-  Future<Trip> call(Trip trip, TripDraft draft) async {
+  Future<void> call(Trip trip, TripDraft draft) async {
     if (!trip.isEditable) {
       throw const TripRuleException('Only scheduled trips can be edited');
     }
@@ -16,9 +16,16 @@ class UpdateTrip {
         'The bus and driver cannot change after assignment',
       );
     }
+    if (trip.hasBookings &&
+        (draft.origin != trip.origin ||
+            draft.destination != trip.destination)) {
+      throw const TripRuleException(
+        'The cities cannot change once seats are booked',
+      );
+    }
     if (draft.issues.isNotEmpty) {
       throw TripRuleException('Invalid trip: ${draft.issues}');
     }
-    return _repository.updateTrip(trip.reference, draft);
+    return _repository.updateTrip(trip.id, draft);
   }
 }

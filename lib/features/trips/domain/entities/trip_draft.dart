@@ -71,6 +71,27 @@ class TripDraft {
   };
 }
 
+/// Why the server refused a change. The company's data may have changed since
+/// the screen was loaded.
+enum TripRefusal {
+  notAllowed,
+  busUnavailable,
+  driverUnavailable,
+  assistantUnavailable,
+  departureInPast,
+  tripNotScheduled,
+  tripHasBookings,
+}
+
+class TripRefusedException implements Exception {
+  const TripRefusedException(this.refusal);
+
+  final TripRefusal refusal;
+
+  @override
+  String toString() => 'TripRefusedException: ${refusal.name}';
+}
+
 /// Raised when a change would break a trip rule.
 class TripRuleException implements Exception {
   const TripRuleException(this.message);

@@ -71,18 +71,37 @@ abstract final class BoraqFormat {
           '${_counted(count, few: 'رحلات', many: 'رحلة', other: 'رحلة')}',
   };
 
-  static String routes(int count) => switch (count) {
-    1 => 'مسار واحد',
-    2 => 'مساران',
+  static String buses(int count) => switch (count) {
+    1 => 'حافلة واحدة',
+    2 => 'حافلتان',
     _ =>
       '${number(count)} '
-          '${_counted(count, few: 'مسارات', many: 'مساراً', other: 'مسار')}',
+          '${_counted(count, few: 'حافلات', many: 'حافلة', other: 'حافلة')}',
   };
 
-  static String distance(int kilometres) => '${number(kilometres)} كم';
+  static String drivers(int count) => switch (count) {
+    1 => 'سائق واحد',
+    2 => 'سائقان',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'سائقين', many: 'سائقاً', other: 'سائق')}',
+  };
 
-  static String duration(Duration duration) =>
-      '${duration.inHours}:${_twoDigits(duration.inMinutes % 60)} س';
+  static String bookings(int count) => switch (count) {
+    1 => 'حجز واحد',
+    2 => 'حجزان',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'حجوزات', many: 'حجزاً', other: 'حجز')}',
+  };
+
+  static String passengers(int count) => switch (count) {
+    1 => 'مسافر واحد',
+    2 => 'مسافران',
+    _ =>
+      '${number(count)} '
+          '${_counted(count, few: 'مسافرين', many: 'مسافراً', other: 'مسافر')}',
+  };
 
   static String date(DateTime date) =>
       '${date.year}/${_twoDigits(date.month)}/${_twoDigits(date.day)}';

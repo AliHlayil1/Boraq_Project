@@ -7,13 +7,9 @@ import '../../../../core/widgets/boraq_card.dart';
 import '../../../../core/widgets/boraq_empty_state.dart';
 import '../../../../core/widgets/boraq_filter_tabs.dart';
 import '../../../../core/widgets/boraq_table.dart';
+import '../../../bookings/domain/entities/booking.dart' show BookingStatus;
+import '../../../bookings/presentation/booking_labels.dart';
 import '../../domain/entities/dashboard_snapshot.dart';
-
-String _statusLabel(BookingStatus status) => switch (status) {
-  BookingStatus.confirmed => 'مؤكدة',
-  BookingStatus.pending => 'قيد الانتظار',
-  BookingStatus.cancelled => 'ملغاة',
-};
 
 class RecentBookingsTable extends StatelessWidget {
   const RecentBookingsTable({
@@ -60,7 +56,7 @@ class RecentBookingsTable extends StatelessWidget {
                 children: [
                   const BoraqSectionTitle(
                     title: 'أحدث الحجوزات',
-                    subtitle: 'متابعة الحجوزات المسجلة عبر المكاتب والمنصة الإلكترونية',
+                    subtitle: 'آخر 10 حجوزات من المكتب وتطبيق العميل',
                   ),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -70,7 +66,7 @@ class RecentBookingsTable extends StatelessWidget {
                       BoraqFilterTabs(
                         keyPrefix: 'booking-filter',
                         values: BookingStatus.values,
-                        labelOf: _statusLabel,
+                        labelOf: bookingStatusLabel,
                         selected: status,
                         onChanged: onStatusChanged,
                       ),
@@ -129,9 +125,9 @@ class RecentBookingsTable extends StatelessWidget {
           style: BoraqText.monoMd.on(BoraqColors.primary),
         ),
         cell(booking.customer),
-        cell('${booking.origin} – ${booking.destination}'),
+        cell(booking.trip.route),
         cell(
-          BoraqFormat.dateAndTime(booking.departureAt),
+          BoraqFormat.dateAndTime(booking.trip.departureAt),
           BoraqText.bodyMd.on(BoraqColors.onSurfaceVariant),
         ),
         cell('${booking.passengerCount}'),
@@ -140,12 +136,8 @@ class RecentBookingsTable extends StatelessWidget {
           BoraqText.labelLg.on(BoraqColors.onSurface),
         ),
         BoraqBadge(
-          label: _statusLabel(booking.status),
-          tone: switch (booking.status) {
-            BookingStatus.confirmed => BoraqTone.success,
-            BookingStatus.pending => BoraqTone.warning,
-            BookingStatus.cancelled => BoraqTone.error,
-          },
+          label: bookingStatusLabel(booking.status),
+          tone: bookingStatusTone(booking.status),
           showDot: true,
           verticalPadding: 4,
         ),

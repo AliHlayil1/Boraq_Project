@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.boraq_project"
+    namespace = "com.boraq.assistant"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.boraq_project"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -27,6 +25,22 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Two apps share this project; the dashboard runs on the web.
+    // These ids can never change once the apps are published.
+    flavorDimensions += "app"
+    productFlavors {
+        create("assistant") {
+            dimension = "app"
+            applicationId = "com.boraq.assistant"
+            manifestPlaceholders["appLabel"] = "بُراق - مساعد السائق"
+        }
+        create("customer") {
+            dimension = "app"
+            applicationId = "com.boraq.customer"
+            manifestPlaceholders["appLabel"] = "بُراق"
+        }
     }
 
     buildTypes {

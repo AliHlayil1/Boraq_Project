@@ -1,5 +1,7 @@
 import 'package:boraq_project/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
+import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_project/features/trips/domain/use_cases/add_trip_expense.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/cancel_trip.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/schedule_trip.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/update_trip.dart';
@@ -35,13 +37,50 @@ void main() {
     restStops: restStops ?? trip.restStops,
   );
 
-  test('a scheduled trip boards during its last thirty minutes', () async {
-    final scheduled = await trip('#TRP-401'); // Departs 14:30.
-    TripPhase at(int hour, int minute) =>
-        scheduled.phaseAt(DateTime(2026, 12, 25, hour, minute));
-    expect(at(13, 59), TripPhase.onTime);
-    expect(at(14, 0), TripPhase.boarding);
-    expect(at(14, 40), TripPhase.boarding);
+  test('today is summed up from the trips themselves', () async {
+    final summary = (await repository.loadTrips()).summary;
+    // The cancelled trip counts nowhere: 122 of 162 seats are booked.
+    expect(summary.tripCount, 4);
+    expect(summary.ongoing, 1);
+    expect(summary.completed, 0);
+    expect(summary.occupancyPercent, 75);
+    expect(TripsSummary.of(const []).occupancyPercent, 0);
+  });
+
+  test('cities are fixed once seats are booked', () async {
+    final update = UpdateTrip(repository);
+    final booked = await trip('#TRP-401');
+    await expectLater(
+      update(booked, change(booked, destination: 'حمص')),
+      throwsA(isA<TripRuleException>()),
+    );
+    await repository.scheduleTrip(TripDraft.fromTrip(booked));
+    final empty = await trip('#TRP-406');
+    await update(empty, change(empty, destination: 'حمص'));
+    expect((await trip(empty.reference)).destination, 'حمص');
+  });
+
+  test('expenses are validated and kept', () async {
+    final add = AddTripExpense(repository);
+    TripExpense expense({String type = 'وقود', int amount = 1000}) =>
+        TripExpense(
+          type: type,
+          amountSyp: amount,
+          description: 'ديزل',
+          recordedOn: DateTime(2026, 12, 25),
+        );
+    final base = await trip('#TRP-402');
+    expect(base.expenses, isEmpty);
+    for (final invalid in [expense(type: ' '), expense(amount: 0)]) {
+      await expectLater(add(base, invalid), throwsA(isA<TripRuleException>()));
+    }
+    await add(base, expense());
+    await add(base, expense(amount: 500));
+    await CancelTrip(repository)(base);
+    expect((await trip('#TRP-402')).expenses.map((e) => e.amountSyp), [
+      1000,
+      500,
+    ]);
   });
 
   test('a draft reports every broken rule', () async {

@@ -2,67 +2,60 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formatting/boraq_formatters.dart';
 import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_badge.dart';
 import '../../../../core/widgets/boraq_card.dart';
+import '../../../../core/widgets/boraq_day_button.dart';
 import '../../../../core/widgets/boraq_empty_state.dart';
 import '../../../../core/widgets/boraq_filter_tabs.dart';
 import '../../../../core/widgets/boraq_route_label.dart';
+import '../../../../core/widgets/boraq_row_action.dart';
 import '../../../../core/widgets/boraq_select_menu.dart';
 import '../../../../core/widgets/boraq_table.dart';
 import '../../domain/entities/trip.dart';
+import 'trip_status_badge.dart';
 
-String _phaseLabel(TripPhase phase) => switch (phase) {
-  TripPhase.boarding => 'جاري الصعود',
-  TripPhase.onTime => 'في الموعد',
-  TripPhase.enRoute => 'في الطريق',
-  TripPhase.completed => 'مكتملة',
-  TripPhase.cancelled => 'ملغاة',
-};
-
-/// One day's trips with city and phase filters.
+/// The trips of every day or of one, with city and status filters.
 class TripsTable extends StatelessWidget {
   const TripsTable({
     super.key,
     required this.trips,
-    required this.now,
     required this.day,
     required this.onPickDay,
+    required this.onShowAllDays,
     required this.cities,
     required this.city,
     required this.onCityChanged,
-    required this.phase,
-    required this.onPhaseChanged,
+    required this.status,
+    required this.onStatusChanged,
+    required this.onShowDetails,
     required this.onEdit,
   });
 
-  static const _filterPhases = [
-    TripPhase.boarding,
-    TripPhase.onTime,
-    TripPhase.enRoute,
-    TripPhase.cancelled,
-  ];
-
   static const _columns = [
     BoraqTableColumn('رقم الرحلة', flex: 99),
-    BoraqTableColumn('المسار', flex: 167),
+    BoraqTableColumn('المسار', flex: 143),
     BoraqTableColumn('الانطلاق / الوصول', flex: 123),
     BoraqTableColumn('الحافلة والسائق', flex: 116),
-    BoraqTableColumn('الإشغال', flex: 141),
+    BoraqTableColumn('الإشغال', flex: 135),
     BoraqTableColumn('التسعيرة', flex: 120),
     BoraqTableColumn('الحالة', flex: 128),
-    BoraqTableColumn('إجراءات', flex: 56),
+    BoraqTableColumn('إجراءات', flex: 86),
   ];
 
   final List<Trip> trips;
-  final DateTime now;
-  final DateTime day;
+
+  /// Null when every day is shown.
+  final DateTime? day;
   final VoidCallback onPickDay;
+  final VoidCallback onShowAllDays;
   final List<String> cities;
   final String? city;
   final ValueChanged<String?> onCityChanged;
-  final TripPhase? phase;
-  final ValueChanged<TripPhase?> onPhaseChanged;
-  final ValueChanged<Trip> onEdit;
+  final TripStatus? status;
+  final ValueChanged<TripStatus?> onStatusChanged;
+  final ValueChanged<Trip> onShowDetails;
+
+  /// Null for staff who may only look.
+  final ValueChanged<Trip>? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -84,8 +77,18 @@ class TripsTable extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const BoraqSectionTitle(title: 'جدول الرحلات اليومية'),
-                      _DayButton(day: day, onPressed: onPickDay),
+                      const BoraqSectionTitle(title: 'جدول الرحلات'),
+                      BoraqDayButton(
+                        key: const ValueKey('trips-day'),
+                        day: day,
+                        onPressed: onPickDay,
+                      ),
+                      if (day != null)
+                        TextButton(
+                          key: const ValueKey('trips-all-days'),
+                          onPressed: onShowAllDays,
+                          child: const Text('عرض كل الأيام'),
+                        ),
                     ],
                   ),
                   Wrap(
@@ -101,10 +104,10 @@ class TripsTable extends StatelessWidget {
                       ),
                       BoraqFilterTabs(
                         keyPrefix: 'trip-filter',
-                        values: _filterPhases,
-                        labelOf: _phaseLabel,
-                        selected: phase,
-                        onChanged: onPhaseChanged,
+                        values: TripStatus.values,
+                        labelOf: tripStatusLabel,
+                        selected: status,
+                        onChanged: onStatusChanged,
                       ),
                     ],
                   ),
@@ -131,8 +134,6 @@ class TripsTable extends StatelessWidget {
   }
 
   BoraqTableRow _row(Trip trip) {
-    final distance = trip.distanceKm;
-    final phase = trip.phaseAt(now);
     return BoraqTableRow(
       key: ValueKey(trip.reference),
       cells: [
@@ -154,10 +155,7 @@ class TripsTable extends StatelessWidget {
               spacing: 6,
             ),
             _Line(
-              [
-                trip.bus.model,
-                if (distance != null) BoraqFormat.distance(distance),
-              ].join(' • '),
+              trip.bus.name,
               BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
             ),
           ],
@@ -181,35 +179,26 @@ class TripsTable extends StatelessWidget {
           BoraqFormat.syp(trip.priceSyp),
           BoraqText.labelLg.on(BoraqColors.onSurface),
         ),
-        BoraqBadge(
-          label: _phaseLabel(phase),
-          tone: switch (phase) {
-            TripPhase.boarding => BoraqTone.warning,
-            TripPhase.onTime => BoraqTone.success,
-            TripPhase.enRoute => BoraqTone.accent,
-            TripPhase.completed => BoraqTone.info,
-            TripPhase.cancelled => BoraqTone.error,
-          },
-          showDot: true,
-          verticalPadding: 4,
-        ),
-        IconButton(
-          key: ValueKey('edit-${trip.reference}'),
-          onPressed: trip.isEditable ? () => onEdit(trip) : null,
-          tooltip: trip.isEditable
-              ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
-              : 'لا يمكن تعديل رحلة ${_phaseLabel(phase)}',
-          icon: const Icon(Icons.edit_outlined, size: 18),
-          style: IconButton.styleFrom(
-            fixedSize: const Size.square(32),
-            minimumSize: const Size.square(32),
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            foregroundColor: BoraqColors.onSurfaceVariant,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BoraqRadius.control,
+        TripStatusBadge(status: trip.status),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BoraqRowAction(
+              key: ValueKey('details-${trip.reference}'),
+              icon: Icons.visibility_outlined,
+              tooltip: 'تفاصيل الرحلة ${BoraqFormat.ltr(trip.reference)}',
+              onPressed: () => onShowDetails(trip),
             ),
-          ),
+            if (onEdit case final onEdit?)
+              BoraqRowAction(
+                key: ValueKey('edit-${trip.reference}'),
+                icon: Icons.edit_outlined,
+                tooltip: trip.isEditable
+                    ? 'تعديل الرحلة ${BoraqFormat.ltr(trip.reference)}'
+                    : 'لا يمكن تعديل رحلة ${tripStatusLabel(trip.status)}',
+                onPressed: trip.isEditable ? () => onEdit(trip) : null,
+              ),
+          ],
         ),
       ],
     );
@@ -233,42 +222,7 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// The shown date; opens the day picker.
-class _DayButton extends StatelessWidget {
-  const _DayButton({required this.day, required this.onPressed});
-
-  final DateTime day;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'اختيار يوم آخر',
-      child: InkWell(
-        key: const ValueKey('trips-day'),
-        onTap: onPressed,
-        borderRadius: BoraqRadius.control,
-        child: Text.rich(
-          TextSpan(
-            text: '${BoraqFormat.longDate(day)} • توقيت 24 ساعة ',
-            children: const [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Icon(
-                  Icons.edit_calendar_outlined,
-                  size: 14,
-                  color: BoraqColors.secondary,
-                ),
-              ),
-            ],
-          ),
-          style: BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
-        ),
-      ),
-    );
-  }
-}
-
+/// The departure date above both times.
 class _Times extends StatelessWidget {
   const _Times({required this.departureAt, required this.arrivalAt});
 
@@ -277,18 +231,27 @@ class _Times extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        text: BoraqFormat.time(departureAt),
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Line(
+          BoraqFormat.date(departureAt),
+          BoraqText.bodySm.on(BoraqColors.onSurfaceVariant),
+        ),
+        Text.rich(
           TextSpan(
-            text: '  —  ${BoraqFormat.time(arrivalAt)}',
-            style: BoraqText.labelMd.on(BoraqColors.onSurfaceVariant),
+            text: BoraqFormat.time(departureAt),
+            children: [
+              TextSpan(
+                text: '  —  ${BoraqFormat.time(arrivalAt)}',
+                style: BoraqText.labelMd.on(BoraqColors.onSurfaceVariant),
+              ),
+            ],
           ),
-        ],
-      ),
-      maxLines: 1,
-      style: BoraqText.labelMd.on(BoraqColors.onSurface),
+          maxLines: 1,
+          style: BoraqText.labelMd.on(BoraqColors.onSurface),
+        ),
+      ],
     );
   }
 }

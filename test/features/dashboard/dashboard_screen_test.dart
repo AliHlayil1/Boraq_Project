@@ -1,10 +1,10 @@
-import 'package:boraq_project/app/boraq_app.dart';
 import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_dashboard_repository.dart';
 import '../../support/load_fonts.dart';
+import '../../support/test_app.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -19,7 +19,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BoraqApp(dashboardRepository: repository ?? designRepository()),
+      testApp(dashboard: repository ?? designRepository()),
     );
     await tester.pumpAndSettle();
   }
@@ -33,14 +33,14 @@ void main() {
       'بيانات تجريبية',
       'إجمالي الرحلات اليوم',
       'الرحلات النشطة',
-      'إجمالي الحجوزات',
-      'إجمالي المسافرين',
+      'حجوزات اليوم',
+      'مسافرو رحلات اليوم',
       'الإيرادات اليوم',
       '18,450,000 ل.س',
       'المصاريف: 4,820,000 ل.س',
       'الحافلات المتاحة',
+      'نسبة الإشغال 86%',
       'إحصائيات الرحلات',
-      'آخر النشاطات',
       'أحدث الحجوزات',
       'الرحلات القادمة',
     ]) {
@@ -95,13 +95,6 @@ void main() {
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
     expect(find.text('مرحباً، أحمد'), findsOneWidget);
-  });
-
-  testWidgets('screens not built yet say so', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('السائقون'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('phone layout reaches navigation through the drawer', (

@@ -2,12 +2,16 @@ import '../entities/trip.dart';
 import '../entities/trip_draft.dart';
 import '../entities/trips_overview.dart';
 
+/// Refused changes are reported as [TripRefusedException].
 abstract interface class TripsRepository {
-  Future<TripsOverview> loadTrips();
+  /// Loads every trip, or only those of [day] and today when it is given.
+  Future<TripsOverview> loadTrips({DateTime? day});
 
-  Future<Trip> scheduleTrip(TripDraft draft);
+  Future<void> scheduleTrip(TripDraft draft);
 
-  Future<Trip> updateTrip(String reference, TripDraft draft);
+  Future<void> updateTrip(String tripId, TripDraft draft);
 
-  Future<void> cancelTrip(String reference);
+  Future<void> cancelTrip(String tripId);
+
+  Future<void> addExpense(String tripId, TripExpense expense);
 }

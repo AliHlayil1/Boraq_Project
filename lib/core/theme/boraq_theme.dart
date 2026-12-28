@@ -128,6 +128,58 @@ extension BoraqTextColor on TextStyle {
 }
 
 abstract final class BoraqTheme {
+  /// The same look with controls large enough for a thumb.
+  static ThemeData get mobile {
+    final base = light;
+    const touchSize = Size(48, 48);
+    return base.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: base.filledButtonTheme.style?.copyWith(
+          minimumSize: const WidgetStatePropertyAll(touchSize),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: base.outlinedButtonTheme.style?.copyWith(
+          minimumSize: const WidgetStatePropertyAll(touchSize),
+          textStyle: const WidgetStatePropertyAll(BoraqText.labelLg),
+        ),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 13,
+        ),
+      ),
+      appBarTheme: AppBarThemeData(
+        backgroundColor: BoraqColors.surface,
+        foregroundColor: BoraqColors.onSurface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: BoraqText.titleLg.on(BoraqColors.onSurface),
+        shape: const Border(
+          bottom: BorderSide(color: BoraqColors.outlineVariant),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: BoraqColors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: BoraqColors.primaryContainer,
+        iconTheme: const WidgetStatePropertyAll(
+          IconThemeData(color: BoraqColors.primary),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          BoraqText.labelMd.on(BoraqColors.onSurface),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: BoraqColors.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+      ),
+    );
+  }
+
   static ThemeData get light {
     const fieldBorder = OutlineInputBorder(
       borderRadius: BoraqRadius.control,
