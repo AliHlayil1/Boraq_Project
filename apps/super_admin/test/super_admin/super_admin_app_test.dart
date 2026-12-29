@@ -1,4 +1,4 @@
-import 'package:boraq_project/super_admin/domain/company.dart';
+import 'package:boraq_super_admin/super_admin/domain/company.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

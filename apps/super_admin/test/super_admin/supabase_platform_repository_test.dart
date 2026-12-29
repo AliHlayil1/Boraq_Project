@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
-import 'package:boraq_project/super_admin/data/supabase_platform_repository.dart';
-import 'package:boraq_project/super_admin/domain/company.dart';
+import 'package:boraq_super_admin/super_admin/data/supabase_platform_repository.dart';
+import 'package:boraq_super_admin/super_admin/domain/company.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 

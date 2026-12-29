@@ -8,5 +8,6 @@ environment:
 
 workspace:
   - apps/admin
+  - apps/super_admin
   - packages/boraq_shared
   - packages/boraq_test_support
