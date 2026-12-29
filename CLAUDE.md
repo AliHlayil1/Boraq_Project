@@ -4,6 +4,8 @@ Multi-company platform for intercity bus travel in Syria. This repository holds 
 
 Last updated: 2026-12-27, after the customer app. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
+**Monorepo migration paused after stage 4 (2026-12-29).** On branch `monorepo-migration` the project is split into `apps/` and `packages/`, so the commands and paths below are out of date there. Read `docs/monorepo-migration.md` first: it has the state, the working commands and the remaining stages 5 and 6.
+
 ## Sources, in order of authority
 
 1. The user's decisions below.
