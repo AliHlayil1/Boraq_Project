@@ -11,6 +11,8 @@ environment:
 resolution: workspace
 
 dependencies:
+  boraq_shared:
+    path: ../../packages/boraq_shared
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -27,6 +29,8 @@ dependencies:
   shared_preferences: ^2.5.6
 
 dev_dependencies:
+  boraq_test_support:
+    path: ../../packages/boraq_test_support
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -38,17 +42,17 @@ flutter:
   fonts:
     - family: IBMPlexSansArabic
       fonts:
-        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: packages/boraq_shared/fonts/IBMPlexSansArabic-Regular.ttf
           weight: 400
-        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+        - asset: packages/boraq_shared/fonts/IBMPlexSansArabic-Medium.ttf
           weight: 500
-        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+        - asset: packages/boraq_shared/fonts/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+        - asset: packages/boraq_shared/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
     - family: IBMPlexMono
       fonts:
-        - asset: assets/fonts/IBMPlexMono-Medium.ttf
+        - asset: packages/boraq_shared/fonts/IBMPlexMono-Medium.ttf
           weight: 500
 
   uses-material-design: true

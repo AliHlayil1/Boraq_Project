@@ -1,18 +1,18 @@
 import 'dart:convert';
 
-import 'package:boraq_project/core/seating/seat_layout.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_project/customer/data/supabase_customer_repository.dart';
 import 'package:boraq_project/customer/domain/customer_trip.dart';
-import 'package:boraq_project/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking_draft.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
+import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
-import '../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   final layout = SeatLayout.fromTemplate(SeatTemplate.twoTwo, rows: 2);

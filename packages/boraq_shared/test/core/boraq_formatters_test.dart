@@ -1,4 +1,4 @@
-import 'package:boraq_project/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

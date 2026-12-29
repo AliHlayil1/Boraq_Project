@@ -1,4 +1,4 @@
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 
 typedef DriverContact = ({String name, String phone});
 

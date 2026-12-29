@@ -1,4 +1,4 @@
-import 'trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 
 enum TripDraftIssue {
   sameCities,

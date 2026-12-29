@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formatting/boraq_formatters.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_card.dart';
-import '../../../../core/widgets/boraq_day_button.dart';
-import '../../../../core/widgets/boraq_empty_state.dart';
-import '../../../../core/widgets/boraq_filter_tabs.dart';
-import '../../../../core/widgets/boraq_route_label.dart';
-import '../../../../core/widgets/boraq_row_action.dart';
-import '../../../../core/widgets/boraq_select_menu.dart';
-import '../../../../core/widgets/boraq_table.dart';
-import '../../domain/entities/trip.dart';
-import 'trip_status_badge.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_day_button.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/widgets/boraq_filter_tabs.dart';
+import 'package:boraq_shared/core/widgets/boraq_route_label.dart';
+import 'package:boraq_shared/core/widgets/boraq_row_action.dart';
+import 'package:boraq_shared/core/widgets/boraq_select_menu.dart';
+import 'package:boraq_shared/core/widgets/boraq_table.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/presentation/widgets/trip_status_badge.dart';
 
 /// The trips of every day or of one, with city and status filters.
 class TripsTable extends StatelessWidget {

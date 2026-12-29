@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:boraq_project/features/trips/data/repositories/supabase_trips_repository.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   final now = DateTime(2026, 12, 25, 14);

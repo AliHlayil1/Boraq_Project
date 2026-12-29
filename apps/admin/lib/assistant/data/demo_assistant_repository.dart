@@ -1,4 +1,4 @@
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../domain/assigned_trip.dart';
 import '../domain/assistant_repository.dart';
 

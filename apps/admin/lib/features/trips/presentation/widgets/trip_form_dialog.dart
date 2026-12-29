@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/boraq_formatters.dart';
-import '../../../../core/forms/boraq_date_time_field.dart';
-import '../../../../core/forms/boraq_dropdown_field.dart';
-import '../../../../core/forms/boraq_text_field.dart';
-import '../../../../core/forms/form_submission.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_dialog.dart';
-import '../../../../core/widgets/boraq_form_fields.dart';
-import '../../domain/entities/trip.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/forms/boraq_date_time_field.dart';
+import 'package:boraq_shared/core/forms/boraq_dropdown_field.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
-import '../../domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import '../trip_form.dart';
 import 'rest_stops_field.dart';
 

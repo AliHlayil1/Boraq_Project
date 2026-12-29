@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/data/reload_after_change.dart';
-import '../../core/time/syria_time.dart';
-import '../../features/auth/presentation/auth_controller.dart';
-import '../../features/bookings/domain/entities/booking_draft.dart';
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/core/data/reload_after_change.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../data/customer_data_providers.dart';
 import '../domain/customer_trip.dart';
 

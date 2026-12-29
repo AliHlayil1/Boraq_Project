@@ -1,6 +1,6 @@
-import 'package:boraq_project/app/boraq_app.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_project/customer/data/customer_data_providers.dart';
 import 'package:boraq_project/customer/data/demo_customer_accounts.dart';
 import 'package:boraq_project/customer/data/demo_customer_repository.dart';
@@ -9,13 +9,13 @@ import 'package:boraq_project/customer/domain/customer_trip.dart';
 import 'package:boraq_project/customer/presentation/customer_providers.dart';
 import 'package:boraq_project/customer/presentation/customer_router.dart';
 import 'package:boraq_project/customer/presentation/welcome_screen.dart';
-import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking_draft.dart';
-import 'package:boraq_project/features/notifications/data/notifications_repository_provider.dart';
-import 'package:boraq_project/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/notifications/data/notifications_repository_provider.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
 
-import 'fake_auth_repository.dart';
-import 'fake_dashboard_repository.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/design_date.dart';
 
 const customerSession = AdminSession(
   companyName: AdminSession.platformName,

@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import 'app/boraq_app.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
 import 'app/boraq_router.dart';
-import 'features/auth/data/auth_repository_provider.dart';
-import 'features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 import 'features/bookings/data/bookings_repository_provider.dart';
 import 'features/bookings/data/repositories/demo_bookings_repository.dart';
 import 'features/buses/data/buses_repository_provider.dart';
@@ -16,8 +16,8 @@ import 'features/employees/data/repositories/demo_staff_repository.dart';
 import 'features/employees/data/staff_repository_provider.dart';
 import 'features/expenses/data/expenses_repository_provider.dart';
 import 'features/expenses/data/repositories/demo_expenses_repository.dart';
-import 'features/notifications/data/notifications_repository_provider.dart';
-import 'features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_shared/features/notifications/data/notifications_repository_provider.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'features/passengers/data/passengers_repository_provider.dart';
 import 'features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'features/payments/data/payments_repository_provider.dart';

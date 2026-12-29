@@ -1,5 +1,5 @@
-import '../../features/bookings/domain/entities/booking_draft.dart';
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'customer_trip.dart';
 
 /// Refused changes are reported as [BookingRefusedException].

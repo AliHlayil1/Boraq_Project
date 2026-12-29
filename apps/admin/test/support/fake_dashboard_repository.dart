@@ -2,7 +2,9 @@ import 'package:boraq_project/features/dashboard/data/repositories/demo_dashboar
 import 'package:boraq_project/features/dashboard/domain/entities/dashboard_snapshot.dart';
 import 'package:boraq_project/features/dashboard/domain/repositories/dashboard_repository.dart';
 
-final designDate = DateTime(2026, 12, 25, 14);
+import 'package:boraq_test_support/design_date.dart';
+
+export 'package:boraq_test_support/design_date.dart';
 
 DemoDashboardRepository designRepository() =>
     DemoDashboardRepository(clock: () => designDate);

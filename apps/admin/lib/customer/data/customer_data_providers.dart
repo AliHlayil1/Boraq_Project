@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/data/supabase_client_provider.dart';
+import 'package:boraq_shared/core/data/supabase_client_provider.dart';
 import '../domain/customer_accounts.dart';
 import '../domain/customer_repository.dart';
 import 'supabase_customer_accounts.dart';

@@ -1,14 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/data/fetch_all.dart';
-import '../../../../core/seating/seat_layout.dart';
-import '../../../../core/time/boraq_period.dart';
-import '../../../../core/time/syria_time.dart';
-import '../../domain/entities/booking.dart';
-import '../../domain/entities/booking_draft.dart';
+import 'package:boraq_shared/core/data/fetch_all.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import '../../domain/repositories/bookings_repository.dart';
-import '../booking_functions.dart';
-import '../booking_rows.dart';
+import 'package:boraq_shared/features/bookings/data/booking_functions.dart';
+import 'package:boraq_shared/features/bookings/data/booking_rows.dart';
 
 /// The signed-in company's bookings. The database's functions decide which
 /// changes are accepted; here their refusals are only translated.

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_mobile_page.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
 
 /// One of the four steps of a booking, with how far it has come.
 class BookingStepPage extends StatelessWidget {

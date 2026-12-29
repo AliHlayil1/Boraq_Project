@@ -1,4 +1,4 @@
-import 'package:boraq_project/core/formatting/amount_input_formatter.dart';
+import 'package:boraq_shared/core/formatting/amount_input_formatter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

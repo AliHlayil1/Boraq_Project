@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../core/forms/boraq_text_field.dart';
-import '../../../core/forms/form_submission.dart';
-import '../../../core/widgets/boraq_card.dart';
-import '../../../core/widgets/boraq_dialog.dart';
-import '../../../core/widgets/boraq_form_actions.dart';
-import '../../../core/widgets/boraq_form_fields.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
 import '../../domain/company.dart';
 import 'admin_fields.dart';
 import 'company_labels.dart';

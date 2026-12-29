@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_badge.dart';
-import '../../../core/widgets/boraq_route_label.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+import 'package:boraq_shared/core/widgets/boraq_route_label.dart';
 import '../../domain/customer_trip.dart';
 import '../customer_messages.dart';
 import '../customer_router.dart';

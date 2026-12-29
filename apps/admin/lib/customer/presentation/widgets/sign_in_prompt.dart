@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_card.dart';
-import '../../../core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import '../customer_router.dart';
 
 /// Shown to visitors in place of what needs an account.

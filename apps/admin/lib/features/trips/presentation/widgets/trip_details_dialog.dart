@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/boraq_formatters.dart';
-import '../../../../core/forms/boraq_text_field.dart';
-import '../../../../core/forms/form_submission.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_card.dart';
-import '../../../../core/widgets/boraq_card_grid.dart';
-import '../../../../core/widgets/boraq_dialog.dart';
-import '../../../../core/widgets/boraq_fact.dart';
-import '../../domain/entities/trip.dart';
-import 'trip_status_badge.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_card_grid.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_fact.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/presentation/widgets/trip_status_badge.dart';
 
 /// Shows a trip with its rest stops, and records its expenses.
 class TripDetailsDialog extends StatefulWidget {

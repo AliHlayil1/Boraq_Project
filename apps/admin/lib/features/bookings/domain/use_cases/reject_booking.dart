@@ -1,4 +1,4 @@
-import '../entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import '../repositories/bookings_repository.dart';
 
 class RejectBooking {

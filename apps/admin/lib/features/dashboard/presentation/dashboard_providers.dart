@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/navigation/search_query.dart';
-import '../../bookings/domain/entities/booking.dart' show BookingStatus;
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingStatus;
 import '../data/dashboard_repository_provider.dart';
 import '../domain/entities/dashboard_snapshot.dart';
 import '../domain/use_cases/load_dashboard.dart';

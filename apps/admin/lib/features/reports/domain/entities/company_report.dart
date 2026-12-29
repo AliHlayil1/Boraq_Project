@@ -1,6 +1,6 @@
-import '../../../../core/formatting/percent.dart';
-import '../../../bookings/domain/entities/booking.dart' show BookingTrip;
-import '../../../trips/domain/entities/trip.dart' show TripStatus;
+import 'package:boraq_shared/core/formatting/percent.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingTrip;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripStatus;
 
 /// What some trips earned, cost and carried.
 class TripFigures {

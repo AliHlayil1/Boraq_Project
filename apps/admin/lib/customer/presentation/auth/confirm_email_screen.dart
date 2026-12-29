@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../core/forms/form_submission.dart';
-import '../../../core/widgets/boraq_notice.dart';
-import '../../../features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/widgets/boraq_notice.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import '../../data/customer_data_providers.dart';
 import '../customer_router.dart';
 import 'account_fields.dart';

@@ -1,6 +1,6 @@
-import '../../../../core/time/boraq_period.dart';
-import '../entities/booking.dart';
-import '../entities/booking_draft.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 
 /// Refused changes are reported as [BookingRefusedException].
 abstract interface class BookingsRepository {

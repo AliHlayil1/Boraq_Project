@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_admin_shell.dart';
-import '../../../core/widgets/boraq_async_view.dart';
-import '../../../core/widgets/boraq_badge.dart';
-import '../../../core/widgets/boraq_empty_state.dart';
-import '../../../core/widgets/boraq_filter_tabs.dart';
-import '../../../core/widgets/boraq_list_card.dart';
-import '../../../core/widgets/boraq_page_header.dart';
-import '../../../core/widgets/boraq_period_menu.dart';
-import '../../../core/widgets/boraq_summary_grid.dart';
-import '../../../core/widgets/boraq_table.dart';
-import '../../bookings/domain/entities/booking.dart';
-import '../../bookings/presentation/booking_labels.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/widgets/boraq_filter_tabs.dart';
+import 'package:boraq_shared/core/widgets/boraq_list_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_page_header.dart';
+import 'package:boraq_shared/core/widgets/boraq_period_menu.dart';
+import 'package:boraq_shared/core/widgets/boraq_summary_grid.dart';
+import 'package:boraq_shared/core/widgets/boraq_table.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
 import '../domain/entities/payment_record.dart';
 import 'payments_providers.dart';
 

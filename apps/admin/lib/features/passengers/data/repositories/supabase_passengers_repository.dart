@@ -1,9 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/time/boraq_period.dart';
-import '../../../../core/time/syria_time.dart';
-import '../../../bookings/data/booking_rows.dart';
-import '../../../bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/bookings/data/booking_rows.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import '../../domain/entities/trip_passenger.dart';
 import '../../domain/repositories/passengers_repository.dart';
 

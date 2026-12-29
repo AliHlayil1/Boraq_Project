@@ -1,4 +1,4 @@
-import 'package:boraq_project/core/time/syria_time.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:boraq_project/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
 import 'package:boraq_project/features/buses/data/repositories/supabase_buses_repository.dart';
 import 'package:boraq_project/features/buses/domain/entities/bus.dart';
 import 'package:boraq_project/features/buses/domain/entities/bus_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   final layout = SeatLayout.fromTemplate(SeatTemplate.twoOne, rows: 2);

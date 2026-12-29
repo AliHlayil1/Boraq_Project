@@ -1,6 +1,6 @@
-import '../../features/bookings/domain/entities/booking.dart';
-import '../../features/bookings/domain/entities/booking_draft.dart';
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 
 /// A trip as customers see it: offered to everyone, or booked by this one.
 class CustomerTrip {

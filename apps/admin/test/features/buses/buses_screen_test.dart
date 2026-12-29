@@ -1,12 +1,12 @@
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_project/features/buses/data/repositories/demo_buses_repository.dart';
 import 'package:boraq_project/features/buses/domain/entities/bus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/fake_auth_repository.dart';
-import '../../support/load_fonts.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/load_fonts.dart';
 import '../../support/test_app.dart';
 
 class _TestBuses extends DemoBusesRepository {

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/boraq_theme.dart';
-import '../../core/widgets/boraq_card.dart';
-import '../../core/widgets/boraq_mobile_page.dart';
-import '../../features/auth/presentation/password_form.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
+import 'package:boraq_shared/features/auth/presentation/password_form.dart';
 
 class PasswordScreen extends StatelessWidget {
   const PasswordScreen({super.key});

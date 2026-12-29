@@ -1,5 +1,5 @@
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
-import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import 'package:boraq_project/features/trips/presentation/trip_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 

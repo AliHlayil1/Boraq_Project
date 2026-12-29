@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/boraq_theme.dart';
-import '../../core/widgets/boraq_admin_shell.dart';
-import '../../core/widgets/boraq_async_view.dart';
-import '../../core/widgets/boraq_empty_state.dart';
-import '../../core/widgets/boraq_filter_tabs.dart';
-import '../../core/widgets/boraq_page_header.dart';
-import '../../core/widgets/boraq_search_field.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/widgets/boraq_filter_tabs.dart';
+import 'package:boraq_shared/core/widgets/boraq_page_header.dart';
+import 'package:boraq_shared/core/widgets/boraq_search_field.dart';
 import '../domain/company.dart';
 import 'platform_providers.dart';
 import 'widgets/admins_card.dart';

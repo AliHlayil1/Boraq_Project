@@ -1,15 +1,15 @@
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/core/time/boraq_period.dart';
-import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_project/features/bookings/data/repositories/demo_bookings_repository.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/fake_auth_repository.dart';
-import '../../support/load_fonts.dart';
-import '../../support/pump_screen.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/load_fonts.dart';
+import 'package:boraq_test_support/pump_screen.dart';
 import '../../support/test_app.dart';
 
 class _TestBookings extends DemoBookingsRepository {

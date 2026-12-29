@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:boraq_project/core/seating/seat_layout.dart';
-import 'package:boraq_project/core/time/boraq_period.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
 import 'package:boraq_project/features/bookings/data/repositories/supabase_bookings_repository.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
-import '../../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   const trip = {

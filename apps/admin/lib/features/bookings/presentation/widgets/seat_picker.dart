@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/forms/form_submission.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_async_view.dart';
-import '../../../../core/widgets/boraq_dialog.dart';
-import '../../../../core/widgets/boraq_form_actions.dart';
-import '../../../../core/widgets/boraq_seat_map.dart';
-import '../../domain/entities/booking.dart';
-import '../booking_labels.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
+import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
 import '../bookings_providers.dart';
 
 /// The seat map of a trip, where the free seats can be chosen.

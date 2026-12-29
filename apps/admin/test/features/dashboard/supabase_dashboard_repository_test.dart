@@ -1,10 +1,10 @@
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_project/features/dashboard/data/repositories/supabase_dashboard_repository.dart';
 import 'package:boraq_project/features/dashboard/domain/entities/dashboard_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_dashboard_repository.dart';
-import '../../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   // Every request for a table gets the same rows, so each row carries the

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:boraq_project/core/navigation/admin_destination.dart';
-import 'package:boraq_project/core/navigation/search_query.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
 import 'package:boraq_project/features/trips/data/trips_repository_provider.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
-import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import 'package:boraq_project/features/trips/presentation/trips_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

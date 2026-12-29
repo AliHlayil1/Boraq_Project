@@ -1,4 +1,4 @@
-import '../../../bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 
 enum BoardingStatus { waiting, boarded }
 

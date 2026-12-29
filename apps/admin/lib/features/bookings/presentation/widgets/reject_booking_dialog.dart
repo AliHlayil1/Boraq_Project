@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/boraq_formatters.dart';
-import '../../../../core/forms/boraq_text_field.dart';
-import '../../../../core/forms/form_submission.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_dialog.dart';
-import '../../../../core/widgets/boraq_form_actions.dart';
-import '../../../../core/widgets/boraq_form_fields.dart';
-import '../../domain/entities/booking.dart';
-import '../booking_labels.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
 
 /// Asks why [booking] is rejected. Closes with true once saved.
 class RejectBookingDialog extends StatefulWidget {

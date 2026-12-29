@@ -1,11 +1,11 @@
 import 'package:boraq_project/assistant/domain/assistant_repository.dart';
-import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/assistant_app.dart';
-import '../support/fake_auth_repository.dart';
-import '../support/load_fonts.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/load_fonts.dart';
 
 void main() {
   setUpAll(loadAppFonts);

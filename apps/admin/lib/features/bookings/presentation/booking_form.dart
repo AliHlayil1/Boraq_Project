@@ -1,7 +1,7 @@
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../domain/entities/booking.dart';
-import '../domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 
 /// The controls of a new office booking.
 class BookingForm {

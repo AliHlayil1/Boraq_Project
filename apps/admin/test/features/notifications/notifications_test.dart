@@ -1,13 +1,13 @@
-import 'package:boraq_project/core/session/admin_notification.dart';
-import 'package:boraq_project/features/notifications/data/repositories/demo_notifications_repository.dart';
-import 'package:boraq_project/features/notifications/data/repositories/supabase_notifications_repository.dart';
+import 'package:boraq_shared/core/session/admin_notification.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/supabase_notifications_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/fake_auth_repository.dart';
-import '../../support/fake_supabase.dart';
-import '../../support/load_fonts.dart';
-import '../../support/pump_screen.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
+import 'package:boraq_test_support/load_fonts.dart';
+import 'package:boraq_test_support/pump_screen.dart';
 import '../../support/test_app.dart';
 
 class _TestNotifications extends DemoNotificationsRepository {

@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/data/current_company.dart';
+import 'package:boraq_shared/core/data/current_company.dart';
 import '../../domain/entities/driver.dart';
 import '../../domain/entities/driver_draft.dart';
 import '../../domain/repositories/drivers_repository.dart';

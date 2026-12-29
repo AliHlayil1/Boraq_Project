@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/widgets/boraq_badge.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/widgets/boraq_badge.dart';
 import '../../domain/company.dart';
 
 String companyStatusLabel(CompanyStatus status) => switch (status) {

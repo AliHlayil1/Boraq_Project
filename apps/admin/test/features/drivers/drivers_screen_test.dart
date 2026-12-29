@@ -1,14 +1,14 @@
-import 'package:boraq_project/core/formatting/boraq_formatters.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_project/features/drivers/data/repositories/demo_drivers_repository.dart';
 import 'package:boraq_project/features/drivers/domain/entities/driver.dart';
 import 'package:boraq_project/features/drivers/domain/entities/driver_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/fake_auth_repository.dart';
-import '../../support/load_fonts.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/load_fonts.dart';
 import '../../support/test_app.dart';
 
 class _TestDrivers extends DemoDriversRepository {

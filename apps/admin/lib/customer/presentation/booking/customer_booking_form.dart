@@ -1,6 +1,6 @@
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 
 /// The seats and passengers of a new booking. Passengers follow the seats:
 /// the first chosen seat belongs to the first passenger, and so on.

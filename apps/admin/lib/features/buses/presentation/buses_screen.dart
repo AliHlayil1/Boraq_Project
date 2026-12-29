@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_admin_shell.dart';
-import '../../../core/widgets/boraq_async_view.dart';
-import '../../../core/widgets/boraq_page_header.dart';
-import '../../../core/widgets/boraq_summary_grid.dart';
-import '../../auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/core/widgets/boraq_page_header.dart';
+import 'package:boraq_shared/core/widgets/boraq_summary_grid.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import '../domain/entities/bus.dart';
 import 'buses_providers.dart';
 import 'widgets/bus_details_dialog.dart';

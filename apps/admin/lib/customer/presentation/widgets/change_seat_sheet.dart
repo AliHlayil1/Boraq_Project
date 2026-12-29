@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/forms/form_submission.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_seat_map.dart';
-import '../../../features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import '../customer_messages.dart';
 import '../customer_providers.dart';
 import 'booking_loader.dart';

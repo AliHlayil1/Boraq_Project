@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/formatting/boraq_formatters.dart';
-import '../../core/session/admin_session.dart';
-import '../../core/theme/boraq_theme.dart';
-import '../../core/time/syria_time.dart';
-import '../../core/widgets/boraq_admin_shell.dart';
-import '../../core/widgets/boraq_sidebar.dart';
-import '../../features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_sidebar.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'super_admin_router.dart';
 
 /// Sidebar (a drawer on narrow windows) and top bar around the open screen.

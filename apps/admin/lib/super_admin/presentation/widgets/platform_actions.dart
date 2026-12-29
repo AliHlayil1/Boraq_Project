@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/widgets/boraq_notice.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/widgets/boraq_notice.dart';
 import '../../domain/company.dart';
 import '../platform_providers.dart';
 import 'admin_form_dialog.dart';

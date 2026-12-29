@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'app/boraq_app.dart';
-import 'app/supabase_config.dart';
-import 'core/data/supabase_client_provider.dart';
-import 'core/session/admin_session.dart';
-import 'features/auth/data/auth_repository_provider.dart';
-import 'features/auth/data/repositories/supabase_auth_repository.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
+import 'package:boraq_shared/app/supabase_config.dart';
+import 'package:boraq_shared/core/data/supabase_client_provider.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'super_admin/presentation/super_admin_router.dart';
 
 /// The web app of the Super Admin:

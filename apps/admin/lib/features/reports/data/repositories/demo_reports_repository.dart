@@ -1,6 +1,6 @@
-import '../../../../core/time/boraq_period.dart';
-import '../../../bookings/domain/entities/booking.dart' show BookingTrip;
-import '../../../trips/domain/entities/trip.dart' show TripStatus;
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingTrip;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripStatus;
 import '../../domain/entities/company_report.dart';
 import '../../domain/repositories/reports_repository.dart';
 

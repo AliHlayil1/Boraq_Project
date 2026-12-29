@@ -1,13 +1,13 @@
-import 'package:boraq_project/app/boraq_app.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_project/super_admin/data/demo_platform_repository.dart';
 import 'package:boraq_project/super_admin/data/platform_repository_provider.dart';
 import 'package:boraq_project/super_admin/domain/company.dart';
 import 'package:boraq_project/super_admin/domain/platform_repository.dart';
 import 'package:boraq_project/super_admin/presentation/super_admin_router.dart';
 
-import 'fake_auth_repository.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
 
 const superAdminSession = AdminSession(
   companyName: AdminSession.platformName,

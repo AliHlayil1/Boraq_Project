@@ -1,12 +1,12 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/data/fetch_all.dart';
-import '../../core/seating/seat_layout.dart';
-import '../../core/time/syria_time.dart';
-import '../../features/bookings/data/booking_functions.dart';
-import '../../features/bookings/data/booking_rows.dart';
-import '../../features/bookings/domain/entities/booking_draft.dart';
-import '../../features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/core/data/fetch_all.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/bookings/data/booking_functions.dart';
+import 'package:boraq_shared/features/bookings/data/booking_rows.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../domain/customer_repository.dart';
 import '../domain/customer_trip.dart';
 

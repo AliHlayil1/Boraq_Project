@@ -1,4 +1,4 @@
-import '../../../../core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
 
 /// What the administrator enters to add or edit a bus.
 class BusDraft {

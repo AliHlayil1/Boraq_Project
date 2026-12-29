@@ -1,7 +1,7 @@
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:boraq_project/features/bookings/presentation/booking_form.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart'
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
     show TripStatus;
 import 'package:flutter_test/flutter_test.dart';
 

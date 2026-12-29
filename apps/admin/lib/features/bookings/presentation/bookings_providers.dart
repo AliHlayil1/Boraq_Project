@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/data/reload_after_change.dart';
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/navigation/search_query.dart';
-import '../../../core/time/boraq_period.dart';
+import 'package:boraq_shared/core/data/reload_after_change.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
 import '../data/bookings_repository_provider.dart';
-import '../domain/entities/booking.dart';
-import '../domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import '../domain/repositories/bookings_repository.dart';
 import '../domain/use_cases/create_booking.dart';
 import '../domain/use_cases/reject_booking.dart';

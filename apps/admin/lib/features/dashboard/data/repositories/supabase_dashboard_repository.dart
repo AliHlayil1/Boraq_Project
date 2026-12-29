@@ -1,10 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/data/fetch_all.dart';
-import '../../../../core/time/syria_time.dart';
-import '../../../bookings/data/booking_rows.dart';
-import '../../../bookings/domain/entities/booking.dart' show BookingStatus;
-import '../../../trips/domain/entities/trip.dart' show TripStatus;
+import 'package:boraq_shared/core/data/fetch_all.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/bookings/data/booking_rows.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingStatus;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripStatus;
 import '../../domain/entities/dashboard_snapshot.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 

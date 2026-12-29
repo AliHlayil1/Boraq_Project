@@ -1,6 +1,6 @@
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
-import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/add_trip_expense.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/cancel_trip.dart';
 import 'package:boraq_project/features/trips/domain/use_cases/schedule_trip.dart';

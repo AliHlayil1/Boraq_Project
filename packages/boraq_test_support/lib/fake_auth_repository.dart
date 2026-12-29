@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/features/auth/data/repositories/demo_auth_repository.dart';
-import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 
 AdminSession staffSession(AdminRole role) => AdminSession(
   companyName: 'شركة الشام',

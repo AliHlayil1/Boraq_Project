@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/formatting/boraq_formatters.dart';
-import '../../core/theme/boraq_theme.dart';
-import '../../core/widgets/boraq_async_view.dart';
-import '../../core/widgets/boraq_card.dart';
-import '../../core/widgets/boraq_empty_state.dart';
-import '../../core/widgets/boraq_mobile_page.dart';
-import '../../core/widgets/boraq_note.dart';
-import '../../features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
+import 'package:boraq_shared/core/widgets/boraq_note.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import '../domain/customer_trip.dart';
 import 'customer_providers.dart';
 import 'widgets/booking_loader.dart';

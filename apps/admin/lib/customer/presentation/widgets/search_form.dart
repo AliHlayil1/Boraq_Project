@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/forms/boraq_dropdown_field.dart';
-import '../../../core/forms/boraq_form_field.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_form_fields.dart';
-import '../../../features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/forms/boraq_dropdown_field.dart';
+import 'package:boraq_shared/core/forms/boraq_form_field.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import '../../domain/customer_trip.dart';
 import '../customer_providers.dart';
 

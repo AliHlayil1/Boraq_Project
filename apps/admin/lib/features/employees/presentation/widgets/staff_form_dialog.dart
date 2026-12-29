@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/forms/boraq_dropdown_field.dart';
-import '../../../../core/forms/boraq_switch_field.dart';
-import '../../../../core/forms/boraq_text_field.dart';
-import '../../../../core/forms/form_submission.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_dialog.dart';
-import '../../../../core/widgets/boraq_form_actions.dart';
-import '../../../../core/widgets/boraq_form_fields.dart';
+import 'package:boraq_shared/core/forms/boraq_dropdown_field.dart';
+import 'package:boraq_shared/core/forms/boraq_switch_field.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/forms/form_submission.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
+import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
 import '../../domain/entities/staff_member.dart';
 
 String staffRoleLabel(StaffRole role) => switch (role) {

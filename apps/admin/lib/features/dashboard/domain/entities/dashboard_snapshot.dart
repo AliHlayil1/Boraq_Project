@@ -1,5 +1,5 @@
-import '../../../../core/formatting/percent.dart';
-import '../../../bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/core/formatting/percent.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 
 enum StatisticsPeriod { last7Days, last30Days, currentMonth }
 

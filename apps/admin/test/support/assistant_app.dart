@@ -1,4 +1,4 @@
-import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
 import 'package:boraq_project/assistant/data/assistant_repository_provider.dart';
 import 'package:boraq_project/assistant/data/demo_assistant_repository.dart';
 import 'package:boraq_project/assistant/domain/assigned_trip.dart';
@@ -6,13 +6,13 @@ import 'package:boraq_project/assistant/domain/assistant_repository.dart';
 import 'package:boraq_project/assistant/presentation/assistant_router.dart';
 import 'package:boraq_project/assistant/presentation/trip_screen.dart';
 import 'package:boraq_project/assistant/presentation/widgets/ticket_scanner.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/core/theme/boraq_theme.dart';
-import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
 import 'package:flutter/widgets.dart';
 
-import 'fake_auth_repository.dart';
-import 'fake_dashboard_repository.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/design_date.dart';
 
 const assistantSession = AdminSession(
   companyName: 'شركة الشام للنقل البري',

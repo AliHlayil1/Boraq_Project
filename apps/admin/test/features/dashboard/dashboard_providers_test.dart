@@ -1,6 +1,6 @@
-import 'package:boraq_project/core/navigation/admin_destination.dart';
-import 'package:boraq_project/core/navigation/search_query.dart';
-import 'package:boraq_project/features/bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_project/features/dashboard/data/dashboard_repository_provider.dart';
 import 'package:boraq_project/features/dashboard/domain/entities/dashboard_snapshot.dart';
 import 'package:boraq_project/features/dashboard/presentation/dashboard_providers.dart';

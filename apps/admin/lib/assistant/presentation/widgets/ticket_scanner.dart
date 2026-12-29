@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
 
 /// Builds what reads tickets and reports their code; the demo app and tests
 /// replace the camera.

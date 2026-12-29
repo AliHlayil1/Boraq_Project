@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/data/reload_after_change.dart';
+import 'package:boraq_shared/core/data/reload_after_change.dart';
 import '../data/assistant_repository_provider.dart';
 import '../domain/assigned_trip.dart';
 

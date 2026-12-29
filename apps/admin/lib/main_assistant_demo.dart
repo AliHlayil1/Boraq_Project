@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app/boraq_app.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
 import 'assistant/data/assistant_repository_provider.dart';
 import 'assistant/data/demo_assistant_repository.dart';
 import 'assistant/presentation/assistant_router.dart';
 import 'assistant/presentation/widgets/ticket_scanner.dart';
-import 'core/session/admin_session.dart';
-import 'core/theme/boraq_theme.dart';
-import 'features/auth/data/auth_repository_provider.dart';
-import 'features/auth/data/repositories/demo_auth_repository.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 
 /// The assistant app on sample data, without a server or a camera:
 /// `flutter run -t lib/main_assistant_demo.dart`.

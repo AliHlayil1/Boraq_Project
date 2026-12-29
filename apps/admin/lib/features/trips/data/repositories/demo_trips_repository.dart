@@ -1,6 +1,6 @@
-import '../../domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
-import '../../domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import '../../domain/repositories/trips_repository.dart';
 
 /// Keeps sample trips in memory for the demo app. Ids are the references.

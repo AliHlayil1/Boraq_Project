@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/navigation/search_query.dart';
-import '../../../core/time/boraq_period.dart';
-import '../../bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import '../data/payments_repository_provider.dart';
 import '../domain/entities/payment_record.dart';
 

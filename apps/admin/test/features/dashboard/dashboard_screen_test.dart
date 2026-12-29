@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_dashboard_repository.dart';
-import '../../support/load_fonts.dart';
+import 'package:boraq_test_support/load_fonts.dart';
 import '../../support/test_app.dart';
 
 void main() {

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../../../../core/formatting/boraq_formatters.dart';
-import '../../../../core/forms/boraq_text_field.dart';
-import '../../../../core/seating/seat_layout.dart';
-import '../../../../core/theme/boraq_theme.dart';
-import '../../../../core/widgets/boraq_card.dart';
-import '../../../../core/widgets/boraq_seat_map.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/forms/boraq_text_field.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
 
 enum _Tool { places, numbers }
 

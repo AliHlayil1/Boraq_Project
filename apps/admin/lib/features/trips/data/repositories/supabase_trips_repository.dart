@@ -1,10 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/data/fetch_all.dart';
-import '../../../../core/time/syria_time.dart';
-import '../../domain/entities/trip.dart';
+import 'package:boraq_shared/core/data/fetch_all.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../../domain/entities/trip_draft.dart';
-import '../../domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 import '../../domain/repositories/trips_repository.dart';
 
 typedef _Row = Map<String, dynamic>;

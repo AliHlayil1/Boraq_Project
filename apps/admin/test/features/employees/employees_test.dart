@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:boraq_project/core/session/admin_session.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_project/features/employees/data/repositories/demo_staff_repository.dart';
 import 'package:boraq_project/features/employees/data/repositories/supabase_staff_repository.dart';
 import 'package:boraq_project/features/employees/domain/entities/staff_member.dart';
@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 
-import '../../support/fake_auth_repository.dart';
-import '../../support/fake_supabase.dart';
-import '../../support/load_fonts.dart';
-import '../../support/pump_screen.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
+import 'package:boraq_test_support/load_fonts.dart';
+import 'package:boraq_test_support/pump_screen.dart';
 import '../../support/test_app.dart';
 
 class _TestStaff extends DemoStaffRepository {

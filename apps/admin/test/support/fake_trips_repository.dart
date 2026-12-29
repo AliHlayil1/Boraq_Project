@@ -1,6 +1,6 @@
 import 'package:boraq_project/features/trips/data/repositories/demo_trips_repository.dart';
 import 'package:boraq_project/features/trips/domain/entities/trip_draft.dart';
-import 'package:boraq_project/features/trips/domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 
 import 'fake_dashboard_repository.dart';
 

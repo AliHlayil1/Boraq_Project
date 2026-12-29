@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
 
 /// What the colours of the seat map mean.
 class SeatLegend extends StatelessWidget {

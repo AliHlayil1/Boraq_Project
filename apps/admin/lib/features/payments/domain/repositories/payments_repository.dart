@@ -1,4 +1,4 @@
-import '../../../../core/time/boraq_period.dart';
+import 'package:boraq_shared/core/time/boraq_period.dart';
 import '../entities/payment_record.dart';
 
 /// Payments change only through their bookings.

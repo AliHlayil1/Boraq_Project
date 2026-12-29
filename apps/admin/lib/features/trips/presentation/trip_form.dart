@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:reactive_forms/reactive_forms.dart';
 
-import '../domain/entities/trip.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import '../domain/entities/trip_draft.dart';
-import '../domain/entities/trips_overview.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
 
 /// How far back and ahead trips can be browsed, and ahead scheduled.
 const tripPlanningHorizon = Duration(days: 365);

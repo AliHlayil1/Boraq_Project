@@ -5,7 +5,7 @@ import 'package:boraq_project/customer/domain/customer_accounts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
-import '../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   const email = 'rami@example.com';

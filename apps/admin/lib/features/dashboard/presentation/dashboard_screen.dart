@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/navigation/admin_destination.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_admin_shell.dart';
-import '../../../core/widgets/boraq_async_view.dart';
-import '../../auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import '../domain/entities/dashboard_snapshot.dart';
 import 'dashboard_providers.dart';
 import 'widgets/dashboard_header.dart';

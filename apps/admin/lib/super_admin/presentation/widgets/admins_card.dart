@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formatting/boraq_formatters.dart';
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_empty_state.dart';
-import '../../../core/widgets/boraq_list_card.dart';
-import '../../../core/widgets/boraq_row_action.dart';
-import '../../../core/widgets/boraq_table.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
+import 'package:boraq_shared/core/widgets/boraq_list_card.dart';
+import 'package:boraq_shared/core/widgets/boraq_row_action.dart';
+import 'package:boraq_shared/core/widgets/boraq_table.dart';
 import '../../domain/company.dart';
 import 'company_labels.dart';
 import 'platform_actions.dart';

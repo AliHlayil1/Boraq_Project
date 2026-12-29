@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:boraq_project/assistant/data/supabase_assistant_repository.dart';
 import 'package:boraq_project/assistant/domain/assigned_trip.dart';
 import 'package:boraq_project/assistant/domain/assistant_repository.dart';
-import 'package:boraq_project/core/session/admin_session.dart';
-import 'package:boraq_project/features/auth/data/repositories/supabase_auth_repository.dart';
-import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
-import 'package:boraq_project/features/trips/domain/entities/trip.dart';
+import 'package:boraq_shared/core/session/admin_session.dart';
+import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
+import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/fake_supabase.dart';
+import 'package:boraq_test_support/fake_supabase.dart';
 
 void main() {
   const token = '7b0c1f1e-3a55-4c1b-9d0e-2f6f5c7a9b10';

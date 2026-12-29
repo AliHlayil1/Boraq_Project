@@ -1,4 +1,4 @@
-import 'package:boraq_project/core/seating/seat_layout.dart';
+import 'package:boraq_shared/core/seating/seat_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

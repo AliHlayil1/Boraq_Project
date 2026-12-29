@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/time/syria_time.dart';
+import 'package:boraq_shared/core/time/syria_time.dart';
 import '../domain/company.dart';
 import '../domain/platform_repository.dart';
 

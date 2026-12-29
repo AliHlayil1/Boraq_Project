@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/navigation/admin_destination.dart';
-import '../core/navigation/search_query.dart';
-import '../core/widgets/boraq_admin_shell.dart';
-import '../features/auth/presentation/auth_controller.dart';
-import '../features/notifications/presentation/notifications_providers.dart';
+import 'package:boraq_shared/core/navigation/admin_destination.dart';
+import 'package:boraq_shared/core/navigation/search_query.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/features/notifications/presentation/notifications_providers.dart';
 
 /// Puts the signed-in user's shell around the open screen.
 class AdminShellPage extends ConsumerWidget {

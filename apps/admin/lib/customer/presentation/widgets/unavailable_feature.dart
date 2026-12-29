@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/boraq_theme.dart';
-import '../../../core/widgets/boraq_badge.dart';
-import '../../../core/widgets/boraq_note.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+import 'package:boraq_shared/core/widgets/boraq_note.dart';
 
 /// What the designs show and version 1 leaves out (SRS 1.5). The user asked on
 /// 2026-12-27 that the app says so where people would look for it.

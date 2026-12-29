@@ -1,7 +1,7 @@
-import 'package:boraq_project/app/boraq_app.dart';
+import 'package:boraq_shared/app/boraq_app.dart';
 import 'package:boraq_project/app/boraq_router.dart';
-import 'package:boraq_project/features/auth/data/auth_repository_provider.dart';
-import 'package:boraq_project/features/auth/domain/repositories/auth_repository.dart';
+import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
+import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_project/features/bookings/data/bookings_repository_provider.dart';
 import 'package:boraq_project/features/bookings/data/repositories/demo_bookings_repository.dart';
 import 'package:boraq_project/features/bookings/domain/repositories/bookings_repository.dart';
@@ -19,9 +19,9 @@ import 'package:boraq_project/features/employees/domain/repositories/staff_repos
 import 'package:boraq_project/features/expenses/data/expenses_repository_provider.dart';
 import 'package:boraq_project/features/expenses/data/repositories/demo_expenses_repository.dart';
 import 'package:boraq_project/features/expenses/domain/repositories/expenses_repository.dart';
-import 'package:boraq_project/features/notifications/data/notifications_repository_provider.dart';
-import 'package:boraq_project/features/notifications/data/repositories/demo_notifications_repository.dart';
-import 'package:boraq_project/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:boraq_shared/features/notifications/data/notifications_repository_provider.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_shared/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:boraq_project/features/passengers/data/passengers_repository_provider.dart';
 import 'package:boraq_project/features/passengers/data/repositories/demo_passengers_repository.dart';
 import 'package:boraq_project/features/passengers/domain/repositories/passengers_repository.dart';
@@ -34,7 +34,7 @@ import 'package:boraq_project/features/reports/domain/repositories/reports_repos
 import 'package:boraq_project/features/trips/data/trips_repository_provider.dart';
 import 'package:boraq_project/features/trips/domain/repositories/trips_repository.dart';
 
-import 'fake_auth_repository.dart';
+import 'package:boraq_test_support/fake_auth_repository.dart';
 import 'fake_dashboard_repository.dart';
 import 'fake_trips_repository.dart';
 

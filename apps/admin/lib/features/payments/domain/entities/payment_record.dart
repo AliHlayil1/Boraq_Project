@@ -1,4 +1,4 @@
-import '../../../bookings/domain/entities/booking.dart';
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 
 /// A payment with the booking it belongs to.
 class PaymentRecord {

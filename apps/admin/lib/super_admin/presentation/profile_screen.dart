@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/formatting/boraq_formatters.dart';
-import '../../core/theme/boraq_theme.dart';
-import '../../core/widgets/boraq_admin_shell.dart';
-import '../../core/widgets/boraq_card.dart';
-import '../../features/auth/presentation/auth_controller.dart';
-import '../../features/auth/presentation/password_form.dart';
-import '../../features/settings/presentation/widgets/profile_card.dart';
-import '../../features/settings/presentation/widgets/settings_card.dart';
+import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
+import 'package:boraq_shared/core/theme/boraq_theme.dart';
+import 'package:boraq_shared/core/widgets/boraq_admin_shell.dart';
+import 'package:boraq_shared/core/widgets/boraq_card.dart';
+import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
+import 'package:boraq_shared/features/auth/presentation/password_form.dart';
+import 'package:boraq_shared/features/settings/presentation/widgets/profile_card.dart';
+import 'package:boraq_shared/features/settings/presentation/widgets/settings_card.dart';
 
 class PlatformProfileScreen extends ConsumerWidget {
   const PlatformProfileScreen({super.key});
