@@ -1,5 +1,5 @@
-import 'package:boraq_project/customer/data/demo_customer_accounts.dart';
-import 'package:boraq_project/customer/presentation/customer_providers.dart';
+import 'package:boraq_customer/customer/data/demo_customer_accounts.dart';
+import 'package:boraq_customer/customer/presentation/customer_providers.dart';
 import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:flutter_test/flutter_test.dart';

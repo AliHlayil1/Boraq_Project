@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:boraq_shared/core/seating/seat_layout.dart';
 import 'package:boraq_shared/core/session/admin_session.dart';
-import 'package:boraq_project/customer/data/supabase_customer_repository.dart';
-import 'package:boraq_project/customer/domain/customer_trip.dart';
+import 'package:boraq_customer/customer/data/supabase_customer_repository.dart';
+import 'package:boraq_customer/customer/domain/customer_trip.dart';
 import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:boraq_project/customer/data/supabase_customer_accounts.dart';
-import 'package:boraq_project/customer/domain/customer_accounts.dart';
+import 'package:boraq_customer/customer/data/supabase_customer_accounts.dart';
+import 'package:boraq_customer/customer/domain/customer_accounts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
