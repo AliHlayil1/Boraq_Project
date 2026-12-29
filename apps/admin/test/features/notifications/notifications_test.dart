@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:boraq_shared/core/session/admin_notification.dart';
 import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:boraq_shared/features/notifications/data/repositories/supabase_notifications_repository.dart';
@@ -18,12 +20,30 @@ class _TestNotifications extends DemoNotificationsRepository {
   final bool isEmpty;
   var failsToSave = false;
   var loads = 0;
+  final arrived = <AdminNotification>[];
+  late final arrivals = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> watchArrivals() => arrivals.stream;
+
+  void receive(String title) {
+    arrived.add(
+      AdminNotification(
+        id: title,
+        title: title,
+        content: 'الحجز #BRQ-12 لرحلة دمشق – حلب، عدد المسافرين: 2.',
+        isRead: false,
+        createdAt: DateTime(2026, 12, 29, 10),
+      ),
+    );
+    arrivals.add(null);
+  }
 
   @override
   Future<List<AdminNotification>> loadNotifications() async {
     loads++;
     if (failsToLoad) throw StateError('offline');
-    return isEmpty ? const [] : super.loadNotifications();
+    return [...arrived, if (!isEmpty) ...await super.loadNotifications()];
   }
 
   @override
@@ -77,6 +97,34 @@ void main() {
     await tester.tapKey('mark-all-read');
     expect(find.text('لا توجد إشعارات مطابقة'), findsOneWidget);
     expect(find.byTooltip('الإشعارات (0 غير مقروءة)'), findsOneWidget);
+  });
+
+  testWidgets('one that arrives appears without reloading the screen', (
+    tester,
+  ) async {
+    final notifications = _TestNotifications(isEmpty: true);
+    await tester.openScreen(testApp(notifications: notifications), 'الحافلات');
+    expect(find.byTooltip('الإشعارات (0 غير مقروءة)'), findsOneWidget);
+    notifications.receive('حجز جديد');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('الإشعارات (1 غير مقروءة)'), findsOneWidget);
+
+    await tester.goTo('الإشعارات');
+    notifications.receive('طلب إلغاء حجز');
+    // The list stays while the new ones load.
+    await tester.pump();
+    expect(find.text('حجز جديد'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('طلب إلغاء حجز'), findsOneWidget);
+  });
+
+  testWidgets('nothing is watched after signing out', (tester) async {
+    final notifications = _TestNotifications();
+    await tester.openScreen(testApp(notifications: notifications), 'الحافلات');
+    expect(notifications.arrivals.hasListener, isTrue);
+    await tester.tap(find.text('تسجيل الخروج').first);
+    await tester.pumpAndSettle();
+    expect(notifications.arrivals.hasListener, isFalse);
   });
 
   testWidgets('a failure to mark is reported', (tester) async {

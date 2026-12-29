@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:boraq_customer/customer/data/demo_customer_accounts.dart';
 import 'package:boraq_customer/customer/presentation/customer_providers.dart';
+import 'package:boraq_shared/core/session/admin_notification.dart';
 import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +15,30 @@ import 'package:boraq_test_support/fake_auth_repository.dart';
 import 'package:boraq_test_support/load_fonts.dart';
 import 'package:boraq_test_support/pump_screen.dart';
 
+class _LiveNotifications extends DemoNotificationsRepository {
+  final _arrivals = StreamController<void>.broadcast();
+  final _arrived = <AdminNotification>[];
+
+  @override
+  Stream<void> watchArrivals() => _arrivals.stream;
+
+  @override
+  Future<List<AdminNotification>> loadNotifications() async => _arrived;
+
+  void receive(String title) {
+    _arrived.add(
+      AdminNotification(
+        id: title,
+        title: title,
+        content: 'تم تأكيد حجزك رقم 12.',
+        isRead: false,
+        createdAt: DateTime(2026, 12, 29, 10),
+      ),
+    );
+    _arrivals.add(null);
+  }
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -19,6 +47,7 @@ void main() {
     FakeAuthRepository? auth,
     TestCustomerRepository? repository,
     WelcomeMemory? welcome,
+    _LiveNotifications? notifications,
     Size size = const Size(390, 844),
   }) async {
     tester.view
@@ -26,7 +55,12 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      customerApp(auth: auth, repository: repository, welcome: welcome),
+      customerApp(
+        auth: auth,
+        repository: repository,
+        welcome: welcome,
+        notifications: notifications,
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -444,6 +478,15 @@ void main() {
     expect(find.text('جديد'), findsOneWidget);
     await tester.tapKey('mark-all-read');
     expect(find.text('جديد'), findsNothing);
+  });
+
+  testWidgets('a notification that arrives appears at once', (tester) async {
+    final notifications = _LiveNotifications();
+    await open(tester, notifications: notifications);
+    expect(find.byTooltip('الإشعارات'), findsOneWidget);
+    notifications.receive('تم تأكيد الحجز');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('الإشعارات، غير المقروءة: 1'), findsOneWidget);
   });
 
   testWidgets('failed loading can be retried', (tester) async {

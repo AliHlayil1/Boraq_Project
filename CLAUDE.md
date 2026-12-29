@@ -2,7 +2,7 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard** (Flutter Web), the **Super Admin app** (Flutter Web), the **assistant app** and the **customer app** (both Android), all Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-29, after the move to a monorepo. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-29, after the staff notifications. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
 The repository is a monorepo: one folder per app in `apps/`, and what they share in `packages/`. `docs/monorepo-migration.md` tells how it was moved and checked.
 
@@ -26,7 +26,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - Work continues through the stages without stopping for approval; stop only for a decision (2026-12-26).
 - The current scope is the dashboard, the assistant app, the Super Admin app and the customer app.
 - Assistant app (plan approved 2026-12-26): boarding is confirmed only after scanning the ticket; starting or ending a trip warns about passengers who have not boarded but does not block it; no time limit on starting; Android id `com.boraq.assistant`, which can never change once published.
-- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Left for last, at the user's request. Not built. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
+- Staff should get notifications (2026-12-26). This goes beyond SRS 13.3, which lists customer events only. Built on 2026-12-29. Events, as Claude suggested and the user left to it: a new booking and a cancellation request go to the admin and employees, a payment to confirm goes to the admin.
 - The current settings screen is enough for now (2026-12-26).
 - VIP seating is 1+1 (2026-12-26).
 - Super Admin web app (plan approved 2026-12-27): a separate app; the Super Admin sees companies, their admins and counts per company, never the names of employees, drivers or passengers, and no money.
@@ -45,7 +45,7 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 - One stage at a time: read its SRS sections, build only its scope, verify, report **PASS / PARTIAL / BLOCKED**, then go on to the next one.
 - Do not invent business rules, roles or statistics. If the backend for something is missing, report it instead of pretending.
 - No sample data in the live app. Never claim that cloud access rules work unless that was tested.
-- Never edit a pushed migration (1 to 9 are pushed); add a new file. Do not deploy, or create users or data in the cloud project.
+- Never edit a pushed migration (1 to 9 are pushed, 10 is not); add a new file. Do not deploy, or create users or data in the cloud project.
 - Never put the `service_role` or secret key in the app or the repository.
 - `supabase/setup/first_company.sql` holds the user's real details: do not commit, overwrite or quote it. Stage with `git add -A -- . ':!supabase/setup/first_company.sql'`.
 
@@ -97,15 +97,15 @@ cd supabase/tests && npm install && npm test     # migrations on local PostgreSQ
 | 7 | Employees and assistants | Built; migration 6 is pushed, the function `create-staff` is not known to be deployed |
 | – | Expenses screen: list, record, correct, delete | Built |
 | 8 | Dashboard and reports on real figures | Built; the figures were not compared with the cloud |
-| 9 | In-app notifications, settings | Built; nothing sends notifications to staff yet, though the user wants it |
+| 9 | In-app notifications, settings | Built; staff are notified since migration 10, which is not pushed; live updates were not tried in the cloud |
 | 10 | Final audit | Done locally: analysis, tests and the web build pass |
 | – | Assistant app: sign-in, trips, passengers, scanning, boarding, start and end | Built; the release APK is installed on the user's Redmi phone (Android 15). Migration 7 is pushed; signing in, the cloud and the camera are not confirmed |
 | 12 | Super Admin app: sign-in, dashboard, companies, company details, admins, profile | Built and tested locally; migration 8 is pushed; `create-company-admin` is not known to be deployed, and nothing else was confirmed in the cloud |
 | 13 | Customer app: browsing, account, booking, trial payment, bookings, tickets, notifications | Built and tested locally; migration 9 is pushed; the email code does not arrive yet (2026-12-27), and nothing else was confirmed in the cloud or on a phone |
 
-At the last run (2026-12-29), 309 app tests and 88 database tests passed: 190 admin, 52 customer, 21 assistant, 21 super_admin and 25 boraq_shared.
+At the last run (2026-12-29), 314 app tests and 95 database tests passed: 192 admin, 53 customer, 21 assistant, 21 super_admin and 27 boraq_shared.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin`, `customer-app`. All of that is merged into `main`, which is on GitHub (`origin`). The monorepo is on the local branch `monorepo-migration`, not merged or pushed; the tag `pre-monorepo` marks the project before it.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin`, `customer-app`. All of that is merged into `main`, which is on GitHub (`origin`). The monorepo is on the local branch `monorepo-migration`, and the staff notifications are on `staff-notifications` on top of it; neither is merged or pushed; the tag `pre-monorepo` marks the project before it.
 
 The user committed `first_company.sql` with real details in `b19a3e3`. The file is on GitHub, in `origin/main` and its history. The user was told on 2026-12-29 and has not decided yet: ask how to handle it before the next push.
 
@@ -150,12 +150,13 @@ Everything done so far, in order, with its commit. All of it is dated 2026-12-26
     - Visitors browse freely and sign in only to book. Booking has four steps, with chosen or automatic seats.
 
 21. **Monorepo** (2026-12-29, on branch `monorepo-migration`), option B of the plan the user approved: four apps in `apps/`, and the shared code and test helpers in `packages/`. Only import addresses and configuration changed.
+22. **Staff notifications** (2026-12-29, on branch `staff-notifications`): migration 10 tells the company about customer bookings, cancellation requests and payments to confirm, with triggers, so the booking functions stay as they were. The dashboard and the customer app show new notifications at once through Supabase Realtime.
 
 ## Next steps
 
 **The user, for the live app** (steps in `docs/database.md`):
 
-1. Push migrations 8 and 9: `npx supabase db push --dry-run`, then `npx supabase db push`.
+1. Push migration 10 (8 and 9 are pushed): `npx supabase db push --dry-run`, then `npx supabase db push`.
 2. Deploy both server functions: `npx supabase functions deploy create-staff` and `npx supabase functions deploy create-company-admin`.
 3. Create the Super Admin account (`docs/database.md`), sign in to the Super Admin app, add a company with its admin, and sign in to the dashboard as that admin.
 4. Sign in and try each screen once: save a bus, a driver, a trip, a booking, an expense and a staff account. Nothing signed in has been tried in the cloud yet.
@@ -164,8 +165,6 @@ Everything done so far, in order, with its commit. All of it is dated 2026-12-26
 7. In the customer app: book, pay, confirm the booking from the dashboard, open the ticket and scan it with the assistant app.
 
 **Before customers use it:** a real payment gateway must replace the trial payment, and both Android apps need a release signing key instead of the test key.
-
-**Then, for Claude:** staff notifications, last of all, for the events under "Decisions by the user". They need a new migration that creates the notifications; the screen and the unread badges already exist.
 
 ### Open questions for the user
 
@@ -198,6 +197,7 @@ A feature has three layers: `domain` (entities, repository contracts, use cases,
 - **Riverpod:** an `AsyncNotifier` loads the data and holds its changes, a `Notifier` holds the filter, and a `Provider` gives the visible rows. A failed reload after a successful save must not be reported as a failed save. Automatic retry is off; screens use `BoraqAsyncView`.
 - **go_router (dashboard, paths in `apps/admin`):** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
 - **reactive_forms:** use the fields in `lib/core/forms` of `boraq_shared`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
+- **Notifications:** the database creates them, never an app. `NotificationsRepository.watchArrivals` says when to load again; a failed connection only means that they appear on the next load.
 - **Four apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. Each mobile app has its own Android project with one flavor, named after the app. Both use `BoraqTheme.mobile`.
 - **Customer app:** `ensureSignedIn(context, ref)` guards an action that needs an account, and `finishSignIn(context)` returns to it. `UnavailableNote` and `showUnavailable` (`widgets/unavailable_feature.dart`) say that a feature of the design is not available.
 - **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart` in `boraq_shared`).

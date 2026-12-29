@@ -30,6 +30,9 @@ class DemoNotificationsRepository implements NotificationsRepository {
   Future<List<AdminNotification>> loadNotifications() async => _notifications;
 
   @override
+  Stream<void> watchArrivals() => const Stream.empty();
+
+  @override
   Future<void> markRead(String notificationId) async =>
       _markWhere((notification) => notification.id == notificationId);
 

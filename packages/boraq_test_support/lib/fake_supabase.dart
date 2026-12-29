@@ -7,11 +7,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// A real client whose requests are answered by [answers], keyed by the last
 /// part of the path. A value is the JSON to return, or a [Response].
 class FakeSupabase {
-  FakeSupabase(this.answers);
+  FakeSupabase(this.answers, {this.url = 'https://boraq.test'});
 
   /// Signs in as `user-1` first.
-  static Future<FakeSupabase> signedIn(Map<String, Object?> answers) async {
-    final server = FakeSupabase({'token': token, ...answers});
+  static Future<FakeSupabase> signedIn(
+    Map<String, Object?> answers, {
+    String url = 'https://boraq.test',
+  }) async {
+    final server = FakeSupabase({'token': token, ...answers}, url: url);
     await server.client.auth.signInWithPassword(
       email: 'admin@example.com',
       password: 'secret',
@@ -47,10 +50,13 @@ class FakeSupabase {
   }
 
   final Map<String, Object?> answers;
+
+  /// Only live updates really connect to it.
+  final String url;
   final requests = <Request>[];
 
   late final client = SupabaseClient(
-    'https://boraq.test',
+    url,
     'publishable-key',
     authOptions: const AuthClientOptions(
       autoRefreshToken: false,

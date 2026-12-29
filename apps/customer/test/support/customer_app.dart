@@ -13,6 +13,7 @@ import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:boraq_shared/features/notifications/data/notifications_repository_provider.dart';
 import 'package:boraq_shared/features/notifications/data/repositories/demo_notifications_repository.dart';
+import 'package:boraq_shared/features/notifications/domain/repositories/notifications_repository.dart';
 
 import 'package:boraq_test_support/fake_auth_repository.dart';
 import 'package:boraq_test_support/design_date.dart';
@@ -91,6 +92,7 @@ BoraqApp customerApp({
   TestCustomerRepository? repository,
   CustomerAccounts? accounts,
   WelcomeMemory? welcome,
+  NotificationsRepository? notifications,
 }) => BoraqApp(
   title: customerTitle,
   router: customerRouterProvider,
@@ -107,7 +109,7 @@ BoraqApp customerApp({
       accounts ?? DemoCustomerAccounts(),
     ),
     notificationsRepositoryProvider.overrideWithValue(
-      DemoNotificationsRepository(clock: () => designDate),
+      notifications ?? DemoNotificationsRepository(clock: () => designDate),
     ),
     clockProvider.overrideWithValue(() => designDate),
     if (welcome != null) welcomeMemoryProvider.overrideWithValue(welcome),

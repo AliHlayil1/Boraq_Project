@@ -7,6 +7,23 @@ import '../../../core/session/admin_notification.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/notifications_repository_provider.dart';
 
+/// Counts the times new notifications may have arrived while signed in.
+final _arrivalsProvider = NotifierProvider.autoDispose<_Arrivals, int>(
+  _Arrivals.new,
+);
+
+class _Arrivals extends Notifier<int> {
+  @override
+  int build() {
+    final arrivals = ref
+        .watch(notificationsRepositoryProvider)
+        .watchArrivals()
+        .listen((_) => state++);
+    ref.onDispose(arrivals.cancel);
+    return 0;
+  }
+}
+
 /// The signed-in user's notifications, also for the badges around every screen.
 final notificationsProvider =
     AsyncNotifierProvider<NotificationsController, List<AdminNotification>>(
@@ -22,6 +39,7 @@ class NotificationsController extends AsyncNotifier<List<AdminNotification>>
       sessionProvider.select((session) => session != null),
     );
     if (!isSignedIn) return const [];
+    ref.listen(_arrivalsProvider, (_, _) => reload());
     return ref.watch(notificationsRepositoryProvider).loadNotifications();
   }
 

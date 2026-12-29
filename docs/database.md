@@ -76,6 +76,24 @@ Migration 9 turns on `pg_cron` where it is available and runs `private.send_trip
 select jobname, schedule, active from cron.job where jobname = 'trip-reminders';
 ```
 
+### Notifications
+
+Migration 10 tells the company about its customers and lets the apps show new notifications at once, through Supabase Realtime. To check it after the push:
+
+```sql
+select tablename from pg_publication_tables where pubname = 'supabase_realtime';
+```
+
+`notifications` must be listed. If it is not, turn it on under Database > Publications > `supabase_realtime`; without it, notifications still appear when a screen opens or the page is reloaded.
+
+| Event | Who is told |
+| --- | --- |
+| A customer books | The customer; the admin and employees of the company |
+| A customer pays, and the booking waits for confirmation | The admin |
+| A customer asks to cancel | The admin and employees |
+| The company confirms or rejects a booking, or cancels a trip | The customer |
+| 24 and 3 hours before departure | The customer |
+
 ## Differences from the first schema document
 
 The user decided on 2026-12-25 and 2026-12-26 that the SRS wins where the documents differ.
@@ -120,4 +138,5 @@ The SRS does not list employee permissions; the user confirmed that row on 2026-
 - **Cancelling a confirmed booking does not refund it**, because SRS 1.5 excludes that. A paid booking still under review must be rejected instead, which refunds it.
 - **The mock payment lets the caller choose success or failure.** It must be replaced before real money is involved.
 - **Trip reminders** were tested locally as a function; the schedule itself runs only in the cloud and was not tested.
-- **Staff receive no notifications**, because SRS 13.3 lists events for customers only. The user wants them (2026-12-26); the events and roles are still to be decided.
+- **Live notifications** were tested locally against a stand-in for Supabase Realtime, not in the cloud.
+- **The answer to a cancellation request** sends the customer no notification; SRS 13.3 does not list it.

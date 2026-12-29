@@ -269,7 +269,10 @@ test('users read and mark only their own notifications', async () => {
   assert.equal((await t.query('customer', `select * from notifications`)).length, 1);
   assert.equal((await t.query('customer2', `select * from notifications`)).length, 0);
   await t.query('customer', `update notifications set is_read = true`);
-  assert.equal((await t.one(`select is_read from notifications`)).is_read, true);
+  assert.deepEqual(
+    await t.sql(`select distinct user_id = $1 as own, is_read from notifications order by own`,
+      [t.ids.customer]),
+    [{ own: false, is_read: false }, { own: true, is_read: true }]);
   await t.refuses('customer', 'permission denied', `update notifications set title = 'x'`);
   await t.refuses('customer', 'permission denied',
     `insert into notifications (user_id, title, content) values ($1, 'x', 'x')`,

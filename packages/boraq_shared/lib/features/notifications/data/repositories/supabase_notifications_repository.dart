@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/session/admin_notification.dart';
@@ -29,6 +32,40 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
           createdAt: SyriaTime.parse(row['created_at'] as String),
         ),
     ];
+  }
+
+  @override
+  Stream<void> watchArrivals() {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return const Stream.empty();
+    late final RealtimeChannel channel;
+    late final StreamController<void> arrivals;
+    arrivals = StreamController(
+      onListen: () => channel = _client
+          .channel('notifications-$userId')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'notifications',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) => arrivals.add(null),
+          )
+          .subscribe((status, error) {
+            // Some may have arrived before connecting, or while offline.
+            if (status == RealtimeSubscribeStatus.subscribed) {
+              arrivals.add(null);
+            } else if (error != null) {
+              // The client keeps trying; until then, screens load as before.
+              debugPrint('Watching notifications failed: $error');
+            }
+          }),
+      onCancel: () => _client.removeChannel(channel),
+    );
+    return arrivals.stream;
   }
 
   @override
