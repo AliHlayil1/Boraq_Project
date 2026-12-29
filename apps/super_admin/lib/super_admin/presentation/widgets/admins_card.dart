@@ -7,6 +7,7 @@ import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_list_card.dart';
 import 'package:boraq_shared/core/widgets/boraq_row_action.dart';
 import 'package:boraq_shared/core/widgets/boraq_table.dart';
+
 import '../../domain/company.dart';
 import 'company_labels.dart';
 import 'platform_actions.dart';

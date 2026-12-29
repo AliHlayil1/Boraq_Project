@@ -3,6 +3,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 
 import 'package:boraq_shared/core/forms/boraq_text_field.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
+
 import '../trip_form.dart';
 
 /// Optional list of rest stops, each with a name and a duration.

@@ -1,5 +1,6 @@
 import 'package:boraq_shared/core/time/boraq_period.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+
 import '../../../bookings/domain/repositories/bookings_repository.dart';
 import '../../domain/entities/trip_passenger.dart';
 import '../../domain/repositories/passengers_repository.dart';

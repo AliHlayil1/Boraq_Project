@@ -8,6 +8,7 @@ import 'package:boraq_shared/core/widgets/boraq_avatar.dart';
 import 'package:boraq_shared/core/widgets/boraq_card.dart';
 import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
+
 import 'assistant_router.dart';
 
 class ProfileScreen extends ConsumerWidget {

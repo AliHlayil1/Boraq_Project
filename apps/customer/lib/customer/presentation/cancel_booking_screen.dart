@@ -11,6 +11,7 @@ import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
 import 'package:boraq_shared/core/widgets/boraq_note.dart';
 import 'package:boraq_shared/core/widgets/boraq_notice.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
+
 import '../domain/customer_trip.dart';
 import 'customer_messages.dart';
 import 'customer_providers.dart';

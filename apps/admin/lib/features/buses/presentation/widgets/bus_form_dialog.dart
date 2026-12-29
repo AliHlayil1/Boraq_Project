@@ -9,6 +9,7 @@ import 'package:boraq_shared/core/seating/seat_layout.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
 import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
+
 import '../../domain/entities/bus.dart';
 import '../../domain/entities/bus_draft.dart';
 import 'seat_layout_editor.dart';

@@ -8,6 +8,7 @@ import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_filter_tabs.dart';
 import 'package:boraq_shared/core/widgets/boraq_page_header.dart';
 import 'package:boraq_shared/core/widgets/boraq_search_field.dart';
+
 import '../domain/company.dart';
 import 'platform_providers.dart';
 import 'widgets/admins_card.dart';

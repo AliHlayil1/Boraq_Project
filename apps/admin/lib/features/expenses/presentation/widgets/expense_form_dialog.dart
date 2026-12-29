@@ -11,7 +11,9 @@ import 'package:boraq_shared/core/widgets/boraq_day_button.dart';
 import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
 import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
 import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
-import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripExpense;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
+    show TripExpense;
+
 import '../../domain/entities/expense_record.dart';
 import '../expenses_providers.dart';
 

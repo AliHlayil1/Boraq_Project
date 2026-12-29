@@ -2,10 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:boraq_shared/core/navigation/admin_destination.dart';
 import 'package:boraq_shared/core/navigation/search_query.dart';
+
 import '../data/trips_repository_provider.dart';
+
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+
 import '../domain/entities/trip_draft.dart';
+
 import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
+
 import '../domain/repositories/trips_repository.dart';
 import '../domain/use_cases/add_trip_expense.dart';
 import '../domain/use_cases/cancel_trip.dart';

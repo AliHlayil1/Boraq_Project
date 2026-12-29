@@ -3,12 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:boraq_shared/app/boraq_app.dart';
 import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
+
 import 'customer/data/customer_data_providers.dart';
 import 'customer/data/demo_customer_accounts.dart';
 import 'customer/data/demo_customer_repository.dart';
 import 'customer/presentation/customer_providers.dart';
 import 'customer/presentation/customer_router.dart';
 import 'customer/presentation/welcome_screen.dart';
+
 import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_shared/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:boraq_shared/features/notifications/data/notifications_repository_provider.dart';

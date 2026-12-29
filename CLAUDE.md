@@ -2,9 +2,9 @@
 
 Multi-company platform for intercity bus travel in Syria. This repository holds the **company admin dashboard** (Flutter Web), the **Super Admin app** (Flutter Web), the **assistant app** and the **customer app** (both Android), all Arabic, right to left, on Supabase cloud.
 
-Last updated: 2026-12-27, after the customer app. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
+Last updated: 2026-12-29, after the move to a monorepo. **All four apps are built; next are the user's steps under "Next steps".** Update "Status" and "Next steps" at the end of every stage.
 
-**Monorepo migration paused after stage 4 (2026-12-29).** On branch `monorepo-migration` the project is split into `apps/` and `packages/`, so the commands and paths below are out of date there. Read `docs/monorepo-migration.md` first: it has the state, the working commands and the remaining stages 5 and 6.
+The repository is a monorepo: one folder per app in `apps/`, and what they share in `packages/`. `docs/monorepo-migration.md` tells how it was moved and checked.
 
 ## Sources, in order of authority
 
@@ -52,20 +52,33 @@ More detail: `docs/database.md` (schema, access, open points) and `docs/stage-0-
 ## Commands
 
 ```
-flutter run -d chrome                           # live, needs an account
-flutter run -d chrome -t lib/main_demo.dart     # sample data, no account
-flutter run --flavor assistant -t lib/main_assistant.dart        # assistant app on a phone, live
-flutter run --flavor assistant -t lib/main_assistant_demo.dart   # assistant app, sample data, no camera
-flutter build apk --flavor assistant -t lib/main_assistant.dart  # assistant app to install
-flutter run --flavor customer -t lib/main_customer.dart          # customer app on a phone, live
-flutter run --flavor customer -t lib/main_customer_demo.dart     # customer app, sample data; the email code is 123456
-flutter build apk --flavor customer -t lib/main_customer.dart    # customer app to install
-flutter run -d chrome -t lib/main_super_admin.dart       # Super Admin app, live
-flutter run -d chrome -t lib/main_super_admin_demo.dart  # Super Admin app, sample data
-dart format lib test
-flutter analyze
-flutter test
-cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
+flutter pub get                                  # once, in the repository root, for every package
+
+# in apps/admin
+flutter run -d chrome                            # live, needs an account
+flutter run -d chrome -t lib/main_demo.dart      # sample data, no account
+
+# in apps/super_admin
+flutter run -d chrome -t lib/main_super_admin.dart       # live
+flutter run -d chrome -t lib/main_super_admin_demo.dart  # sample data
+
+# in apps/assistant
+flutter run --flavor assistant -t lib/main_assistant.dart        # on a phone, live
+flutter run --flavor assistant -t lib/main_assistant_demo.dart   # sample data, no camera
+flutter build apk --flavor assistant -t lib/main_assistant.dart  # to install
+
+# in apps/customer
+flutter run --flavor customer -t lib/main_customer.dart          # on a phone, live
+flutter run --flavor customer -t lib/main_customer_demo.dart     # sample data; the email code is 123456
+flutter build apk --flavor customer -t lib/main_customer.dart    # to install
+
+# in the repository root
+dart format apps packages
+flutter analyze                                  # every package
+bash tools/monorepo/check.sh                     # analysis, database tests and every package's tests
+
+flutter test                                     # in one app or package
+cd supabase/tests && npm install && npm test     # migrations on local PostgreSQL
 ```
 
 ## Status
@@ -90,11 +103,11 @@ cd supabase/tests && npm install && npm test    # migrations on local PostgreSQL
 | 12 | Super Admin app: sign-in, dashboard, companies, company details, admins, profile | Built and tested locally; migration 8 is pushed; `create-company-admin` is not known to be deployed, and nothing else was confirmed in the cloud |
 | 13 | Customer app: browsing, account, booking, trial payment, bookings, tickets, notifications | Built and tested locally; migration 9 is pushed; the email code does not arrive yet (2026-12-27), and nothing else was confirmed in the cloud or on a phone |
 
-At the last run, 308 app tests and 88 database tests passed.
+At the last run (2026-12-29), 309 app tests and 88 database tests passed: 190 admin, 52 customer, 21 assistant, 21 super_admin and 25 boraq_shared.
 
-Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin`, `customer-app` (newest). Nothing is merged into `main`, and the repository has no remote.
+Git: each stage has its own local branch, stacked on the one before: `stage-1a-database`, `stage-2-trips`, `stage-1b-sign-in`, `stage-3-buses`, `go-router-riverpod-reactive-forms`, `stage-4-drivers`, `stage-5-bookings-payments`, `stage-6-passengers`, `stage-7-employees`, `expenses-screen`, `stage-8-dashboard-reports`, `stage-9-notifications-settings`, `assistant-app`, `super-admin`, `customer-app`. All of that is merged into `main`, which is on GitHub (`origin`). The monorepo is on the local branch `monorepo-migration`, not merged or pushed; the tag `pre-monorepo` marks the project before it.
 
-The user committed `first_company.sql` with real details in `b19a3e3`. Before the first push to any remote, warn the user and ask how to handle it, because the details stay in the history.
+The user committed `first_company.sql` with real details in `b19a3e3`. The file is on GitHub, in `origin/main` and its history. The user was told on 2026-12-29 and has not decided yet: ask how to handle it before the next push.
 
 ## Work log
 
@@ -136,6 +149,8 @@ Everything done so far, in order, with its commit. All of it is dated 2026-12-26
     - Shared with the assistant app: `BoraqMobilePage`, `BoraqAvatar`; new `BoraqNote`. Booking functions and rows are shared with the dashboard.
     - Visitors browse freely and sign in only to book. Booking has four steps, with chosen or automatic seats.
 
+21. **Monorepo** (2026-12-29, on branch `monorepo-migration`), option B of the plan the user approved: four apps in `apps/`, and the shared code and test helpers in `packages/`. Only import addresses and configuration changed.
+
 ## Next steps
 
 **The user, for the live app** (steps in `docs/database.md`):
@@ -163,27 +178,31 @@ Ask these at the start of the next session:
 ## Architecture
 
 ```
-lib/
-  app/        routes, admin shell page, Supabase settings
-  core/       theme, forms, widgets, navigation, formatting, seating, session
-  features/<feature>/
-    domain/         entities, repository contracts, use cases (no Flutter)
-    data/           Supabase and demo repositories, repository provider
-    presentation/   <feature>_providers.dart, screen, forms, widgets
-  assistant/  the assistant app: domain, data, presentation (own router and shell)
-  super_admin/  the Super Admin app, in the same shape
-  customer/     the customer app, in the same shape
+apps/
+  admin/        the dashboard, package `boraq_project`: lib/app, lib/features, main.dart
+  super_admin/  lib/super_admin, main_super_admin.dart
+  assistant/    lib/assistant, main_assistant.dart, Android project
+  customer/     lib/customer, main_customer.dart, Android project
+packages/
+  boraq_shared/        lib/core (theme, forms, widgets, navigation, formatting, seating, session),
+                       lib/app (BoraqApp, Supabase settings), fonts, and the files of lib/features
+                       that two or more apps use
+  boraq_test_support/  test helpers for every package
+supabase/  docs/  tools/monorepo/
 ```
 
+A feature has three layers: `domain` (entities, repository contracts, use cases, no Flutter), `data` (Supabase and demo repositories, repository provider) and `presentation` (`<feature>_providers.dart`, screen, forms, widgets). The other three apps have the same layers inside `lib/<app>`.
+
+- **Packages:** an app never imports another app. Code that a second app needs moves to `boraq_shared`, under the same path. Inside a package imports are relative; from outside, `package:boraq_shared/...`. Every package is listed in the root `pubspec.yaml`, and there is one `pubspec.lock`. Each app lists the shared fonts in its own `pubspec.yaml`.
 - **Widgets:** import `package:material_ui/material_ui.dart`, never `flutter/material`.
 - **Riverpod:** an `AsyncNotifier` loads the data and holds its changes, a `Notifier` holds the filter, and a `Provider` gives the visible rows. A failed reload after a successful save must not be reported as a failed save. Automatic retry is off; screens use `BoraqAsyncView`.
-- **go_router:** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
-- **reactive_forms:** use the fields in `lib/core/forms`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
-- **Four apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. The Android project builds two apps as flavors; always pass `--flavor`, because the default is `assistant`. Both use `BoraqTheme.mobile`.
+- **go_router (dashboard, paths in `apps/admin`):** `lib/app/boraq_router.dart`. For a new screen, add it to `AdminDestination` and its route there. Give `lib/main_demo.dart` and `test/support/test_app.dart` a demo repository for it. Wrap its content in `BoraqPage`.
+- **reactive_forms:** use the fields in `lib/core/forms` of `boraq_shared`; the package's own widgets ignore this theme. Errors appear on submitting (`markAllAsTouched`). Saving goes through the `FormSubmission` mixin.
+- **Four apps:** `BoraqApp` holds what they share and takes the router and theme. `SupabaseAuthRepository(roles:)` decides who may sign in. Each mobile app has its own Android project with one flavor, named after the app. Both use `BoraqTheme.mobile`.
 - **Customer app:** `ensureSignedIn(context, ref)` guards an action that needs an account, and `finishSignIn(context)` returns to it. `UnavailableNote` and `showUnavailable` (`widgets/unavailable_feature.dart`) say that a feature of the design is not available.
-- **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart`).
+- **Time:** show and enter times in Syria time (`lib/core/time/syria_time.dart` in `boraq_shared`).
 - **Permissions:** `AdminSession` hides actions, but the database enforces the rules.
-- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; the assistant app with `assistantApp(...)` from `test/support/assistant_app.dart`; the Super Admin app with `superAdminApp(...)` from `test/support/super_admin_app.dart`; the customer app with `customerApp(...)` from `test/support/customer_app.dart`; test Supabase repositories against `FakeSupabase`.
+- **Tests:** build the app with `testApp(...)` from `test/support/test_app.dart`; the assistant app with `assistantApp(...)` from `test/support/assistant_app.dart`; the Super Admin app with `superAdminApp(...)` from `test/support/super_admin_app.dart`; the customer app with `customerApp(...)` from `test/support/customer_app.dart`; each in its own app. Test Supabase repositories against `FakeSupabase`, from `boraq_test_support`.
 
 ## Rules already in place
 
@@ -220,7 +239,7 @@ The Super Admin app's mockups are in `C:\Users\AliHlyl\Desktop\Boraq System\desi
 
 The assistant app's mockups are in `C:\Users\AliHlyl\Desktop\Boraq System\design ui ux\ui ux assistant app`.
 
-Tokens live in `lib/core/theme/boraq_theme.dart`. Use them; do not write colours or sizes by hand.
+Tokens live in `packages/boraq_shared/lib/core/theme/boraq_theme.dart`. Use them; do not write colours or sizes by hand.
 
 | Role | Colour |
 | --- | --- |

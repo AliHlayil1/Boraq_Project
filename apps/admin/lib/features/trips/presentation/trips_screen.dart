@@ -9,6 +9,7 @@ import 'package:boraq_shared/core/widgets/boraq_page_header.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
+
 import 'trip_form.dart';
 import 'trips_providers.dart';
 import 'widgets/trip_details_dialog.dart';

@@ -7,8 +7,10 @@ import 'package:boraq_shared/core/widgets/boraq_card.dart';
 import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_filter_tabs.dart';
 import 'package:boraq_shared/core/widgets/boraq_table.dart';
-import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingStatus;
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart'
+    show BookingStatus;
 import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
+
 import '../../domain/entities/dashboard_snapshot.dart';
 
 class RecentBookingsTable extends StatelessWidget {

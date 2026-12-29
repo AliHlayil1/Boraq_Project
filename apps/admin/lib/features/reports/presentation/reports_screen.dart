@@ -14,6 +14,7 @@ import 'package:boraq_shared/core/widgets/boraq_period_menu.dart';
 import 'package:boraq_shared/core/widgets/boraq_summary_grid.dart';
 import 'package:boraq_shared/core/widgets/boraq_table.dart';
 import 'package:boraq_shared/features/trips/presentation/widgets/trip_status_badge.dart';
+
 import '../domain/entities/company_report.dart';
 import 'reports_providers.dart';
 

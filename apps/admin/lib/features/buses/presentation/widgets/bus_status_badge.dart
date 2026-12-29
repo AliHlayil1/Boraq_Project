@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+
 import '../../domain/entities/bus.dart';
 
 String busStatusLabel(BusStatus status) => switch (status) {

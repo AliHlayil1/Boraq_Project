@@ -12,6 +12,7 @@ import 'package:boraq_shared/core/widgets/boraq_note.dart';
 import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+
 import '../domain/customer_trip.dart';
 import 'customer_providers.dart';
 import 'customer_router.dart';

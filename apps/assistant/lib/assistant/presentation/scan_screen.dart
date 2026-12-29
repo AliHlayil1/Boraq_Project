@@ -6,6 +6,7 @@ import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_card.dart';
 import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
 import 'package:boraq_shared/core/widgets/boraq_notice.dart';
+
 import '../data/assistant_repository_provider.dart';
 import '../domain/assigned_trip.dart';
 import '../domain/assistant_repository.dart';

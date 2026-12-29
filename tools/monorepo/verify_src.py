@@ -33,7 +33,11 @@ def logical(f,u,now):
     if ':' in u: return u
     if now and not os.path.exists(pp.normpath(pp.join(pp.dirname(new[f][0]),u))): bad.append((f,'missing target',u))
     return pp.normpath(pp.join(pp.dirname(f),u))
-def norm(f,s,now): return R.sub(lambda m:f"{m[1]}'{logical(f,m[2],now)}'",s)
+D=re.compile(r"^(?:import|export|part)\b[^;]*;\n+",re.M)
+def norm(f,s,now):
+    # The formatter wraps long import lines and separates import groups with blank lines.
+    s=R.sub(lambda m:f"{m[1]}'{logical(f,m[2],now)}'",s)
+    return D.sub(lambda m:' '.join(m[0].split())+'\n',s)
 miss=[f for f in old if f not in new]; extra=[f for f in new if f not in old]
 diff=[f for f in old if f in new and norm(f,old[f],0)!=norm(f,new[f][1],1)]
 moved=sum(1 for f in old if f in new and old[f]!=new[f][1])

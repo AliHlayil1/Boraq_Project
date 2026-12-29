@@ -9,6 +9,7 @@ import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
 import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
+
 import '../bookings_providers.dart';
 
 /// The seat map of a trip, where the free seats can be chosen.

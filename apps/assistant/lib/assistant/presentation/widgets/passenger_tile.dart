@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+
 import '../../domain/assigned_trip.dart';
 
 /// A passenger with their seat, and whether they are on the bus.

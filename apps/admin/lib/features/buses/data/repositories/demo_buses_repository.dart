@@ -1,4 +1,5 @@
 import 'package:boraq_shared/core/seating/seat_layout.dart';
+
 import '../../domain/entities/bus.dart';
 import '../../domain/entities/bus_draft.dart';
 import '../../domain/repositories/buses_repository.dart';

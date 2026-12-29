@@ -35,6 +35,7 @@ import 'package:boraq_project/features/trips/data/trips_repository_provider.dart
 import 'package:boraq_project/features/trips/domain/repositories/trips_repository.dart';
 
 import 'package:boraq_test_support/fake_auth_repository.dart';
+
 import 'fake_dashboard_repository.dart';
 import 'fake_trips_repository.dart';
 

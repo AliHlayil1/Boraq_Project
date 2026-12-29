@@ -8,6 +8,7 @@ import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
 import 'package:boraq_shared/core/widgets/boraq_card.dart';
 import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
+
 import '../domain/customer_trip.dart';
 import 'customer_providers.dart';
 import 'customer_router.dart';

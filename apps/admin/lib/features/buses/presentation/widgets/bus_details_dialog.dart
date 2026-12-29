@@ -4,6 +4,7 @@ import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
 import 'package:boraq_shared/core/widgets/boraq_seat_map.dart';
+
 import '../../domain/entities/bus.dart';
 import 'bus_status_badge.dart';
 

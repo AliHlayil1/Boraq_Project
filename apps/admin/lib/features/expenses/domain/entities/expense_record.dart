@@ -1,5 +1,7 @@
-import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingTrip;
-import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripExpense;
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart'
+    show BookingTrip;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
+    show TripExpense;
 
 /// An expense with the trip it belongs to.
 class ExpenseRecord {

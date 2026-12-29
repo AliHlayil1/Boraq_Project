@@ -7,9 +7,11 @@ import 'package:boraq_shared/app/supabase_config.dart';
 import 'package:boraq_shared/core/data/supabase_client_provider.dart';
 import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
+
 import 'customer/presentation/customer_providers.dart';
 import 'customer/presentation/customer_router.dart';
 import 'customer/presentation/welcome_screen.dart';
+
 import 'package:boraq_shared/features/auth/data/auth_repository_provider.dart';
 import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
 

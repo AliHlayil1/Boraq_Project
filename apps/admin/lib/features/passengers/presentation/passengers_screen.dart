@@ -15,6 +15,7 @@ import 'package:boraq_shared/core/widgets/boraq_select_menu.dart';
 import 'package:boraq_shared/core/widgets/boraq_summary_grid.dart';
 import 'package:boraq_shared/core/widgets/boraq_table.dart';
 import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
+
 import '../domain/entities/trip_passenger.dart';
 import 'passengers_providers.dart';
 

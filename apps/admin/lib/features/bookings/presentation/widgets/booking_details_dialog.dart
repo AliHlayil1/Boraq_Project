@@ -15,6 +15,7 @@ import 'package:boraq_shared/core/widgets/boraq_row_action.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
+
 import '../bookings_providers.dart';
 import 'reject_booking_dialog.dart';
 import 'seat_picker.dart';

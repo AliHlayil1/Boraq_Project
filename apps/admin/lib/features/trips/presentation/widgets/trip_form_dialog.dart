@@ -10,8 +10,11 @@ import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
 import 'package:boraq_shared/core/widgets/boraq_form_fields.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+
 import '../../domain/entities/trip_draft.dart';
+
 import 'package:boraq_shared/features/trips/domain/entities/trips_overview.dart';
+
 import '../trip_form.dart';
 import 'rest_stops_field.dart';
 

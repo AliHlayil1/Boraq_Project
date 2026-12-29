@@ -12,6 +12,7 @@ import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_route_label.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'package:boraq_shared/features/trips/presentation/widgets/trip_status_badge.dart';
+
 import '../domain/assigned_trip.dart';
 import 'assistant_providers.dart';
 import 'assistant_router.dart';

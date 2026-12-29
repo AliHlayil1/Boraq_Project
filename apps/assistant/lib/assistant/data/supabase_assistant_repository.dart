@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:boraq_shared/core/data/fetch_all.dart';
 import 'package:boraq_shared/core/time/syria_time.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+
 import '../domain/assigned_trip.dart';
 import '../domain/assistant_repository.dart';
 

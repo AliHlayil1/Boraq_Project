@@ -9,6 +9,7 @@ import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
 import 'package:boraq_shared/core/widgets/boraq_note.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
+
 import '../domain/customer_trip.dart';
 import 'customer_providers.dart';
 import 'widgets/booking_loader.dart';

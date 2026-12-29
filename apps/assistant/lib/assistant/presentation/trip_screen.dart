@@ -13,6 +13,7 @@ import 'package:boraq_shared/core/widgets/boraq_notice.dart';
 import 'package:boraq_shared/core/widgets/boraq_route_label.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
 import 'package:boraq_shared/features/trips/presentation/widgets/trip_status_badge.dart';
+
 import '../domain/assigned_trip.dart';
 import 'assistant_providers.dart';
 import 'widgets/passengers_card.dart';

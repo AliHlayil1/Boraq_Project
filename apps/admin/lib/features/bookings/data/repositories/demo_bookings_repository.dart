@@ -1,8 +1,10 @@
 import 'package:boraq_shared/core/seating/seat_layout.dart';
 import 'package:boraq_shared/core/time/boraq_period.dart';
-import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripStatus;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
+    show TripStatus;
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
+
 import '../../domain/repositories/bookings_repository.dart';
 
 /// Keeps sample bookings in memory for the demo app, under the same rules as

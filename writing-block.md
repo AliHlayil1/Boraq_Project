@@ -308,9 +308,9 @@ Verify:
 Also run the relevant checks:
 
 ```bash
-dart format lib test
+dart format apps packages
 flutter analyze
-flutter test
+bash tools/monorepo/check.sh
 ```
 
 Run additional targeted tests where appropriate.

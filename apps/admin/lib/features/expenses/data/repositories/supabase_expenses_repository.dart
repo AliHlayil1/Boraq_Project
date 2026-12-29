@@ -4,8 +4,11 @@ import 'package:boraq_shared/core/data/fetch_all.dart';
 import 'package:boraq_shared/core/time/boraq_period.dart';
 import 'package:boraq_shared/core/time/syria_time.dart';
 import 'package:boraq_shared/features/bookings/data/booking_rows.dart';
-import 'package:boraq_shared/features/bookings/domain/entities/booking.dart' show BookingTrip;
-import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripExpense;
+import 'package:boraq_shared/features/bookings/domain/entities/booking.dart'
+    show BookingTrip;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
+    show TripExpense;
+
 import '../../domain/entities/expense_record.dart';
 import '../../domain/repositories/expenses_repository.dart';
 

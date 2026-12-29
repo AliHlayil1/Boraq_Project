@@ -4,6 +4,7 @@ import 'package:boraq_shared/core/forms/form_submission.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_dialog.dart';
 import 'package:boraq_shared/core/widgets/boraq_form_actions.dart';
+
 import 'company_labels.dart';
 
 /// Explains a change before [onConfirm] makes it. Closes with true once done.

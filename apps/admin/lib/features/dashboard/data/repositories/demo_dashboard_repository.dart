@@ -1,5 +1,7 @@
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
-import 'package:boraq_shared/features/trips/domain/entities/trip.dart' show TripStatus;
+import 'package:boraq_shared/features/trips/domain/entities/trip.dart'
+    show TripStatus;
+
 import '../../domain/entities/dashboard_snapshot.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:boraq_shared/core/navigation/admin_destination.dart';
 import 'package:boraq_shared/core/navigation/search_query.dart';
+
 import '../data/passengers_repository_provider.dart';
 import '../domain/entities/trip_passenger.dart';
 

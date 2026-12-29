@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:boraq_shared/core/theme/boraq_theme.dart';
 import 'package:boraq_shared/core/widgets/boraq_badge.dart';
 import 'package:boraq_shared/core/widgets/boraq_card.dart';
+
 import '../../domain/assigned_trip.dart';
 import '../assistant_providers.dart';
 import '../assistant_router.dart';

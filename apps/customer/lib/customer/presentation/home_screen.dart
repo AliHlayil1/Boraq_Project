@@ -9,6 +9,7 @@ import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_logo_mark.dart';
 import 'package:boraq_shared/features/auth/presentation/auth_controller.dart';
 import 'package:boraq_shared/features/notifications/presentation/notifications_providers.dart';
+
 import '../domain/customer_trip.dart';
 import 'customer_providers.dart';
 import 'customer_router.dart';

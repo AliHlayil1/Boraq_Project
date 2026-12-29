@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:boraq_shared/core/navigation/admin_destination.dart';
 import 'package:boraq_shared/core/navigation/search_query.dart';
 import 'package:boraq_shared/core/time/boraq_period.dart';
+
 import '../data/reports_repository_provider.dart';
 import '../domain/entities/company_report.dart';
 

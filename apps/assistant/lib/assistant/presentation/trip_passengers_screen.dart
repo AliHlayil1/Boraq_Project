@@ -5,6 +5,7 @@ import 'package:boraq_shared/core/formatting/boraq_formatters.dart';
 import 'package:boraq_shared/core/widgets/boraq_async_view.dart';
 import 'package:boraq_shared/core/widgets/boraq_empty_state.dart';
 import 'package:boraq_shared/core/widgets/boraq_mobile_page.dart';
+
 import 'assistant_providers.dart';
 import 'widgets/passenger_tile.dart';
 import 'widgets/passengers_card.dart';

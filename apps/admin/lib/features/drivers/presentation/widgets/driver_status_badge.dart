@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:boraq_shared/core/widgets/boraq_badge.dart';
+
 import '../../domain/entities/driver.dart';
 
 String driverStatusLabel(DriverStatus status) => switch (status) {

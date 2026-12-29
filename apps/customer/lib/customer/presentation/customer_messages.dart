@@ -2,6 +2,7 @@ import 'package:boraq_shared/core/widgets/boraq_badge.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking_draft.dart';
 import 'package:boraq_shared/features/trips/domain/entities/trip.dart';
+
 import '../domain/customer_trip.dart';
 
 /// Why a change was refused, as the customer should read it.

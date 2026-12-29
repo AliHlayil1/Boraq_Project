@@ -18,6 +18,7 @@ import 'package:boraq_shared/core/widgets/boraq_summary_grid.dart';
 import 'package:boraq_shared/core/widgets/boraq_table.dart';
 import 'package:boraq_shared/features/bookings/domain/entities/booking.dart';
 import 'package:boraq_shared/features/bookings/presentation/booking_labels.dart';
+
 import 'bookings_providers.dart';
 import 'widgets/booking_details_dialog.dart';
 import 'widgets/booking_form_dialog.dart';

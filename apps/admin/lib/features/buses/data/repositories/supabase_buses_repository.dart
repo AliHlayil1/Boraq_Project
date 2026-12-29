@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:boraq_shared/core/data/current_company.dart';
 import 'package:boraq_shared/core/seating/seat_layout.dart';
+
 import '../../domain/entities/bus.dart';
 import '../../domain/entities/bus_draft.dart';
 import '../../domain/repositories/buses_repository.dart';
