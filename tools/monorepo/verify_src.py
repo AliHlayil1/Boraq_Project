@@ -18,6 +18,7 @@ for r in ROOTS:
             if not f.endswith('.dart'): continue
             p=pp.join(d.replace('\\','/'),f); rel=p[len(r)+1:]
             log='test/support/'+rel[4:] if r.endswith('test_support') else rel
+            if rel=='lib/main.dart' and r!='apps/admin': log=f'lib/main_{r[5:]}.dart' # renamed by the user
             if log in new: dup.append((log,p,new[log][0]))
             new[log]=(p,open(p,encoding='utf8').read())
 R=re.compile(r"^(\s*(?:import|export|part)\s+)'([^']+)'",re.M)

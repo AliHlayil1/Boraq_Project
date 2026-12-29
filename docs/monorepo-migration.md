@@ -38,6 +38,7 @@ The commands for each app are in `CLAUDE.md`.
 ## What differs from before
 
 - Import addresses, and the blank lines and line breaks that the formatter wants around them.
+- The user renamed the entry files `main_super_admin.dart`, `main_assistant.dart` and `main_customer.dart` to `main.dart`, so each app runs without `-t`. The demo entry files keep their names.
 - The test date `designDate` has its own file in `boraq_test_support`.
 - The customer APK is about 16 MB smaller, because it no longer includes the ticket scanner. It also lost the permission `ACCESS_NETWORK_STATE`, which came only from a Google library inside the scanner; none of the customer app's plugins use it. `compare_apks.sh` therefore still reports that one line.
 

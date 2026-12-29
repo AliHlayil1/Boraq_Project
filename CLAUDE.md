@@ -59,18 +59,18 @@ flutter run -d chrome                            # live, needs an account
 flutter run -d chrome -t lib/main_demo.dart      # sample data, no account
 
 # in apps/super_admin
-flutter run -d chrome -t lib/main_super_admin.dart       # live
+flutter run -d chrome                                    # live
 flutter run -d chrome -t lib/main_super_admin_demo.dart  # sample data
 
 # in apps/assistant
-flutter run --flavor assistant -t lib/main_assistant.dart        # on a phone, live
+flutter run --flavor assistant                                   # on a phone, live
 flutter run --flavor assistant -t lib/main_assistant_demo.dart   # sample data, no camera
-flutter build apk --flavor assistant -t lib/main_assistant.dart  # to install
+flutter build apk --flavor assistant                             # to install
 
 # in apps/customer
-flutter run --flavor customer -t lib/main_customer.dart          # on a phone, live
+flutter run --flavor customer                                    # on a phone, live
 flutter run --flavor customer -t lib/main_customer_demo.dart     # sample data; the email code is 123456
-flutter build apk --flavor customer -t lib/main_customer.dart    # to install
+flutter build apk --flavor customer                              # to install
 
 # in the repository root
 dart format apps packages
@@ -180,9 +180,9 @@ Ask these at the start of the next session:
 ```
 apps/
   admin/        the dashboard, package `boraq_project`: lib/app, lib/features, main.dart
-  super_admin/  lib/super_admin, main_super_admin.dart
-  assistant/    lib/assistant, main_assistant.dart, Android project
-  customer/     lib/customer, main_customer.dart, Android project
+  super_admin/  lib/super_admin, main.dart
+  assistant/    lib/assistant, main.dart, Android project
+  customer/     lib/customer, main.dart, Android project
 packages/
   boraq_shared/        lib/core (theme, forms, widgets, navigation, formatting, seating, session),
                        lib/app (BoraqApp, Supabase settings), fonts, and the files of lib/features
