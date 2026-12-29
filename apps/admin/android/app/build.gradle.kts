@@ -27,15 +27,9 @@ android {
         versionName = flutter.versionName
     }
 
-    // Two apps share this project; the dashboard runs on the web.
-    // These ids can never change once the apps are published.
+    // This id can never change once the app is published.
     flavorDimensions += "app"
     productFlavors {
-        create("assistant") {
-            dimension = "app"
-            applicationId = "com.boraq.assistant"
-            manifestPlaceholders["appLabel"] = "بُراق - مساعد السائق"
-        }
         create("customer") {
             dimension = "app"
             applicationId = "com.boraq.customer"

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:boraq_project/assistant/data/supabase_assistant_repository.dart';
-import 'package:boraq_project/assistant/domain/assigned_trip.dart';
-import 'package:boraq_project/assistant/domain/assistant_repository.dart';
+import 'package:boraq_assistant/assistant/data/supabase_assistant_repository.dart';
+import 'package:boraq_assistant/assistant/domain/assigned_trip.dart';
+import 'package:boraq_assistant/assistant/domain/assistant_repository.dart';
 import 'package:boraq_shared/core/session/admin_session.dart';
 import 'package:boraq_shared/features/auth/data/repositories/supabase_auth_repository.dart';
 import 'package:boraq_shared/features/auth/domain/repositories/auth_repository.dart';

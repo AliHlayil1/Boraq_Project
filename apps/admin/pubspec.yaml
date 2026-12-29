@@ -37,7 +37,7 @@ dev_dependencies:
   http: ^1.7.0
 
 flutter:
-  default-flavor: assistant
+  default-flavor: customer
 
   fonts:
     - family: IBMPlexSansArabic
